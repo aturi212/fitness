@@ -48,7 +48,7 @@ público, así que esto no es una preferencia de estilo.
 | `ANTHROPIC_API_KEY` | las dos funciones | la clave de la cuenta |
 | `CHAT_MODEL` | modelo del Coach (`chat`) | `claude-sonnet-4-6` (ver abajo) |
 | `CHAT_EFFORT` | esfuerzo del Coach (opcional) | sin poner: `medium` en Sonnet 5.x |
-| `NUTRITION_MODEL` | modelo de análisis de comida (`nutrition`) | `claude-haiku-4-5` |
+| `NUTRITION_MODEL` | modelo de análisis de comida (`nutrition`) | `claude-sonnet-5-5` (desde el 14-nov-2026, tras el A/B del registro v3) |
 
 Ojo con los *defaults* del código: si `CHAT_MODEL` no existe, `chat` cae en
 `claude-sonnet-5-5`. El secret tiene que estar puesto de verdad, no darse por
