@@ -21,7 +21,7 @@ por GitHub Pages en https://aturi212.github.io/fitness/, con Supabase detrás
 
 El código vivo de `chat` y `nutrition` está en `supabase/functions/<nombre>/index.ts`
 (`chat` además importa `chat/coach.ts`: herramientas, prompt fijo y lectura del
-stream; y las dos, `_shared/ai_usage.ts`).
+stream; y las dos, `_shared/ai_usage.ts` y `_shared/permiso_ia.ts`).
 Nada de editar la función en el panel de Supabase ni de desplegar un fichero
 suelto: se cambia aquí, se commitea, y se despliega desde esta copia. Si alguien
 toca la función por el panel, el repo deja de ser la verdad y el siguiente
@@ -53,6 +53,7 @@ público, así que esto no es una preferencia de estilo.
 | `CHAT_EFFORT` | esfuerzo del Coach (opcional) | sin poner: `medium` en Sonnet 5.x |
 | `NUTRITION_MODEL` | modelo de análisis de comida (`nutrition`) | `claude-sonnet-5-5` (desde el 14-nov-2026, tras el A/B del registro v3) |
 | `AI_EXEMPT_USERS` | usuarios sin topes de IA (las dos funciones) | ids separados por comas; ponerlo **antes** de desplegar |
+| `AI_CONSENT_REQUIRED` | exigir el permiso de IA del usuario (las dos funciones) | sin poner; `1` solo cuando `LEGAL` esté relleno y publicado |
 
 El repo es público: ni nombres ni identificadores de usuarios en código,
 comentarios o commits.
@@ -97,3 +98,11 @@ supabase secrets list --project-ref rffzgrpoffosqfkqutqq
   `EXP_TABLAS` de `index.html` (si no, no salen en «Descargar mis datos»).
 - **Invitaciones**: el código se consume al **confirmar el correo**, no al
   crear la cuenta. Un alta que no llega a confirmarse no gasta el código.
+- **Permisos** (tabla `consents`, un registro: manda la última fila de cada
+  tipo). La pantalla está apagada mientras `LEGAL`, en `index.html`, no tenga
+  responsable, política y términos. Al rellenarlo: publicar, y después poner
+  `AI_CONSENT_REQUIRED=1`. Toda llamada nueva a la IA pasa por `permisoIA()` en
+  la app y por `faltaPermisoIA()` en la función. Si cambia una finalidad o un
+  proveedor, subir `PERMISOS_V`.
+- **Foto de perfil**: bucket privado; `avatar_url` guarda la ruta, no una
+  dirección. Se pinta con `cloudAvatar()`.

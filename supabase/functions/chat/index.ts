@@ -32,6 +32,7 @@
 // ============================================================
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { checkLimits, logUsage, logSearches } from '../_shared/ai_usage.ts';
+import { faltaPermisoIA, PERMISO_MSG } from '../_shared/permiso_ia.ts';
 import { TOOLS_CACHEADAS, SYSTEM_BASE, GUION_PRIMERA, ronda } from './coach.ts';
 
 const ANTHROPIC_KEY = Deno.env.get('ANTHROPIC_API_KEY') ?? '';
@@ -947,6 +948,7 @@ Deno.serve(async (req) => {
     );
     const { data: { user } } = await sb.auth.getUser();
     if (!user) return json({ error: 'No autenticado' }, 401);
+    if (await faltaPermisoIA(sb, user.id)) return json({ error: PERMISO_MSG, consent: true }, 403);
 
     const { messages: clientMessages } = await req.json();
     if (!Array.isArray(clientMessages) || !clientMessages.length) {

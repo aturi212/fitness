@@ -23,6 +23,7 @@
 // ============================================================
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { checkLimits, logUsage, mealQuota, EXEMPT_USERS, type Kind } from '../_shared/ai_usage.ts';
+import { faltaPermisoIA, PERMISO_MSG } from '../_shared/permiso_ia.ts';
 import { MODELOS_AB, ajustesModelo, REGISTER_TOOL_V3, analyzeSystemV3, limpiaV3 } from '../_shared/nutri_v3.ts';
 
 const ANTHROPIC_KEY = Deno.env.get('ANTHROPIC_API_KEY') ?? '';
@@ -176,6 +177,9 @@ Deno.serve(async (req) => {
       await logUsage(user.id, 'nutrition', 'meal', {}, 'commit');
       return json({ quota: await mealQuota(user.id) });
     }
+
+    // Con 200 a propósito: `functions.invoke` se traga el texto de los errores
+    if (await faltaPermisoIA(sb, user.id)) return json({ error: PERMISO_MSG, consent: true });
 
     // Topes ANTES de llamar a la API. La app v3 (y las correcciones) no gasta
     // por llamada: 'draft' (cupo al guardar). Las apps viejas, por llamada.

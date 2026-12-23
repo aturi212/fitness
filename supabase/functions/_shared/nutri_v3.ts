@@ -1,6 +1,5 @@
 // ============================================================
-// Registro de comida v3: esquema, prompt y limpieza, compartidos por
-// `nutrition` (producción) y `nutrition-ab` (A/B de modelos, temporal).
+// Registro de comida v3: esquema, prompt y limpieza (los usa `nutrition`).
 // La IA LEE y ESTIMA (referencias por 100 g / unidad y la cantidad dicha);
 // la app CALCULA. Ver index.html, bloque <nutri-calc>.
 // ============================================================
