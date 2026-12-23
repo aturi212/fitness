@@ -22,12 +22,12 @@ export const LIMITS = {
 // lo apuntado a mano y las periódicas no llaman a la IA y no cuentan.
 export const MEALS_PER_DAY: Record<string, number> = { free: 3, basic: 8, premium: 40 };
 export const DRAFTS_X = 5;
-// Sin topes: Adrián y Julia (su hermana y la tester que más la usa; 14-nov-2026).
+// Usuarios sin topes: sus ids, separados por comas, en el secret
+// AI_EXEMPT_USERS (el repo es público). Sin el secret no hay ningún exento.
 // Sus llamadas se registran y cuentan en el global igual.
-export const EXEMPT_USERS = new Set([
-  'a032afc2-2aea-45ce-af23-1318af374ebd',   // Adrián
-  'ff00a48f-ec31-44d1-a0c4-d5879d7973e5',   // Julia
-]);
+export const EXEMPT_USERS = new Set(
+  (Deno.env.get('AI_EXEMPT_USERS') ?? '').split(',').map((id) => id.trim()).filter(Boolean),
+);
 
 // El texto solo lo ven las versiones viejas de la app (sin la ventana del
 // tope): las nuevas pintan su modal a partir de `reason` y `feature`.

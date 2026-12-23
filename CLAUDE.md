@@ -11,7 +11,9 @@ por GitHub Pages en https://aturi212.github.io/fitness/, con Supabase detrás
   `index.html`**, o el móvil sigue sirviendo el shell viejo.
 - `manifest.webmanifest`, `icon-*` — PWA.
 - `data/` — catálogo de ejercicios.
-- `supabase/functions/` — edge functions (`chat`, `nutrition`).
+- `borrar-cuenta.html` — web pública para borrar la cuenta sin la app (la piden
+  las tiendas).
+- `supabase/functions/` — edge functions (`chat`, `nutrition`, `delete-account`).
 
 ## Edge functions: la regla
 
@@ -19,7 +21,7 @@ por GitHub Pages en https://aturi212.github.io/fitness/, con Supabase detrás
 
 El código vivo de `chat` y `nutrition` está en `supabase/functions/<nombre>/index.ts`
 (`chat` además importa `chat/coach.ts`: herramientas, prompt fijo y lectura del
-stream; y las dos, `_shared/ai_usage.ts`).
+stream; y las dos, `_shared/ai_usage.ts` y `_shared/permiso_ia.ts`).
 Nada de editar la función en el panel de Supabase ni de desplegar un fichero
 suelto: se cambia aquí, se commitea, y se despliega desde esta copia. Si alguien
 toca la función por el panel, el repo deja de ser la verdad y el siguiente
@@ -33,9 +35,10 @@ Desplegar:
 ```
 supabase functions deploy chat --project-ref rffzgrpoffosqfkqutqq
 supabase functions deploy nutrition --project-ref rffzgrpoffosqfkqutqq
+supabase functions deploy delete-account --no-verify-jwt --project-ref rffzgrpoffosqfkqutqq
 ```
 
-Las dos van con `verify_jwt = false`: validan el JWT del usuario ellas mismas
+Las tres van con `verify_jwt = false`: validan el JWT del usuario ellas mismas
 con `getUser()` y devuelven 401 si no hay sesión.
 
 ## Secretos
@@ -49,6 +52,11 @@ público, así que esto no es una preferencia de estilo.
 | `CHAT_MODEL` | modelo del Coach (`chat`) | `claude-sonnet-4-6` (ver abajo) |
 | `CHAT_EFFORT` | esfuerzo del Coach (opcional) | sin poner: `medium` en Sonnet 5.x |
 | `NUTRITION_MODEL` | modelo de análisis de comida (`nutrition`) | `claude-sonnet-5-5` (desde el 14-nov-2026, tras el A/B del registro v3) |
+| `AI_EXEMPT_USERS` | usuarios sin topes de IA (las dos funciones) | ids separados por comas; ponerlo **antes** de desplegar |
+| `AI_CONSENT_REQUIRED` | exigir el permiso de IA del usuario (las dos funciones) | sin poner; `1` solo cuando `LEGAL` esté relleno y publicado |
+
+El repo es público: ni nombres ni identificadores de usuarios en código,
+comentarios o commits.
 
 Ojo con los *defaults* del código: si `CHAT_MODEL` no existe, `chat` cae en
 `claude-sonnet-5-5`. El secret tiene que estar puesto de verdad, no darse por
@@ -85,5 +93,16 @@ supabase secrets list --project-ref rffzgrpoffosqfkqutqq
   jsonb). La app las baja con el programa y las cachea aparte
   (`fitness_exercise_guides_v1`); el Coach las lee con `get_exercise_guide`.
   Sin ficha, la app no pinta nada.
+- **Tablas nuevas con datos de usuario**: `user_id` con `on delete cascade` a
+  `auth.users` (si no, el borrado de cuenta falla o deja restos) y una línea en
+  `EXP_TABLAS` de `index.html` (si no, no salen en «Descargar mis datos»).
 - **Invitaciones**: el código se consume al **confirmar el correo**, no al
   crear la cuenta. Un alta que no llega a confirmarse no gasta el código.
+- **Permisos** (tabla `consents`, un registro: manda la última fila de cada
+  tipo). La pantalla está apagada mientras `LEGAL`, en `index.html`, no tenga
+  responsable, política y términos. Al rellenarlo: publicar, y después poner
+  `AI_CONSENT_REQUIRED=1`. Toda llamada nueva a la IA pasa por `permisoIA()` en
+  la app y por `faltaPermisoIA()` en la función. Si cambia una finalidad o un
+  proveedor, subir `PERMISOS_V`.
+- **Foto de perfil**: bucket privado; `avatar_url` guarda la ruta, no una
+  dirección. Se pinta con `cloudAvatar()`.

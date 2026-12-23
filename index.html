@@ -2790,6 +2790,38 @@
                 background: var(--s2); border: 1px solid var(--line); color: var(--text);
                 font-size: 13px; color-scheme: dark; }
     .rec-ok { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 0 2px; }
+    /* Mis datos y mi cuenta */
+    #pdDataPane .rec-card { border-radius: var(--r-6); }
+    .rec-card .acc-msg { margin-top: 8px; color: var(--text); }
+    .rec-card .acc-msg:empty { display: none; }
+    .rec-actions button[disabled] { opacity: .42; }
+    .rec-actions button.acc-del { background: var(--hot-solid); color: var(--hot-ink); border-color: transparent; font-weight: 700; }
+    /* Permisos: pantalla y ajustes */
+    .perm-txt { font-size: 14px; line-height: 1.5; color: var(--muted); margin: 0 0 14px; }
+    .perm-txt b { color: var(--text); }
+    .perm-list { margin: 0 0 14px; padding-left: 18px; font-size: 14px; line-height: 1.55; color: var(--text); }
+    .perm-check { display: flex; gap: 12px; align-items: flex-start; padding: 14px; margin-bottom: 8px;
+                  border-radius: var(--r-6); background: var(--s2); border: 1px solid var(--line);
+                  font-size: 14px; line-height: 1.45; }
+    .perm-check input { width: 20px; height: 20px; margin: 0; flex-shrink: 0; accent-color: var(--hot-solid); }
+    .perm-check i { font-style: normal; color: var(--muted); }
+    .perm-links { margin: 14px 0; font-size: 13px; color: var(--muted); }
+    .perm-links a { color: var(--text); text-underline-offset: 3px; }
+    #permVeil .btn-ghost, #planVeil .btn-ghost { margin-top: 10px; }
+    #permVeil .auth-title, #planVeil .auth-title { margin-bottom: 20px; }
+    .plan-dia { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 10px;
+                padding: 4px 0; font-size: 14px; }
+    .plan-dia select { width: 100%; height: 44px; padding: 0 14px; border-radius: var(--r-5); background: var(--s2);
+                       border: 1px solid var(--line); color: var(--text); font: 400 16px/1 var(--f-ui); text-overflow: ellipsis; }
+    .plan-dia select.off { color: var(--faint); }
+    #permBlock a { color: var(--text); text-underline-offset: 3px; }
+    /* Desde la pantalla de permisos solo se puede descargar o borrar */
+    .drawer.sobre { z-index: 212; }
+    .drawer-veil.sobre { z-index: 211; }
+    .drawer.sobre #pdDataBack, .drawer.sobre #permBlock { display: none; }
+    .acc-conf { display: block; margin: 12px 0 6px; font-size: 12px; color: var(--text); }
+    .acc-word { width: 100%; padding: 10px; border-radius: var(--r-3); background: var(--s3);
+                border: 1px solid var(--line-3); color: var(--text); font-size: 16px; /* 16px = iOS no hace zoom */ }
     .drawer-reset { margin-top: 16px; width: 100%; padding: 12px; border-radius: var(--r-5);
                     background: none; border: 1px solid var(--line); color: var(--dim); font-size: 13px; }
 
@@ -3378,6 +3410,61 @@
   </div>
 </div>
 
+<!-- ============ PRIMER PLAN SIN IA ============
+     Para quien no activa la IA: una semana propuesta con las plantillas
+     (routine_templates) según su ficha, que puede cambiar día a día. -->
+<div class="auth-veil" id="planVeil" role="dialog" aria-modal="true" aria-label="Tu primer plan">
+  <div class="auth-box">
+    <h1 class="auth-title"><span class="title-out">TU PRIMER</span><br>PLAN</h1>
+    <p class="perm-txt">Una semana para empezar, según lo que me has contado. Cambia el día que quieras.</p>
+    <div id="planDias"></div>
+    <p class="perm-links">Son entrenos generales. Si tienes una lesión o una enfermedad, consulta antes a un médico.</p>
+    <button type="button" class="btn-primary" id="planGo">EMPEZAR CON ESTE PLAN</button>
+    <button type="button" class="btn-ghost" id="planLater">Ahora no</button>
+    <div class="auth-err" id="planErr" role="alert"></div>
+  </div>
+</div>
+
+<!-- ============ PERMISOS ============
+     Salud y términos: antes de pedir ningún dato del perfil. IA: antes de
+     enviar nada a Anthropic. No sale mientras LEGAL esté sin rellenar. -->
+<div class="auth-veil" id="permVeil" role="dialog" aria-modal="true" aria-label="Permisos">
+  <div class="auth-box" data-perm="salud" hidden>
+    <h1 class="auth-title"><span class="title-out">TUS DATOS,</span> CON TU PERMISO</h1>
+    <p class="perm-txt">ONIX usa datos que pueden hablar de tu salud: tu peso y medidas, tus entrenos, lo que comes, tu sueño y las lesiones o molestias que cuentes. Sirven para guardar tu progreso y calcular tus objetivos.</p>
+    <p class="perm-txt">Responsable: <span id="permTitular"></span>. Puedes cambiar tus permisos o borrar tu cuenta cuando quieras en Ajustes › Mis datos y mi cuenta.</p>
+    <label class="perm-check"><input type="checkbox" id="permSalud"><span><b>Consiento</b> que ONIX trate mis datos de salud para prestarme el servicio. <i>(Necesario)</i></span></label>
+    <label class="perm-check"><input type="checkbox" id="permTerminos"><span>Tengo <span id="permEdad"></span> años o más y acepto los Términos de uso. <i>(Necesario)</i></span></label>
+    <label class="perm-check"><input type="checkbox" id="permMejora"><span>Permito que el responsable revise mis registros y conversaciones para mejorar la app. <i>(Opcional)</i></span></label>
+    <p class="perm-links"><a class="legal-priv" target="_blank" rel="noopener">Política de privacidad</a> · <a class="legal-term" target="_blank" rel="noopener">Términos de uso</a></p>
+    <button type="button" class="btn-primary" id="permSeguir" disabled>CONTINUAR</button>
+    <button type="button" class="btn-ghost" id="permNo">Ahora no</button>
+    <div class="auth-err" role="alert"></div>
+  </div>
+  <div class="auth-box" data-perm="no" hidden>
+    <h1 class="auth-title"><span class="title-out">SIN PERMISO</span> NO PUEDO SEGUIR</h1>
+    <p class="perm-txt">Sin tus datos de salud, ONIX no puede funcionar. No hemos guardado nada nuevo. Si ya tenías datos, siguen en tu cuenta hasta que la borres.</p>
+    <button type="button" class="btn-primary" id="permVolver">VOLVER</button>
+    <button type="button" class="btn-ghost" id="permBorrar">Descargar mis datos o borrar mi cuenta</button>
+    <button type="button" class="btn-ghost" id="permSalir">Cerrar sesión</button>
+    <div class="auth-err" role="alert"></div>
+  </div>
+  <div class="auth-box" data-perm="ia" hidden>
+    <h1 class="auth-title"><span class="title-out">¿ACTIVAMOS</span><br>LA IA?</h1>
+    <p class="perm-txt">El Coach y el análisis de comidas funcionan con <b>Claude, la inteligencia artificial de Anthropic</b>, una empresa externa. Para responderte le enviaremos:</p>
+    <ul class="perm-list">
+      <li>tus mensajes y tus fotos o textos de comida;</li>
+      <li>tu nombre, edad, sexo, altura, peso y objetivos;</li>
+      <li>tu plan, tus entrenos y tus comidas.</li>
+    </ul>
+    <p class="perm-txt">Anthropic puede tratarlos fuera de la UE. No los usa para entrenar sus modelos y los borra en un máximo de 30 días, salvo sospecha de uso prohibido u obligación legal.</p>
+    <button type="button" class="btn-primary" id="permIaSi">PERMITIR Y ACTIVAR</button>
+    <button type="button" class="btn-ghost" id="permIaNo">Seguir sin IA</button>
+    <p class="perm-links">Puedes cambiarlo cuando quieras en Ajustes › Mis datos y mi cuenta. <a class="legal-priv" target="_blank" rel="noopener">Política de privacidad</a></p>
+    <div class="auth-err" role="alert"></div>
+  </div>
+</div>
+
 <!-- ============ TOPE DE USO DE LA IA ============
      Sale cuando el Coach o el análisis de comida devuelven que se ha llegado
      al tope. «Quiero más» solo apunta el interés (ai_upgrade_interest). -->
@@ -3462,6 +3549,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
         <span>Rehacer plan</span>
       </button>
+      <button type="button" class="drawer-item" id="pdData">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.5c0 4.4-2.9 7.9-7 9.5-4.1-1.6-7-5.1-7-9.5V6z"/><path d="M12 8.5v5"/><path d="M9.8 11.6l2.2 2.2 2.2-2.2"/></svg>
+        <span>Mis datos y mi cuenta</span>
+      </button>
       <button type="button" class="drawer-item danger" id="ldLogout">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 17l5-5-5-5"/><path d="M20 12H9"/><path d="M12 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/></svg>
         <span>Cerrar sesión</span>
@@ -3492,6 +3583,54 @@
     <p class="drawer-hint">Mantén pulsada una tarjeta y arrástrala para cambiar el orden. Se guarda solo.</p>
     <div class="ord-list" id="ordList"></div>
     <button type="button" class="drawer-reset" id="pdOrderReset">Volver al orden original</button>
+  </div>
+
+  <!-- Llevarse los datos y borrar la cuenta (lo piden App Store y Google Play) -->
+  <div id="pdDataPane" style="display:none">
+    <div class="drawer-head">
+      <button type="button" class="drawer-back" id="pdDataBack" aria-label="Volver">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <span class="label">Mis datos y mi cuenta</span>
+    </div>
+    <div class="rec-block" id="permBlock" hidden>
+      <span class="label">Permisos</span>
+      <div class="rec-card">
+        <b>Inteligencia artificial</b>
+        <p>Enviar tus datos a Anthropic para el Coach y el análisis de comidas. Si lo quitas, se conserva lo guardado y no se envía nada más.</p>
+        <div class="rec-actions"><button type="button" id="permSetIa"></button></div>
+      </div>
+      <div class="rec-card">
+        <b>Mejorar la app</b>
+        <p>Que el responsable pueda revisar tus registros y conversaciones.</p>
+        <div class="rec-actions"><button type="button" id="permSetMejora"></button></div>
+      </div>
+      <div class="rec-card">
+        <b>Datos de salud</b>
+        <p>Sin ellos ONIX no puede funcionar: si retiras el permiso, se cierra tu sesión. Tus datos se quedan guardados hasta que borres la cuenta.</p>
+        <div class="rec-actions"><button type="button" id="permSetSalud">RETIRAR MI PERMISO</button></div>
+      </div>
+      <p class="rec-ok"><a class="legal-priv" target="_blank" rel="noopener">Política de privacidad</a> · <a class="legal-term" target="_blank" rel="noopener">Términos de uso</a></p>
+      <p class="acc-msg" id="permMsg" role="alert"></p>
+    </div>
+    <div class="rec-block">
+      <span class="label">Descargar mis datos</span>
+      <div class="rec-card">
+        <p>Un archivo con todo lo tuyo: perfil, entrenos, comidas, recetas, peso, plan y conversaciones con el coach.</p>
+        <div class="rec-actions"><button type="button" class="go" id="expGo">PREPARAR ARCHIVO</button></div>
+        <p class="acc-msg" id="expMsg" role="status"></p>
+      </div>
+    </div>
+    <div class="rec-block">
+      <span class="label">Borrar mi cuenta</span>
+      <div class="rec-card">
+        <p>Se borran tu cuenta y todos tus datos, aquí y en la nube. No se puede deshacer. Si quieres conservar algo, descárgalo antes.</p>
+        <label class="acc-conf" for="delWord">Escribe BORRAR para confirmar</label>
+        <input type="text" class="acc-word" id="delWord" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <div class="rec-actions"><button type="button" class="acc-del" id="delGo" disabled>BORRAR MI CUENTA</button></div>
+        <p class="acc-msg" id="delMsg" role="alert"></p>
+      </div>
+    </div>
   </div>
 </aside>
 
@@ -4765,12 +4904,13 @@
 
     const ava = document.getElementById('profAva');
     const prev = ava?.querySelector('img');
-    if (p.avatar_url) {
+    const foto = window.cloudAvatar?.(p.avatar_url);   // null mientras baja
+    if (foto) {
       if (!prev || prev.dataset.src !== p.avatar_url) {
         prev?.remove();
         const img = document.createElement('img');
         img.dataset.src = p.avatar_url;
-        img.src = p.avatar_url;
+        img.src = foto;
         img.alt = '';
         ava.insertBefore(img, ava.firstChild);
       }
@@ -6943,8 +7083,9 @@
   function createExercise(name, group) {
     let base = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'ejercicio';
-    let id = base, n = 2;
-    while (window.EXERCISES.some(e => e.id === id)) id = `${base}-${n++}`;
+    // Siempre con sufijo: el id puede tenerlo un ejercicio privado de otro
+    // usuario, que aquí no se ve, y la subida fallaría una y otra vez
+    const id = `${base}-${Math.random().toString(36).slice(2, 8).padEnd(6, '0')}`;
     const ex = { id, name, group: group || 'core', pattern: null, equipment: 'other' };
     window.EXERCISES.push(ex);
     window.refreshCatalog?.();
@@ -8113,6 +8254,9 @@ async function pedirCupo() {
 // Llama a la IA. Con v:2 la función devuelve las etiquetas por 100 g (label) y
 // la cantidad que dijo; las cuentas se hacen aquí (despensa) o en la función.
 async function nutriAnalyze({ text, imageB64 }) {
+  // Solo la usa la cola sin red: sin nadie mirando no se pregunta. Con `limit`
+  // la cola apunta el texto a mano y se guarda la foto para más tarde.
+  if (faltaPermisoIA()) { const e = new Error(SIN_IA); e.limit = { reason: 'day' }; throw e; }
   const body = { mode: 'analyze', v: 2 };
   if (imageB64) { body.image = { data: imageB64, media_type: 'image/jpeg' }; if (text) body.text = text; }
   else body.text = text;
@@ -9056,6 +9200,7 @@ $('rcServings').addEventListener('input', rcPintarItems);
 $('rcCalc').addEventListener('click', async () => {
   const text = $('rcText').value.trim();
   if (!text) { $('rcStatus').textContent = 'Escribe los ingredientes, uno por línea.'; return; }
+  if (!(await permisoIA())) { $('rcStatus').textContent = SIN_IA; return; }
   const btn = $('rcCalc');
   btn.disabled = true; $('rcStatus').textContent = 'Calculando…';
   try {
@@ -9152,6 +9297,7 @@ async function nsSubmit(imageB64) {
   if (g && pickActual()) { $('nsPickQty').value = g; $('nsText').value = ''; renderPickCalc(); await addPick(); return; }
   // Solo la cantidad y sin nada a lo que aplicarla: se guarda para la foto
   if (g) { nsStatus('¿De qué? Haz la foto de la etiqueta (o escribe el alimento) y lo junto con esos gramos.'); return; }
+  if (!(await permisoIA())) { nsStatus(SIN_IA, true); return; }
   // Con texto y un alimento de la despensa: el alimento se apunta ya (sin IA)
   // y el texto se analiza.
   if (pickActual() && pickQ() > 0) { if (!(await addPick(true))) return; }
@@ -9463,6 +9609,7 @@ async function edRecalcular() {
   const meal = loadMeals().find((m) => m.id === maMealId);
   const desc = $('edDesc').value.trim();
   if (!meal || !desc) return false;
+  if (!(await permisoIA())) { $('edStatus').textContent = SIN_IA; return false; }
   const btn = $('edRecalc');
   btn.disabled = true; $('edSave').disabled = true;
   $('edStatus').textContent = 'Recalculando…';
@@ -9748,8 +9895,7 @@ $('signupForm').addEventListener('submit', async (e) => {
     checkUserSwitch(data.user.id);
     localStorage.removeItem(SKIP_KEY);
     hideLogin();
-    await pullProfile();
-    startOnboarding(name);
+    await boot(true);   // permisos y bienvenida
   } finally {
     btn.disabled = false; btn.textContent = 'CREAR CUENTA';
   }
@@ -9856,6 +10002,7 @@ $('onbNext').addEventListener('click', async () => {
     const h = Number($('onbHeight').value), w = Number($('onbWeight').value);
     if (!(h > 0) || !(w > 0)) return fail('Necesito tu altura y tu peso para calcular tus macros.');
     if (onbFecha() === undefined) return fail('Esa fecha de nacimiento no existe. Repásala o déjala vacía.');
+    if (PERMISOS_ON && edadDe(onbFecha()) < LEGAL.edad) return fail(`ONIX es para mayores de ${LEGAL.edad} años.`);
   }
   // Los objetivos son libres: puede marcar varios o ninguno.
   if (onb.step === 4 && !onb.level) return fail('Marca tu nivel.');
@@ -9891,6 +10038,133 @@ $('onbNext').addEventListener('click', async () => {
   onb.step++; onbPaint();
 });
 
+// ---------- Permisos (tabla consents) ----------
+// Mientras falte algo en LEGAL no se pide nada y la app va como siempre: la
+// pantalla no puede salir sin responsable ni política publicada. Al rellenarlo,
+// poner también el secret AI_CONSENT_REQUIRED=1 (ver CLAUDE.md).
+const LEGAL = { titular: '', privacidad: '', terminos: '', edad: 18 };
+// Subirla si cambia una finalidad o un proveedor: se vuelve a preguntar a todos
+const PERMISOS_V = '1.0';
+const PERMISOS_ON = !!(LEGAL.titular && LEGAL.privacidad && LEGAL.terminos);
+const SIN_IA = 'Esto usa la IA y no la tienes activada. Puedes apuntarlo a mano.';
+// <permisos> (tests/permisos.test.mjs lee este bloque)
+// De todas las filas (de la más vieja a la más nueva) manda la última de cada tipo
+function permisosVigentes(filas) {
+  const v = {};
+  filas.forEach((f) => { v[f.kind] = { ok: f.granted, v: f.version }; });
+  return v;
+}
+const permisoDado = (p, tipo, version) => !!(p?.[tipo]?.ok && p[tipo].v === version);
+function edadDe(iso) {   // sin fecha no hay nada que comprobar
+  if (!iso) return Infinity;
+  const [a, m, d] = iso.split('-').map(Number), h = new Date();
+  return h.getFullYear() - a - (h.getMonth() + 1 < m || (h.getMonth() + 1 === m && h.getDate() < d) ? 1 : 0);
+}
+// </permisos>
+const PERMISOS_KEY = 'fitness_permisos_v1';
+// null = no se sabe (sin red y nunca leídos): no se bloquea; el servidor decide
+let permisos = null;
+function leerPermisosLocal() {
+  try { permisos = JSON.parse(localStorage.getItem(PERMISOS_KEY)); } catch { permisos = null; }
+}
+async function pullPermisos() {
+  if (!PERMISOS_ON) return;
+  leerPermisosLocal();
+  const { data, error } = await sb.from('consents').select('kind, version, granted').order('id');
+  if (error) { console.warn('No se pudieron leer los permisos:', error.message); return; }
+  permisos = permisosVigentes(data);
+  localStorage.setItem(PERMISOS_KEY, JSON.stringify(permisos));
+}
+async function guardarPermisos(cambios) {   // { tipo: true | false }
+  const filas = Object.entries(cambios).map(([kind, granted]) => ({ kind, granted, version: PERMISOS_V }));
+  const { error } = await sb.from('consents').insert(filas);
+  if (error) { console.warn('No se pudo guardar el permiso:', error.message); return false; }
+  permisos = { ...permisos, ...permisosVigentes(filas) };
+  localStorage.setItem(PERMISOS_KEY, JSON.stringify(permisos));
+  return true;
+}
+const faltaSalud = () => PERMISOS_ON && !!permisos
+  && !(permisoDado(permisos, 'salud', PERMISOS_V) && permisoDado(permisos, 'terminos', PERMISOS_V));
+const faltaPermisoIA = () => PERMISOS_ON && !!permisos && !permisoDado(permisos, 'ia', PERMISOS_V);
+const sinResponderIA = () => PERMISOS_ON && !!permisos && permisos.ia?.v !== PERMISOS_V;
+
+const permVeil = $('permVeil');
+let permListo = null;   // quien espera la respuesta de la IA (permisoIA)
+function abrirPermisos(paso) {
+  permVeil.querySelectorAll('[data-perm]').forEach((c) => { c.hidden = c.dataset.perm !== paso; });
+  permVeil.querySelectorAll('.auth-err').forEach((e) => { e.textContent = ''; });
+  permVeil.classList.add('open');
+  permVeil.scrollTop = 0;
+}
+// Antes de cualquier envío a la IA: true si hay permiso; si no, lo pide
+async function permisoIA() {
+  if (!faltaPermisoIA()) return true;
+  permListo?.(false);
+  cerrarCajones();
+  abrirPermisos('ia');
+  return new Promise((res) => { permListo = res; });
+}
+async function guardarYSeguir(btn, cambios, seguir) {
+  const texto = btn.textContent;
+  btn.disabled = true; btn.textContent = 'GUARDANDO…';
+  const ok = await guardarPermisos(cambios);
+  btn.disabled = false; btn.textContent = texto;
+  if (ok) seguir();
+  else btn.closest('[data-perm]').querySelector('.auth-err').textContent = 'No se ha podido guardar. Revisa la conexión e inténtalo otra vez.';
+}
+document.querySelectorAll('.legal-priv').forEach((a) => { a.href = LEGAL.privacidad; });
+document.querySelectorAll('.legal-term').forEach((a) => { a.href = LEGAL.terminos; });
+$('permTitular').textContent = LEGAL.titular;
+$('permEdad').textContent = LEGAL.edad;
+['permSalud', 'permTerminos'].forEach((id) => $(id).addEventListener('change', () => {
+  $('permSeguir').disabled = !($('permSalud').checked && $('permTerminos').checked);
+}));
+$('permSeguir').addEventListener('click', () => guardarYSeguir($('permSeguir'),
+  { salud: true, terminos: true, mejora: $('permMejora').checked },
+  () => { permVeil.classList.remove('open'); boot(true); }));
+$('permNo').addEventListener('click', () => abrirPermisos('no'));
+$('permVolver').addEventListener('click', () => abrirPermisos('salud'));
+async function salirDelTodo() {
+  await sb.auth.signOut();
+  wipeLocalData();
+  location.reload();
+}
+$('permSalir').addEventListener('click', salirDelTodo);
+$('permBorrar').addEventListener('click', () => {
+  abrirCajon(profDrawer);
+  $('pdData').click();
+  profDrawer.classList.add('sobre');
+  drawerVeil.classList.add('sobre');
+});
+const responderIA = (btn, si) => guardarYSeguir(btn, { ia: si }, () => {
+  permVeil.classList.remove('open');
+  const espera = permListo;
+  permListo = null;
+  if (espera) espera(si); else boot(true);   // sin nadie esperando, venía del arranque
+});
+$('permIaSi').addEventListener('click', () => responderIA($('permIaSi'), true));
+$('permIaNo').addEventListener('click', () => responderIA($('permIaNo'), false));
+
+// Ajustes › Mis datos y mi cuenta
+function pintarPermisos() {
+  $('permBlock').hidden = !PERMISOS_ON;
+  $('permMsg').textContent = '';
+  $('permSetIa').textContent = faltaPermisoIA() ? 'ACTIVAR' : 'DESACTIVAR';
+  $('permSetMejora').textContent = permisoDado(permisos, 'mejora', PERMISOS_V) ? 'DESACTIVAR' : 'ACTIVAR';
+}
+const permFallo = () => { $('permMsg').textContent = 'No se ha podido guardar. Revisa la conexión e inténtalo otra vez.'; };
+$('permSetIa').addEventListener('click', async () => {
+  if (faltaPermisoIA()) { await permisoIA(); return; }   // se activa leyendo a quién se envía
+  if (await guardarPermisos({ ia: false })) pintarPermisos(); else permFallo();
+});
+$('permSetMejora').addEventListener('click', async () => {
+  if (await guardarPermisos({ mejora: !permisoDado(permisos, 'mejora', PERMISOS_V) })) pintarPermisos(); else permFallo();
+});
+$('permSetSalud').addEventListener('click', async () => {
+  if (!confirm('¿Retirar tu permiso?\n\nSe cerrará tu sesión y se borrará lo guardado en este móvil, también lo que esté sin sincronizar. Para borrar lo de la nube, borra tu cuenta.')) return;
+  if (await guardarPermisos({ salud: false, ia: false, mejora: false })) await salirDelTodo(); else permFallo();
+});
+
 // ---------- Primera sesión con el Coach ----------
 // Mientras `first_session_done` sea false, el usuario todavía no tiene plan:
 // la ventana de presentación sale una vez y el chat solo deja empezarla.
@@ -9909,6 +10183,7 @@ function pintarBloqueoChat() {
 }
 function mostrarIntroCoach() {
   if (!faltaPrimeraSesion() || localStorage.getItem(INTRO_KEY)) return;
+  if (faltaPermisoIA()) { abrirPlanSinIA(); return; }
   const nombre = (window.__profile?.display_name || '').trim();
   $('coachHiName').textContent = nombre ? `, ${nombre}` : '';
   coachVeil.classList.add('open');
@@ -9934,6 +10209,79 @@ $('chatStartPlan').addEventListener('click', () => {
   sendChat('Quiero crear mi plan.', { oculto: true });
 });
 
+// ---------- Primer plan sin IA ----------
+// <plan-sin-ia> (tests/plan_sin_ia.test.mjs lee este bloque)
+const PLAN_DIAS = { 1: [1], 2: [1, 4], 3: [1, 3, 5], 4: [1, 2, 4, 5], 5: [1, 2, 3, 5, 6], 6: [1, 2, 3, 4, 5, 6] };
+// Semana propuesta { 0..6: plantilla | 'rest' } (0 = domingo, como weekly_schedule).
+// Con 7 días se proponen 6: uno de descanso. Con 5 o más, el tercero es cardio.
+function proponerSemana(p) {
+  const sitios = p?.equipment || [];
+  const tandas = sitios.includes('gimnasio')
+    ? (p?.experience === 'novato' ? ['full-body-a', 'full-body-b'] : ['torso', 'pierna'])
+    : sitios.includes('casa') ? ['casa', 'body'] : ['body', 'cardio'];
+  const dias = PLAN_DIAS[Math.min(6, Math.max(1, Number(p?.training_days) || 3))];
+  const semana = Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((d) => [d, 'rest']));
+  let i = 0;
+  dias.forEach((d, n) => { semana[d] = dias.length >= 5 && n === 2 ? 'cardio' : tandas[i++ % 2]; });
+  return semana;
+}
+// </plan-sin-ia>
+const planVeil = $('planVeil');
+let planTpl = [];
+async function abrirPlanSinIA() {
+  $('planErr').textContent = '';
+  $('planDias').innerHTML = '';
+  $('planGo').disabled = true;
+  planVeil.classList.add('open');
+  const { data, error } = await sb.from('routine_templates').select('*').order('id');
+  if (error || !data?.length) { $('planErr').textContent = 'No se han podido cargar los entrenos. Revisa la conexión y vuelve a abrir la app.'; return; }
+  planTpl = data;
+  const semana = proponerSemana(window.__profile);
+  $('planDias').innerHTML = [1, 2, 3, 4, 5, 6, 0].map((d) => `<label class="plan-dia"><span>${['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][d]}</span>
+    <select data-dia="${d}"><option value="rest">Descanso</option>${planTpl.map((t) =>
+      `<option value="${esc(t.id)}"${semana[d] === t.id ? ' selected' : ''}>${esc(t.name)} · ${esc((t.muscle_groups || []).slice(0, 2).join(', '))}</option>`).join('')}</select></label>`).join('');
+  pintarPlanDias();
+}
+function pintarPlanDias() {
+  const sel = [...$('planDias').querySelectorAll('select')];
+  sel.forEach((s) => s.classList.toggle('off', s.value === 'rest'));
+  $('planGo').disabled = !sel.some((s) => s.value !== 'rest');
+}
+$('planDias').addEventListener('change', pintarPlanDias);
+// La ficha se marca la última: si algo falla a medias, se puede repetir entero
+async function guardarPlanSinIA(semana) {
+  const ok = ({ data, error }) => { if (error) throw error; return data; };
+  const ids = [...new Set(Object.values(semana))].filter((r) => r !== 'rest');
+  const ejercicios = ok(await sb.from('routine_template_exercises').select('*').in('template_id', ids).order('position'));
+  ok(await sb.from('routines').upsert(planTpl.filter((t) => ids.includes(t.id)).map((t) => (
+    { id: t.id, name: t.name, tag: t.tag, muscle_groups: t.muscle_groups, optional: t.optional, archived: false }))));
+  ok(await sb.from('routine_exercises').delete().in('routine_id', ids));
+  ok(await sb.from('routine_exercises').insert(ejercicios.map(({ template_id, ...e }) => ({ ...e, routine_id: template_id }))));
+  const plan = ok(await sb.from('plan').update({ weekly_schedule: semana }).eq('status', 'active').select('id'));
+  if (!plan?.length) throw new Error('no hay plan activo');
+  if (!(await saveProfile({ first_session_done: true }))) throw new Error('perfil');
+}
+$('planGo').addEventListener('click', async () => {
+  const btn = $('planGo');
+  const semana = Object.fromEntries([...$('planDias').querySelectorAll('select')].map((s) => [s.dataset.dia, s.value]));
+  $('planErr').textContent = '';
+  btn.disabled = true; btn.textContent = 'GUARDANDO…';
+  try {
+    await guardarPlanSinIA(semana);
+    cerrarPlanSinIA();
+    pintarBloqueoChat();
+    if (await pullProgram()) window.appRerender?.();
+  } catch (e) {
+    console.warn('Plan sin IA:', e?.message || e);
+    $('planErr').textContent = 'No se ha podido guardar. Revisa la conexión e inténtalo otra vez.';
+  } finally { btn.disabled = false; btn.textContent = 'EMPEZAR CON ESTE PLAN'; }
+});
+function cerrarPlanSinIA() {
+  localStorage.setItem(INTRO_KEY, '1');
+  planVeil.classList.remove('open');
+}
+$('planLater').addEventListener('click', cerrarPlanSinIA);
+
 // ---------- Cajones laterales ----------
 const drawerVeil = $('drawerVeil');
 const logoDrawer = $('logoDrawer');
@@ -9944,7 +10292,8 @@ function cerrarCajones() {
     d.classList.remove('open');
     d.setAttribute('aria-hidden', 'true');
   });
-  drawerVeil.classList.remove('open');
+  drawerVeil.classList.remove('open', 'sobre');
+  profDrawer.classList.remove('sobre');
 }
 function abrirCajon(el) {
   cerrarCajones();
@@ -9972,8 +10321,10 @@ document.addEventListener('click', (e) => {
 // Tres cosas en un sitio: el entreno que quedó a medias, la cola que no ha
 // subido, y las notas de ejercicio que siguen en el móvil (de ahí se rescata
 // una sesión apuntada solo con notas que nunca llegó a la nube).
-const panelMenu = () => { $('pdMain').style.display = ''; $('pdOrderPane').style.display = 'none'; $('ldSyncPane').style.display = 'none'; };
-const panelSync = () => { $('pdMain').style.display = 'none'; $('pdOrderPane').style.display = 'none'; $('ldSyncPane').style.display = ''; pintarSync(); };
+const verPanel = (id) => ['pdMain', 'pdOrderPane', 'ldSyncPane', 'pdDataPane']
+  .forEach((p) => { $(p).style.display = p === id ? '' : 'none'; });
+const panelMenu = () => verPanel('pdMain');
+const panelSync = () => { verPanel('ldSyncPane'); pintarSync(); };
 $('ldSyncBack').addEventListener('click', panelMenu);
 $('ldSync').addEventListener('click', panelSync);
 
@@ -10105,14 +10456,148 @@ $('ldLogout').addEventListener('click', async () => {
 });
 
 // ---------- Ajustes de Perfil (cajón de la derecha) ----------
-const panelAjustes = () => { $('pdMain').style.display = ''; $('pdOrderPane').style.display = 'none'; $('ldSyncPane').style.display = 'none'; };
-const panelOrden = () => { $('pdMain').style.display = 'none'; $('pdOrderPane').style.display = ''; $('ldSyncPane').style.display = 'none'; };
+const panelAjustes = () => verPanel('pdMain');
+const panelOrden = () => verPanel('pdOrderPane');
 
 $('profAcct')?.addEventListener('click', () => { panelAjustes(); abrirCajon(profDrawer); });
 $('pdPhoto').addEventListener('click', () => { cerrarCajones(); avatarInput.click(); });
 $('pdEdit').addEventListener('click', () => { cerrarCajones(); startOnboarding(window.__profile?.display_name || ''); });
 $('pdOrder').addEventListener('click', () => { pintarOrden(); panelOrden(); });
 $('pdOrderBack').addEventListener('click', panelAjustes);
+
+// ---------- Mis datos y mi cuenta ----------
+// <export-datos> (tests/export_datos.test.mjs lee este bloque)
+// Todo lo que hay del usuario en la nube, con la clave por la que se ordena
+// (hace falta para paginar). RLS ya limita cada tabla a sus filas. Una tabla
+// nueva con datos de usuario se añade AQUÍ.
+const EXP_TABLAS = {
+  profiles: ['user_id'],
+  plan: ['id'],
+  routines: ['id'],
+  routine_exercises: ['routine_id', 'position'],
+  week_overrides: ['week_start', 'day_of_week'],
+  workouts: ['id'],
+  workout_sets: ['id'],
+  sessions: ['id'],
+  exercise_notes: ['exercise_id'],
+  body_weight: ['date'],
+  daily_metrics: ['date'],
+  meals: ['id'],
+  recurring_meals: ['id'],
+  recurring_skips: ['recurring_id', 'date'],
+  recipes: ['id'],
+  chat_threads: ['id'],
+  ai_usage: ['id'],
+  ai_upgrade_interest: ['id'],
+  consents: ['id'],
+};
+const EXP_PAGINA = 1000; // tope de filas por respuesta de Supabase
+async function expTabla(cli, tabla, orden) {
+  const filas = [];
+  for (;;) {
+    let q = cli.from(tabla).select('*');
+    orden.forEach((c) => { q = q.order(c); });
+    const { data, error } = await q.range(filas.length, filas.length + EXP_PAGINA - 1);
+    if (error) throw new Error(`${tabla}: ${error.message}`);
+    filas.push(...data);
+    if (data.length < EXP_PAGINA) return filas;
+  }
+}
+async function expDatos(cli, user, sinSubir) {
+  const nombres = Object.keys(EXP_TABLAS);
+  const tablas = await Promise.all(nombres.map((t) => expTabla(cli, t, EXP_TABLAS[t])));
+  const datos = Object.fromEntries(nombres.map((t, i) => [t, tablas[i]]));
+  // Las series guardan el id del ejercicio: van también los nombres de los que usa
+  const usados = new Set(['workout_sets', 'routine_exercises', 'exercise_notes']
+    .flatMap((t) => datos[t].map((f) => f.exercise_id)));
+  datos.exercises = (await expTabla(cli, 'exercises', ['id']))
+    .filter((e) => usados.has(e.id) || e.created_by === user.id);
+  return {
+    app: 'ONIX',
+    exportado: new Date().toISOString(),
+    cuenta: { id: user.id, email: user.email, creada: user.created_at, datos_del_alta: user.user_metadata || {} },
+    datos,
+    sin_subir: sinSubir, // lo que sigue solo en este móvil
+  };
+}
+// </export-datos>
+
+// Dos toques a propósito: preparar tarda, y compartir o descargar solo se
+// permite justo después de tocar un botón.
+let expFile = null;
+function expReset() {
+  expFile = null;
+  $('expGo').textContent = 'PREPARAR ARCHIVO';
+  $('expGo').disabled = false;
+  $('expMsg').textContent = '';
+}
+$('pdData').addEventListener('click', () => {
+  expReset();
+  $('delWord').value = '';
+  $('delGo').disabled = true;
+  $('delMsg').textContent = '';
+  pintarPermisos();
+  verPanel('pdDataPane');
+});
+$('pdDataBack').addEventListener('click', panelAjustes);
+
+async function expGuardar() {
+  // iPhone: con la app instalada las descargas no van; se usa «Compartir».
+  // Chrome no comparte .json y cae en la descarga normal.
+  if (navigator.canShare?.({ files: [expFile] })) {
+    try { await navigator.share({ files: [expFile] }); } catch (e) { if (e.name !== 'AbortError') throw e; }
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(expFile);
+  a.download = expFile.name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+$('expGo').addEventListener('click', async () => {
+  const btn = $('expGo'); const msg = $('expMsg');
+  msg.textContent = '';
+  if (expFile) {
+    try { await expGuardar(); } catch (e) { msg.textContent = 'No se ha podido guardar: ' + (e?.message || e); }
+    return;
+  }
+  btn.disabled = true; btn.textContent = 'PREPARANDO…';
+  try {
+    const { data: { user } } = await sb.auth.getUser();
+    if (!user) throw new Error('entra en tu cuenta y comprueba la conexión');
+    const sinSubir = { cola: outbox(), entreno_a_medias: window.appLoadDraft?.() || null };
+    const todo = await expDatos(sb, user, sinSubir);
+    expFile = new File([JSON.stringify(todo, null, 2)], `onix-mis-datos-${hoyIso()}.json`, { type: 'application/json' });
+    btn.textContent = 'GUARDAR ARCHIVO';
+    msg.textContent = 'Listo. Toca otra vez para guardarlo.';
+  } catch (e) {
+    btn.textContent = 'PREPARAR ARCHIVO';
+    msg.textContent = 'No se ha podido preparar: ' + (e?.message || e);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+const delListo = () => $('delWord').value.trim().toUpperCase() === 'BORRAR';
+$('delWord').addEventListener('input', () => { $('delGo').disabled = !delListo(); });
+$('delGo').addEventListener('click', async () => {
+  if (!delListo()) return;
+  const btn = $('delGo'); const msg = $('delMsg');
+  msg.textContent = '';
+  btn.disabled = true; btn.textContent = 'BORRANDO…';
+  const { data, error } = await sb.functions.invoke('delete-account', { body: { confirm: 'BORRAR' } });
+  if (error || !data?.ok) {
+    btn.disabled = false; btn.textContent = 'BORRAR MI CUENTA';
+    msg.textContent = error?.context?.status === 401
+      ? 'Entra en tu cuenta para poder borrarla.'
+      : 'No se ha podido borrar. Comprueba la conexión e inténtalo otra vez.';
+    return;
+  }
+  await sb.auth.signOut({ scope: 'local' }); // el usuario ya no existe: solo queda cerrar aquí
+  wipeLocalData();
+  alert('Tu cuenta y tus datos se han borrado.');
+  location.reload();
+});
 
 // ---------- Orden de las tarjetas de Perfil ----------
 // Se guarda en profiles.stats_order para que siga al usuario entre
@@ -10206,6 +10691,46 @@ $('pdOrderReset').addEventListener('click', async () => {
 // ---------- Foto de perfil ----------
 // Se encoge a 256px antes de subir: una foto de móvil son 3-4 MB y aquí
 // bastan ~40 KB. El bucket solo acepta la carpeta del propio usuario.
+// La foto es privada: se baja con la sesión y se guarda en el móvil, para que
+// salga también sin red. `avatar_url` lleva la ruta dentro del bucket; las
+// cuentas de antes tienen la dirección pública entera, y de ahí sale la ruta.
+const AVATAR_KEY = 'fitness_avatar_v1';
+let avatarBajando = null;
+window.cloudAvatar = (ref) => {
+  if (!ref) return null;
+  const path = String(ref).replace(/^https?:.*\/avatars\//, '').split('?')[0];
+  try {
+    const g = JSON.parse(localStorage.getItem(AVATAR_KEY));
+    if (g?.path === path) return g.data;
+  } catch { /* se vuelve a bajar */ }
+  if (avatarBajando !== path && navigator.onLine) bajarAvatar(path);
+  return null;
+};
+async function bajarAvatar(path) {
+  avatarBajando = path;
+  try {
+    const { data: blob, error } = await sb.storage.from('avatars').download(path);
+    if (error) throw error;
+    const data = await new Promise((res, rej) => {
+      const fr = new FileReader();
+      fr.onload = () => res(fr.result); fr.onerror = () => rej(fr.error);
+      fr.readAsDataURL(blob);
+    });
+    if (!window.__profile?.avatar_url?.endsWith(path)) return;   // ha cambiado mientras bajaba
+    localStorage.setItem(AVATAR_KEY, JSON.stringify({ path, data }));
+    window.appRenderProfile?.();
+  } catch (e) {
+    console.warn('No se pudo bajar la foto de perfil:', e?.message || e);
+  } finally { avatarBajando = null; }
+}
+// Cada foto nueva deja atrás la anterior: se borra (si falla, no pasa nada)
+async function borrarFotosViejas(uid, actual) {
+  const fotos = sb.storage.from('avatars');
+  const { data } = await fotos.list(uid);
+  const viejas = (data || []).map((f) => `${uid}/${f.name}`).filter((p) => p !== actual);
+  if (viejas.length) await fotos.remove(viejas);
+}
+
 const avatarInput = $('avatarInput');
 const photoSheet = $('photoSheet');
 const hsBack = $('hsBackdrop');
@@ -10223,13 +10748,15 @@ $('profAva')?.addEventListener('click', () => { cerrarCajones(); abrirHojaFoto()
 $('phNew').addEventListener('click', () => { cerrarHojaFoto(); avatarInput.click(); });
 $('phEdit').addEventListener('click', () => {
   cerrarHojaFoto();
-  if (window.__profile?.avatar_url) abrirRecorte(window.__profile.avatar_url, true);
+  const foto = window.cloudAvatar(window.__profile?.avatar_url);
+  if (foto) abrirRecorte(foto);
+  else alert('No se ha podido abrir la foto. Comprueba la conexión e inténtalo otra vez.');
 });
 
 avatarInput.addEventListener('change', () => {
   const file = avatarInput.files?.[0];
   avatarInput.value = '';
-  if (file) abrirRecorte(URL.createObjectURL(file), false);
+  if (file) abrirRecorte(URL.createObjectURL(file));
 });
 
 // ---------- Recorte del avatar ----------
@@ -10237,7 +10764,7 @@ avatarInput.addEventListener('change', () => {
 // son 3-4 MB y aquí bastan ~40 KB.
 const SALIDA_AVATAR = 256;
 const cropVeil = $('cropVeil'), cropStage = $('cropStage'), cropImg = $('cropImg'), cropZoom = $('cropZoom');
-let crop = null;   // { lado, base, zoom, ox, oy, remota }
+let crop = null;   // { lado, base, zoom, ox, oy, url }
 
 function pintarRecorte() {
   if (!crop) return;
@@ -10252,13 +10779,12 @@ function pintarRecorte() {
   cropImg.style.transform = `translate(${crop.ox}px, ${crop.oy}px)`;
 }
 
-function abrirRecorte(url, remota) {
+function abrirRecorte(url) {
   cropImg.removeAttribute('src');
-  if (remota) cropImg.crossOrigin = 'anonymous'; else cropImg.removeAttribute('crossorigin');
   cropImg.onload = () => {
     const lado = cropStage.clientWidth || 280;
     const base = Math.max(lado / cropImg.naturalWidth, lado / cropImg.naturalHeight);
-    crop = { lado, base, zoom: 1, ox: 0, oy: 0, remota, url };
+    crop = { lado, base, zoom: 1, ox: 0, oy: 0, url };
     // Arranca centrado
     crop.ox = (lado - cropImg.naturalWidth * base) / 2;
     crop.oy = (lado - cropImg.naturalHeight * base) / 2;
@@ -10276,7 +10802,7 @@ function abrirRecorte(url, remota) {
 function cerrarRecorte() {
   cropVeil.classList.remove('on');
   cropVeil.setAttribute('aria-hidden', 'true');
-  if (crop && !crop.remota && crop.url?.startsWith('blob:')) URL.revokeObjectURL(crop.url);
+  if (crop?.url?.startsWith('blob:')) URL.revokeObjectURL(crop.url);
   crop = null;
 }
 $('cropCancel').addEventListener('click', cerrarRecorte);
@@ -10335,8 +10861,8 @@ $('cropSave').addEventListener('click', async () => {
       contentType: 'image/jpeg', upsert: true,
     });
     if (error) throw error;
-    const { data: pub } = sb.storage.from('avatars').getPublicUrl(path);
-    await saveProfile({ avatar_url: pub.publicUrl });
+    if (!(await saveProfile({ avatar_url: path }))) throw new Error('comprueba la conexión');
+    borrarFotosViejas(user.id, path);
     cerrarRecorte();
   } catch (e) {
     alert('No se ha podido guardar la foto: ' + (e?.message || e));
@@ -10441,6 +10967,11 @@ async function sendChat(text, opciones = {}) {
   if (!text || chatSend.disabled) return;
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { showLogin(); return; }
+  if (!(await permisoIA())) {
+    if (!opciones.oculto && !chatText.value) chatText.value = text;
+    if (opciones.oculto && faltaPrimeraSesion()) abrirPlanSinIA();   // pedía su primer plan
+    return;
+  }
 
   chatLastTs = Date.now();
   // `oculto`: el mensaje viaja al Coach pero no se pinta. Lo usa el botón de
@@ -10845,6 +11376,7 @@ $('chHistBackdrop').addEventListener('click', closeChatHistory);
 window.cloudCreateRoutine = async (text) => {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { showLogin(); throw new Error('Necesitas iniciar sesión'); }
+  if (!(await permisoIA())) throw new Error(SIN_IA);
   const { data, error } = await sb.functions.invoke('chat', {
     body: { messages: [{
       role: 'user',
@@ -10888,6 +11420,9 @@ async function boot(loggedIn) {
   // de él. Si falta o está a medias, se piden los datos antes de nada.
   let prof = await pullProfile();
   if (!prof) prof = await saveProfile({});
+  await pullPermisos();
+  if (faltaSalud()) { abrirPermisos('salud'); hideBoot(); return; }
+  if (sinResponderIA()) { abrirPermisos('ia'); hideBoot(); return; }
   if (prof && !prof.onboarding_done) { startOnboarding(prof.display_name); hideBoot(); return; }
   hideBoot();
 

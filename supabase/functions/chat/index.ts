@@ -32,6 +32,7 @@
 // ============================================================
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { checkLimits, logUsage, logSearches } from '../_shared/ai_usage.ts';
+import { faltaPermisoIA, PERMISO_MSG } from '../_shared/permiso_ia.ts';
 import { TOOLS_CACHEADAS, SYSTEM_BASE, GUION_PRIMERA, ronda } from './coach.ts';
 
 const ANTHROPIC_KEY = Deno.env.get('ANTHROPIC_API_KEY') ?? '';
@@ -407,15 +408,27 @@ async function runTool(sb: any, name: string, input: any, userId: string, hoyIso
         return JSON.stringify(data);
       }
       case 'add_exercise': {
-        const { error } = await sb.from('exercises').upsert({
-          id: input.id,
+        const { data: ya, error: eYa } = await sb.from('exercises').select('id, name, created_by').eq('id', input.id).maybeSingle();
+        if (eYa) throw eYa;
+        if (ya && ya.created_by !== userId) {
+          return JSON.stringify({ error: `"${ya.id}" ya existe en el catálogo (${ya.name}): úsalo, o crea el tuyo con otro id.` });
+        }
+        const guarda = (id: string) => sb.from('exercises').upsert({
+          id,
           name: input.name,
           muscle_group: input.muscle_group,
           pattern: input.pattern ?? null,
           equipment: input.equipment,
         });
+        let id = input.id;
+        let { error } = await guarda(id);
+        // El id lo tiene un ejercicio privado de otro usuario: se le pone uno propio
+        if (error?.code === '42501') {
+          id = `${input.id}-${userId.slice(0, 8)}`;
+          ({ error } = await guarda(id));
+        }
         if (error) throw error;
-        return JSON.stringify({ ok: true });
+        return JSON.stringify({ ok: true, exercise_id: id });
       }
       case 'set_goals': {
         const p = await planActivo(sb);
@@ -947,6 +960,7 @@ Deno.serve(async (req) => {
     );
     const { data: { user } } = await sb.auth.getUser();
     if (!user) return json({ error: 'No autenticado' }, 401);
+    if (await faltaPermisoIA(sb, user.id)) return json({ error: PERMISO_MSG, consent: true }, 403);
 
     const { messages: clientMessages } = await req.json();
     if (!Array.isArray(clientMessages) || !clientMessages.length) {

@@ -125,7 +125,7 @@ export const TOOLS = [
   },
   {
     name: 'add_exercise',
-    description: 'Añade un ejercicio nuevo al catálogo maestro. Solo si no existe uno equivalente.',
+    description: 'Crea un ejercicio nuevo, que solo ve este usuario. Solo si no existe uno equivalente. Usa después el exercise_id que devuelve.',
     input_schema: {
       type: 'object',
       properties: {
