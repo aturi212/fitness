@@ -11,8 +11,8 @@ por GitHub Pages en https://aturi212.github.io/fitness/, con Supabase detrás
   `index.html`**, o el móvil sigue sirviendo el shell viejo.
 - `manifest.webmanifest`, `icon-*` — PWA.
 - `data/` — catálogo de ejercicios.
-- `borrar-cuenta.html` — web pública para borrar la cuenta sin la app (la pide
-  Google Play).
+- `borrar-cuenta.html` — web pública para borrar la cuenta sin la app (la piden
+  las tiendas).
 - `supabase/functions/` — edge functions (`chat`, `nutrition`, `delete-account`).
 
 ## Edge functions: la regla
@@ -52,6 +52,10 @@ público, así que esto no es una preferencia de estilo.
 | `CHAT_MODEL` | modelo del Coach (`chat`) | `claude-sonnet-4-6` (ver abajo) |
 | `CHAT_EFFORT` | esfuerzo del Coach (opcional) | sin poner: `medium` en Sonnet 5.x |
 | `NUTRITION_MODEL` | modelo de análisis de comida (`nutrition`) | `claude-sonnet-5-5` (desde el 14-nov-2026, tras el A/B del registro v3) |
+| `AI_EXEMPT_USERS` | usuarios sin topes de IA (las dos funciones) | ids separados por comas; ponerlo **antes** de desplegar |
+
+El repo es público: ni nombres ni identificadores de usuarios en código,
+comentarios o commits.
 
 Ojo con los *defaults* del código: si `CHAT_MODEL` no existe, `chat` cae en
 `claude-sonnet-5-5`. El secret tiene que estar puesto de verdad, no darse por

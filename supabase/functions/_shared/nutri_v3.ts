@@ -6,7 +6,7 @@
 // ============================================================
 const MAC = ['kcal', 'protein_g', 'carbs_g', 'fat_g', 'fiber_g'] as const;
 
-// A/B de modelos (solo usuarios exentos: Adrián y Julia) con body.model
+// A/B de modelos (solo usuarios exentos, AI_EXEMPT_USERS) con body.model
 export const MODELOS_AB = new Set(['claude-haiku-4-5', 'claude-haiku-5-5', 'claude-sonnet-5-5']);
 // Cómo pedir la herramienta según el modelo (Sonnet 5.5 no admite forzarla)
 export function ajustesModelo(model: string, tool: string): Record<string, unknown> {

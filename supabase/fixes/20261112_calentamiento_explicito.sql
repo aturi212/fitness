@@ -43,6 +43,6 @@ select * from afectadas order by user_id, routine_id, position;
 --    and coalesce(re.reps_target, '') !~* '^\s*cal'
 --    and coalesce(re.notes, '') !~* '(\y(set|serie)\s*0\y|\yseries?\s*1\s*([-–y]\s*\d)?\s*(\(\s*cal|:\s*cal)|\y(calienta|calentar|calentamiento)\s+con\y|aproximaci[oó]n|\yseries?\s+(de\s+calentamiento\s+)?ligeras?\y)'
 --    and coalesce(re.notes, '') !~* 'sin\s+calentamiento'
---    and re.user_id = 'a032afc2-2aea-45ce-af23-1318af374ebd'   -- solo las de Adrián
+--    and re.user_id = '<user_id>'   -- solo las de un usuario
 -- returning re.routine_id, re.position, re.exercise_id, re.reps_target;
 -- commit;
