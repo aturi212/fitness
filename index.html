@@ -2790,6 +2790,15 @@
                 background: var(--s2); border: 1px solid var(--line); color: var(--text);
                 font-size: 13px; color-scheme: dark; }
     .rec-ok { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 0 2px; }
+    /* Mis datos y mi cuenta */
+    #pdDataPane .rec-card { border-radius: var(--r-6); }
+    .rec-card .acc-msg { margin-top: 8px; color: var(--text); }
+    .rec-card .acc-msg:empty { display: none; }
+    .rec-actions button[disabled] { opacity: .42; }
+    .rec-actions button.acc-del { background: var(--hot-solid); color: var(--hot-ink); border-color: transparent; font-weight: 700; }
+    .acc-conf { display: block; margin: 12px 0 6px; font-size: 12px; color: var(--text); }
+    .acc-word { width: 100%; padding: 10px; border-radius: var(--r-3); background: var(--s3);
+                border: 1px solid var(--line-3); color: var(--text); font-size: 16px; /* 16px = iOS no hace zoom */ }
     .drawer-reset { margin-top: 16px; width: 100%; padding: 12px; border-radius: var(--r-5);
                     background: none; border: 1px solid var(--line); color: var(--dim); font-size: 13px; }
 
@@ -3462,6 +3471,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
         <span>Rehacer plan</span>
       </button>
+      <button type="button" class="drawer-item" id="pdData">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.5c0 4.4-2.9 7.9-7 9.5-4.1-1.6-7-5.1-7-9.5V6z"/><path d="M12 8.5v5"/><path d="M9.8 11.6l2.2 2.2 2.2-2.2"/></svg>
+        <span>Mis datos y mi cuenta</span>
+      </button>
       <button type="button" class="drawer-item danger" id="ldLogout">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 17l5-5-5-5"/><path d="M20 12H9"/><path d="M12 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/></svg>
         <span>Cerrar sesión</span>
@@ -3492,6 +3505,34 @@
     <p class="drawer-hint">Mantén pulsada una tarjeta y arrástrala para cambiar el orden. Se guarda solo.</p>
     <div class="ord-list" id="ordList"></div>
     <button type="button" class="drawer-reset" id="pdOrderReset">Volver al orden original</button>
+  </div>
+
+  <!-- Llevarse los datos y borrar la cuenta (lo pide Google Play) -->
+  <div id="pdDataPane" style="display:none">
+    <div class="drawer-head">
+      <button type="button" class="drawer-back" id="pdDataBack" aria-label="Volver">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <span class="label">Mis datos y mi cuenta</span>
+    </div>
+    <div class="rec-block">
+      <span class="label">Descargar mis datos</span>
+      <div class="rec-card">
+        <p>Un archivo con todo lo tuyo: perfil, entrenos, comidas, recetas, peso, plan y conversaciones con el coach.</p>
+        <div class="rec-actions"><button type="button" class="go" id="expGo">PREPARAR ARCHIVO</button></div>
+        <p class="acc-msg" id="expMsg" role="status"></p>
+      </div>
+    </div>
+    <div class="rec-block">
+      <span class="label">Borrar mi cuenta</span>
+      <div class="rec-card">
+        <p>Se borran tu cuenta y todos tus datos, aquí y en la nube. No se puede deshacer. Si quieres conservar algo, descárgalo antes.</p>
+        <label class="acc-conf" for="delWord">Escribe BORRAR para confirmar</label>
+        <input type="text" class="acc-word" id="delWord" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <div class="rec-actions"><button type="button" class="acc-del" id="delGo" disabled>BORRAR MI CUENTA</button></div>
+        <p class="acc-msg" id="delMsg" role="alert"></p>
+      </div>
+    </div>
   </div>
 </aside>
 
@@ -9972,8 +10013,10 @@ document.addEventListener('click', (e) => {
 // Tres cosas en un sitio: el entreno que quedó a medias, la cola que no ha
 // subido, y las notas de ejercicio que siguen en el móvil (de ahí se rescata
 // una sesión apuntada solo con notas que nunca llegó a la nube).
-const panelMenu = () => { $('pdMain').style.display = ''; $('pdOrderPane').style.display = 'none'; $('ldSyncPane').style.display = 'none'; };
-const panelSync = () => { $('pdMain').style.display = 'none'; $('pdOrderPane').style.display = 'none'; $('ldSyncPane').style.display = ''; pintarSync(); };
+const verPanel = (id) => ['pdMain', 'pdOrderPane', 'ldSyncPane', 'pdDataPane']
+  .forEach((p) => { $(p).style.display = p === id ? '' : 'none'; });
+const panelMenu = () => verPanel('pdMain');
+const panelSync = () => { verPanel('ldSyncPane'); pintarSync(); };
 $('ldSyncBack').addEventListener('click', panelMenu);
 $('ldSync').addEventListener('click', panelSync);
 
@@ -10105,14 +10148,146 @@ $('ldLogout').addEventListener('click', async () => {
 });
 
 // ---------- Ajustes de Perfil (cajón de la derecha) ----------
-const panelAjustes = () => { $('pdMain').style.display = ''; $('pdOrderPane').style.display = 'none'; $('ldSyncPane').style.display = 'none'; };
-const panelOrden = () => { $('pdMain').style.display = 'none'; $('pdOrderPane').style.display = ''; $('ldSyncPane').style.display = 'none'; };
+const panelAjustes = () => verPanel('pdMain');
+const panelOrden = () => verPanel('pdOrderPane');
 
 $('profAcct')?.addEventListener('click', () => { panelAjustes(); abrirCajon(profDrawer); });
 $('pdPhoto').addEventListener('click', () => { cerrarCajones(); avatarInput.click(); });
 $('pdEdit').addEventListener('click', () => { cerrarCajones(); startOnboarding(window.__profile?.display_name || ''); });
 $('pdOrder').addEventListener('click', () => { pintarOrden(); panelOrden(); });
 $('pdOrderBack').addEventListener('click', panelAjustes);
+
+// ---------- Mis datos y mi cuenta ----------
+// <export-datos> (tests/export_datos.test.mjs lee este bloque)
+// Todo lo que hay del usuario en la nube, con la clave por la que se ordena
+// (hace falta para paginar). RLS ya limita cada tabla a sus filas. Una tabla
+// nueva con datos de usuario se añade AQUÍ.
+const EXP_TABLAS = {
+  profiles: ['user_id'],
+  plan: ['id'],
+  routines: ['id'],
+  routine_exercises: ['routine_id', 'position'],
+  week_overrides: ['week_start', 'day_of_week'],
+  workouts: ['id'],
+  workout_sets: ['id'],
+  sessions: ['id'],
+  exercise_notes: ['exercise_id'],
+  body_weight: ['date'],
+  daily_metrics: ['date'],
+  meals: ['id'],
+  recurring_meals: ['id'],
+  recurring_skips: ['recurring_id', 'date'],
+  recipes: ['id'],
+  chat_threads: ['id'],
+  ai_usage: ['id'],
+  ai_upgrade_interest: ['id'],
+};
+const EXP_PAGINA = 1000; // tope de filas por respuesta de Supabase
+async function expTabla(cli, tabla, orden) {
+  const filas = [];
+  for (;;) {
+    let q = cli.from(tabla).select('*');
+    orden.forEach((c) => { q = q.order(c); });
+    const { data, error } = await q.range(filas.length, filas.length + EXP_PAGINA - 1);
+    if (error) throw new Error(`${tabla}: ${error.message}`);
+    filas.push(...data);
+    if (data.length < EXP_PAGINA) return filas;
+  }
+}
+async function expDatos(cli, user, sinSubir) {
+  const nombres = Object.keys(EXP_TABLAS);
+  const tablas = await Promise.all(nombres.map((t) => expTabla(cli, t, EXP_TABLAS[t])));
+  const datos = Object.fromEntries(nombres.map((t, i) => [t, tablas[i]]));
+  // Las series guardan el id del ejercicio: van también los nombres de los que usa
+  const usados = new Set(['workout_sets', 'routine_exercises', 'exercise_notes']
+    .flatMap((t) => datos[t].map((f) => f.exercise_id)));
+  datos.exercises = (await expTabla(cli, 'exercises', ['id']))
+    .filter((e) => usados.has(e.id) || e.created_by === user.id);
+  return {
+    app: 'ONIX',
+    exportado: new Date().toISOString(),
+    cuenta: { id: user.id, email: user.email, creada: user.created_at, datos_del_alta: user.user_metadata || {} },
+    datos,
+    sin_subir: sinSubir, // lo que sigue solo en este móvil
+  };
+}
+// </export-datos>
+
+// Dos toques a propósito: preparar tarda, y compartir o descargar solo se
+// permite justo después de tocar un botón.
+let expFile = null;
+function expReset() {
+  expFile = null;
+  $('expGo').textContent = 'PREPARAR ARCHIVO';
+  $('expGo').disabled = false;
+  $('expMsg').textContent = '';
+}
+$('pdData').addEventListener('click', () => {
+  expReset();
+  $('delWord').value = '';
+  $('delGo').disabled = true;
+  $('delMsg').textContent = '';
+  verPanel('pdDataPane');
+});
+$('pdDataBack').addEventListener('click', panelAjustes);
+
+async function expGuardar() {
+  // iPhone: con la app instalada las descargas no van; se usa «Compartir».
+  // Chrome no comparte .json y cae en la descarga normal.
+  if (navigator.canShare?.({ files: [expFile] })) {
+    try { await navigator.share({ files: [expFile] }); } catch (e) { if (e.name !== 'AbortError') throw e; }
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(expFile);
+  a.download = expFile.name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+$('expGo').addEventListener('click', async () => {
+  const btn = $('expGo'); const msg = $('expMsg');
+  msg.textContent = '';
+  if (expFile) {
+    try { await expGuardar(); } catch (e) { msg.textContent = 'No se ha podido guardar: ' + (e?.message || e); }
+    return;
+  }
+  btn.disabled = true; btn.textContent = 'PREPARANDO…';
+  try {
+    const { data: { user } } = await sb.auth.getUser();
+    if (!user) throw new Error('entra en tu cuenta y comprueba la conexión');
+    const sinSubir = { cola: outbox(), entreno_a_medias: window.appLoadDraft?.() || null };
+    const todo = await expDatos(sb, user, sinSubir);
+    expFile = new File([JSON.stringify(todo, null, 2)], `onix-mis-datos-${hoyIso()}.json`, { type: 'application/json' });
+    btn.textContent = 'GUARDAR ARCHIVO';
+    msg.textContent = 'Listo. Toca otra vez para guardarlo.';
+  } catch (e) {
+    btn.textContent = 'PREPARAR ARCHIVO';
+    msg.textContent = 'No se ha podido preparar: ' + (e?.message || e);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+const delListo = () => $('delWord').value.trim().toUpperCase() === 'BORRAR';
+$('delWord').addEventListener('input', () => { $('delGo').disabled = !delListo(); });
+$('delGo').addEventListener('click', async () => {
+  if (!delListo()) return;
+  const btn = $('delGo'); const msg = $('delMsg');
+  msg.textContent = '';
+  btn.disabled = true; btn.textContent = 'BORRANDO…';
+  const { data, error } = await sb.functions.invoke('delete-account', { body: { confirm: 'BORRAR' } });
+  if (error || !data?.ok) {
+    btn.disabled = false; btn.textContent = 'BORRAR MI CUENTA';
+    msg.textContent = error?.context?.status === 401
+      ? 'Entra en tu cuenta para poder borrarla.'
+      : 'No se ha podido borrar. Comprueba la conexión e inténtalo otra vez.';
+    return;
+  }
+  await sb.auth.signOut({ scope: 'local' }); // el usuario ya no existe: solo queda cerrar aquí
+  wipeLocalData();
+  alert('Tu cuenta y tus datos se han borrado.');
+  location.reload();
+});
 
 // ---------- Orden de las tarjetas de Perfil ----------
 // Se guarda en profiles.stats_order para que siga al usuario entre

@@ -11,7 +11,9 @@ por GitHub Pages en https://aturi212.github.io/fitness/, con Supabase detrás
   `index.html`**, o el móvil sigue sirviendo el shell viejo.
 - `manifest.webmanifest`, `icon-*` — PWA.
 - `data/` — catálogo de ejercicios.
-- `supabase/functions/` — edge functions (`chat`, `nutrition`).
+- `borrar-cuenta.html` — web pública para borrar la cuenta sin la app (la pide
+  Google Play).
+- `supabase/functions/` — edge functions (`chat`, `nutrition`, `delete-account`).
 
 ## Edge functions: la regla
 
@@ -33,9 +35,10 @@ Desplegar:
 ```
 supabase functions deploy chat --project-ref rffzgrpoffosqfkqutqq
 supabase functions deploy nutrition --project-ref rffzgrpoffosqfkqutqq
+supabase functions deploy delete-account --no-verify-jwt --project-ref rffzgrpoffosqfkqutqq
 ```
 
-Las dos van con `verify_jwt = false`: validan el JWT del usuario ellas mismas
+Las tres van con `verify_jwt = false`: validan el JWT del usuario ellas mismas
 con `getUser()` y devuelven 401 si no hay sesión.
 
 ## Secretos
@@ -85,5 +88,8 @@ supabase secrets list --project-ref rffzgrpoffosqfkqutqq
   jsonb). La app las baja con el programa y las cachea aparte
   (`fitness_exercise_guides_v1`); el Coach las lee con `get_exercise_guide`.
   Sin ficha, la app no pinta nada.
+- **Tablas nuevas con datos de usuario**: `user_id` con `on delete cascade` a
+  `auth.users` (si no, el borrado de cuenta falla o deja restos) y una línea en
+  `EXP_TABLAS` de `index.html` (si no, no salen en «Descargar mis datos»).
 - **Invitaciones**: el código se consume al **confirmar el correo**, no al
   crear la cuenta. Un alta que no llega a confirmarse no gasta el código.
