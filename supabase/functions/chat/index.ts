@@ -408,15 +408,27 @@ async function runTool(sb: any, name: string, input: any, userId: string, hoyIso
         return JSON.stringify(data);
       }
       case 'add_exercise': {
-        const { error } = await sb.from('exercises').upsert({
-          id: input.id,
+        const { data: ya, error: eYa } = await sb.from('exercises').select('id, name, created_by').eq('id', input.id).maybeSingle();
+        if (eYa) throw eYa;
+        if (ya && ya.created_by !== userId) {
+          return JSON.stringify({ error: `"${ya.id}" ya existe en el catálogo (${ya.name}): úsalo, o crea el tuyo con otro id.` });
+        }
+        const guarda = (id: string) => sb.from('exercises').upsert({
+          id,
           name: input.name,
           muscle_group: input.muscle_group,
           pattern: input.pattern ?? null,
           equipment: input.equipment,
         });
+        let id = input.id;
+        let { error } = await guarda(id);
+        // El id lo tiene un ejercicio privado de otro usuario: se le pone uno propio
+        if (error?.code === '42501') {
+          id = `${input.id}-${userId.slice(0, 8)}`;
+          ({ error } = await guarda(id));
+        }
         if (error) throw error;
-        return JSON.stringify({ ok: true });
+        return JSON.stringify({ ok: true, exercise_id: id });
       }
       case 'set_goals': {
         const p = await planActivo(sb);

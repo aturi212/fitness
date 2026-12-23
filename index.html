@@ -2807,8 +2807,13 @@
     .perm-check i { font-style: normal; color: var(--muted); }
     .perm-links { margin: 14px 0; font-size: 13px; color: var(--muted); }
     .perm-links a { color: var(--text); text-underline-offset: 3px; }
-    #permVeil .btn-ghost { margin-top: 10px; }
-    #permVeil .auth-title { margin-bottom: 20px; }
+    #permVeil .btn-ghost, #planVeil .btn-ghost { margin-top: 10px; }
+    #permVeil .auth-title, #planVeil .auth-title { margin-bottom: 20px; }
+    .plan-dia { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 10px;
+                padding: 4px 0; font-size: 14px; }
+    .plan-dia select { width: 100%; height: 44px; padding: 0 14px; border-radius: var(--r-5); background: var(--s2);
+                       border: 1px solid var(--line); color: var(--text); font-size: 16px; }
+    .plan-dia select.off { color: var(--faint); }
     #permBlock a { color: var(--text); text-underline-offset: 3px; }
     /* Desde la pantalla de permisos solo se puede descargar o borrar */
     .drawer.sobre { z-index: 212; }
@@ -3402,6 +3407,21 @@
     <p class="coach-hi muted-hi">Si prefieres cotillear la app primero, adelante. Te espero en el chat.</p>
     <button type="button" class="btn-primary" id="coachGo">CREAR MI PLAN</button>
     <button type="button" class="btn-ghost" id="coachLater" style="margin-top:10px">Ahora no, quiero mirar</button>
+  </div>
+</div>
+
+<!-- ============ PRIMER PLAN SIN IA ============
+     Para quien no activa la IA: una semana propuesta con las plantillas
+     (routine_templates) según su ficha, que puede cambiar día a día. -->
+<div class="auth-veil" id="planVeil" role="dialog" aria-modal="true" aria-label="Tu primer plan">
+  <div class="auth-box">
+    <h1 class="auth-title"><span class="title-out">TU PRIMER</span><br>PLAN</h1>
+    <p class="perm-txt">Una semana para empezar, según lo que me has contado. Cambia el día que quieras.</p>
+    <div id="planDias"></div>
+    <p class="perm-links">Son entrenos generales. Si tienes una lesión o una enfermedad, consulta antes a un médico.</p>
+    <button type="button" class="btn-primary" id="planGo">EMPEZAR CON ESTE PLAN</button>
+    <button type="button" class="btn-ghost" id="planLater">Ahora no</button>
+    <div class="auth-err" id="planErr" role="alert"></div>
   </div>
 </div>
 
@@ -7063,8 +7083,9 @@
   function createExercise(name, group) {
     let base = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'ejercicio';
-    let id = base, n = 2;
-    while (window.EXERCISES.some(e => e.id === id)) id = `${base}-${n++}`;
+    // Siempre con sufijo: el id puede tenerlo un ejercicio privado de otro
+    // usuario, que aquí no se ve, y la subida fallaría una y otra vez
+    const id = `${base}-${Math.random().toString(36).slice(2, 8).padEnd(6, '0')}`;
     const ex = { id, name, group: group || 'core', pattern: null, equipment: 'other' };
     window.EXERCISES.push(ex);
     window.refreshCatalog?.();
@@ -10161,7 +10182,8 @@ function pintarBloqueoChat() {
   locked.style.display = faltaPrimeraSesion() ? '' : 'none';
 }
 function mostrarIntroCoach() {
-  if (!faltaPrimeraSesion() || localStorage.getItem(INTRO_KEY) || faltaPermisoIA()) return;
+  if (!faltaPrimeraSesion() || localStorage.getItem(INTRO_KEY)) return;
+  if (faltaPermisoIA()) { abrirPlanSinIA(); return; }
   const nombre = (window.__profile?.display_name || '').trim();
   $('coachHiName').textContent = nombre ? `, ${nombre}` : '';
   coachVeil.classList.add('open');
@@ -10186,6 +10208,79 @@ $('chatStartPlan').addEventListener('click', () => {
   $('chatText')?.focus();
   sendChat('Quiero crear mi plan.', { oculto: true });
 });
+
+// ---------- Primer plan sin IA ----------
+// <plan-sin-ia> (tests/plan_sin_ia.test.mjs lee este bloque)
+const PLAN_DIAS = { 1: [1], 2: [1, 4], 3: [1, 3, 5], 4: [1, 2, 4, 5], 5: [1, 2, 3, 5, 6], 6: [1, 2, 3, 4, 5, 6] };
+// Semana propuesta { 0..6: plantilla | 'rest' } (0 = domingo, como weekly_schedule).
+// Con 7 días se proponen 6: uno de descanso. Con 5 o más, el tercero es cardio.
+function proponerSemana(p) {
+  const sitios = p?.equipment || [];
+  const tandas = sitios.includes('gimnasio')
+    ? (p?.experience === 'novato' ? ['full-body-a', 'full-body-b'] : ['torso', 'pierna'])
+    : sitios.includes('casa') ? ['casa', 'body'] : ['body', 'cardio'];
+  const dias = PLAN_DIAS[Math.min(6, Math.max(1, Number(p?.training_days) || 3))];
+  const semana = Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((d) => [d, 'rest']));
+  let i = 0;
+  dias.forEach((d, n) => { semana[d] = dias.length >= 5 && n === 2 ? 'cardio' : tandas[i++ % 2]; });
+  return semana;
+}
+// </plan-sin-ia>
+const planVeil = $('planVeil');
+let planTpl = [];
+async function abrirPlanSinIA() {
+  $('planErr').textContent = '';
+  $('planDias').innerHTML = '';
+  $('planGo').disabled = true;
+  planVeil.classList.add('open');
+  const { data, error } = await sb.from('routine_templates').select('*').order('id');
+  if (error || !data?.length) { $('planErr').textContent = 'No se han podido cargar los entrenos. Revisa la conexión y vuelve a abrir la app.'; return; }
+  planTpl = data;
+  const semana = proponerSemana(window.__profile);
+  $('planDias').innerHTML = [1, 2, 3, 4, 5, 6, 0].map((d) => `<label class="plan-dia"><span>${['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][d]}</span>
+    <select data-dia="${d}"><option value="rest">Descanso</option>${planTpl.map((t) =>
+      `<option value="${esc(t.id)}"${semana[d] === t.id ? ' selected' : ''}>${esc(t.name)} · ${esc((t.muscle_groups || []).slice(0, 3).join(', '))}</option>`).join('')}</select></label>`).join('');
+  pintarPlanDias();
+}
+function pintarPlanDias() {
+  const sel = [...$('planDias').querySelectorAll('select')];
+  sel.forEach((s) => s.classList.toggle('off', s.value === 'rest'));
+  $('planGo').disabled = !sel.some((s) => s.value !== 'rest');
+}
+$('planDias').addEventListener('change', pintarPlanDias);
+// La ficha se marca la última: si algo falla a medias, se puede repetir entero
+async function guardarPlanSinIA(semana) {
+  const ok = ({ data, error }) => { if (error) throw error; return data; };
+  const ids = [...new Set(Object.values(semana))].filter((r) => r !== 'rest');
+  const ejercicios = ok(await sb.from('routine_template_exercises').select('*').in('template_id', ids).order('position'));
+  ok(await sb.from('routines').upsert(planTpl.filter((t) => ids.includes(t.id)).map((t) => (
+    { id: t.id, name: t.name, tag: t.tag, muscle_groups: t.muscle_groups, optional: t.optional, archived: false }))));
+  ok(await sb.from('routine_exercises').delete().in('routine_id', ids));
+  ok(await sb.from('routine_exercises').insert(ejercicios.map(({ template_id, ...e }) => ({ ...e, routine_id: template_id }))));
+  const plan = ok(await sb.from('plan').update({ weekly_schedule: semana }).eq('status', 'active').select('id'));
+  if (!plan?.length) throw new Error('no hay plan activo');
+  if (!(await saveProfile({ first_session_done: true }))) throw new Error('perfil');
+}
+$('planGo').addEventListener('click', async () => {
+  const btn = $('planGo');
+  const semana = Object.fromEntries([...$('planDias').querySelectorAll('select')].map((s) => [s.dataset.dia, s.value]));
+  $('planErr').textContent = '';
+  btn.disabled = true; btn.textContent = 'GUARDANDO…';
+  try {
+    await guardarPlanSinIA(semana);
+    cerrarPlanSinIA();
+    pintarBloqueoChat();
+    if (await pullProgram()) window.appRerender?.();
+  } catch (e) {
+    console.warn('Plan sin IA:', e?.message || e);
+    $('planErr').textContent = 'No se ha podido guardar. Revisa la conexión e inténtalo otra vez.';
+  } finally { btn.disabled = false; btn.textContent = 'EMPEZAR CON ESTE PLAN'; }
+});
+function cerrarPlanSinIA() {
+  localStorage.setItem(INTRO_KEY, '1');
+  planVeil.classList.remove('open');
+}
+$('planLater').addEventListener('click', cerrarPlanSinIA);
 
 // ---------- Cajones laterales ----------
 const drawerVeil = $('drawerVeil');
@@ -10874,6 +10969,7 @@ async function sendChat(text, opciones = {}) {
   if (!session) { showLogin(); return; }
   if (!(await permisoIA())) {
     if (!opciones.oculto && !chatText.value) chatText.value = text;
+    if (opciones.oculto && faltaPrimeraSesion()) abrirPlanSinIA();   // pedía su primer plan
     return;
   }
 

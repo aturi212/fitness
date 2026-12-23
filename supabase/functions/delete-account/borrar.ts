@@ -21,8 +21,8 @@ async function borrarFotos(admin: any, userId: string) {
   }
 }
 
-// Los ejercicios que creó el usuario están en el catálogo común (los ve todo el
-// mundo) y su nombre es texto suyo. Se quitan si nadie más los usa y no tienen
+// Los ejercicios que creó el usuario viven en la tabla del catálogo y su
+// nombre es texto suyo. Se quitan si nadie más los usa y no tienen
 // ficha técnica; si alguien los usa se quedan, ya sin autor. Aquí la cuenta ya
 // está borrada: un fallo se apunta en el log, pero no cambia la respuesta.
 async function borrarEjercicios(admin: any, ids: string[]) {
