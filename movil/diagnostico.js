@@ -1,6 +1,7 @@
 // Solo en la prueba del simulador (DIAGNOSTICO=1): nunca va en la app real.
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 
+console.log('diagnostico: arranca');
 const errores = [];
 window.addEventListener('error', (e) => errores.push(e.message));
 window.addEventListener('unhandledrejection', (e) => errores.push(String(e.reason?.message || e.reason)));
@@ -19,7 +20,9 @@ const mirar = async () => ({
     { headers: { apikey: 'prueba' }, signal: AbortSignal.timeout(15000) }).then((r) => r.status, String),
 });
 setTimeout(async () => {
-  const datos = await mirar().catch((e) => ({ fallo: String(e) }));
+  const tope = new Promise((r) => setTimeout(() => r({ fallo: 'tarda más de 25 s' }), 25000));
+  const datos = await Promise.race([mirar().catch((e) => ({ fallo: String(e) })), tope]);
   await Filesystem.writeFile({ path: 'diagnostico.json', data: JSON.stringify({ ...datos, errores }),
-    directory: Directory.Documents, encoding: Encoding.UTF8 });
+    directory: Directory.Documents, encoding: Encoding.UTF8 })
+    .then(() => console.log('diagnostico: escrito'), (e) => console.log('diagnostico: ' + e));
 }, 6000);

@@ -51,10 +51,16 @@ jobs:
         run: |
           APP=io.github.aturi212.fitness
           xcrun simctl install "$ID" /tmp/dd/Build/Products/Debug-iphonesimulator/App.app
-          xcrun simctl launch "$ID" "$APP"
+          xcrun simctl launch --stdout=/tmp/salida.log --stderr=/tmp/salida.log "$ID" "$APP"
           DATOS=$(xcrun simctl get_app_container "$ID" "$APP" data)
           for i in $(seq 90); do [ -s "$DATOS/Documents/diagnostico.json" ] && break; sleep 2; done
           xcrun simctl io "$ID" screenshot /tmp/captura.png
+          # La captura va también en el registro, en pequeño y en base64
+          sips -Z 900 -s format jpeg -s formatOptions 60 /tmp/captura.png --out /tmp/captura.jpg > /dev/null
+          echo "CAPTURA $(base64 -i /tmp/captura.jpg | tr -d '\n')"
+          tail -c 5000 /tmp/salida.log || true
+          xcrun simctl spawn "$ID" log show --last 6m --style compact --predicate 'process == "App" AND (messageType == error OR messageType == fault OR subsystem CONTAINS "apacitor")' | tail -50 | cut -c1-400 || true
+          ls -R "$DATOS/Documents"
           cat "$DATOS/Documents/diagnostico.json" | tee /tmp/diagnostico.json
           echo
           jq -e '.supabase and .nativo and .seguro and .letra' /tmp/diagnostico.json
@@ -80,9 +86,10 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npm run ios
-      # Se archiva sin firmar y se firma al exportar, con el certificado que
-      # Apple guarda en su nube: así no hay certificados que crear ni caducan
-      # copias en cada compilación.
+      # Se archiva sin certificado y se firma al exportar, con el que Apple guarda
+      # en su nube: así no se crea uno nuevo en cada compilación. Antes hace falta
+      # una firma local con los permisos de la app: sin ella, al exportar no se
+      # firma bien el binario y Apple lo rechaza («Invalid Signature»).
       - name: Archivar
         run: |
           xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release \
@@ -100,6 +107,14 @@ jobs:
           trap 'rm -f "$CLAVE"' EXIT
           (umask 077; printf '%s\n' "$P8" > "$CLAVE")
           plutil -insert teamID -string "$TEAM" ios/exportar.plist
+          APP=/tmp/ONIX.xcarchive/Products/Applications/App.app
+          PERMISOS="$RUNNER_TEMP/permisos.plist"
+          plutil -create xml1 "$PERMISOS"
+          /usr/libexec/PlistBuddy -c "Add :application-identifier string $TEAM.io.github.aturi212.fitness" \
+            -c "Add :com.apple.developer.team-identifier string $TEAM" -c "Add :get-task-allow bool false" "$PERMISOS"
+          find "$APP" -depth \( -name '*.framework' -o -name '*.dylib' \) -exec codesign --force --sign - {} \;
+          codesign --force --sign - --entitlements "$PERMISOS" --generate-entitlement-der "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
           xcodebuild -exportArchive -archivePath /tmp/ONIX.xcarchive -exportOptionsPlist ios/exportar.plist \
             -exportPath /tmp/salida -allowProvisioningUpdates \
             -authenticationKeyPath "$CLAVE" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
