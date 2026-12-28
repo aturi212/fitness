@@ -1,0 +1,14 @@
+{
+  "appId": "io.github.aturi212.fitness",
+  "appName": "ONIX",
+  "webDir": "www",
+  "backgroundColor": "#0B0B0A",
+  "ios": {
+    "contentInset": "never",
+    "preferredContentMode": "mobile"
+  },
+  "plugins": {
+    "SystemBars": { "style": "DARK" },
+    "LocalNotifications": { "presentationOptions": [] }
+  }
+}

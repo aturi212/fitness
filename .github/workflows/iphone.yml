@@ -1,0 +1,97 @@
+# App de iPhone (carpeta movil/).
+# - Cada cambio: se compila y se abre en un iPhone simulado, con captura.
+# - A TestFlight solo si el mensaje del commit lleva [testflight] o se lanza a
+#   mano. Necesita cuatro secrets: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID y
+#   ASC_KEY_P8 (contenido entero del fichero .p8).
+name: iPhone
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['movil/**', 'index.html', 'data/**', '.github/workflows/iphone.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  probar:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: movil
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Preparar la web
+        run: npm run ios
+        env:
+          DIAGNOSTICO: '1'
+      - name: Compilar para el simulador
+        run: |
+          xcodebuild -version
+          xcodebuild build -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd \
+            CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Abrir en un iPhone simulado
+        run: |
+          ID=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          xcrun simctl boot "$ID" && xcrun simctl bootstatus "$ID" -b > /dev/null
+          xcrun simctl install "$ID" /tmp/dd/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch --console-pty "$ID" io.github.aturi212.fitness > /tmp/app.log 2>&1 &
+          for i in $(seq 60); do grep -q DIAGNOSTICO /tmp/app.log && break; sleep 2; done
+          sleep 3
+          xcrun simctl io "$ID" screenshot /tmp/captura.png
+          tail -c 6000 /tmp/app.log
+          grep -q '"supabase":true' /tmp/app.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captura
+          path: |
+            /tmp/captura.png
+            /tmp/app.log
+
+  testflight:
+    needs: probar
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[testflight]')
+    runs-on: xcode-27
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: movil
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run ios
+      # Se archiva sin firmar y se firma al exportar, con el certificado que
+      # Apple guarda en su nube: así no hay certificados que crear ni caducan
+      # copias en cada compilación.
+      - name: Archivar
+        run: |
+          xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath /tmp/ONIX.xcarchive \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Firmar y subir
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          for v in TEAM KEY_ID ISSUER P8; do [ -n "${!v}" ] || { echo "::error::Falta un secret de Apple ($v)"; exit 1; }; done
+          CLAVE="$RUNNER_TEMP/clave.p8"
+          trap 'rm -f "$CLAVE"' EXIT
+          (umask 077; printf '%s\n' "$P8" > "$CLAVE")
+          plutil -insert teamID -string "$TEAM" ios/exportar.plist
+          xcodebuild -exportArchive -archivePath /tmp/ONIX.xcarchive -exportOptionsPlist ios/exportar.plist \
+            -exportPath /tmp/salida -allowProvisioningUpdates \
+            -authenticationKeyPath "$CLAVE" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"

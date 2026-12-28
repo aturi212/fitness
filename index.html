@@ -6789,6 +6789,7 @@
     document.getElementById('restTimer').classList.add('show');
     clearInterval(restInterval);
     restInterval = setInterval(tickRest, 250);
+    window.nativoDescanso?.(restEnd); // app de iPhone: aviso con el móvil bloqueado
     scheduleDraft();
   }
   function tickRest() {
@@ -6803,6 +6804,7 @@
   // siguiente ejercicio. 'cerrar' es salir del entreno: ahí no se salta nada.
   window.stopRest = function(motivo) {
     clearInterval(restInterval);
+    window.nativoDescanso?.(0);
     restInterval = null;
     document.getElementById('restTimer').classList.remove('show');
     if (motivo === 'fin' || motivo === 'saltar') dispararAutoAvance();
@@ -6843,6 +6845,7 @@
   window.openVideo = function(exId) {
     const ex = getExercise(exId);
     if (!ex.videoUrl) return;
+    if (window.nativoVideo) return window.nativoVideo(ex.videoUrl);
     const id = youtubeId(ex.videoUrl);
     document.getElementById('videoName').textContent = ex.name;
     document.getElementById('videoOut').href = ex.videoUrl;
@@ -9741,7 +9744,7 @@ $('recoverForm').addEventListener('submit', async (e) => {
   const btn = $('recoverForm').querySelector('.btn-primary');
   btn.disabled = true; btn.textContent = 'ENVIANDO…';
   const { error } = await sb.auth.resetPasswordForEmail($('rcEmail').value.trim(), {
-    redirectTo: location.origin + location.pathname,
+    redirectTo: window.nativoWeb || location.origin + location.pathname,
   });
   btn.disabled = false; btn.textContent = 'ENVIARME EL ENLACE';
   err.style.color = 'var(--muted)';
