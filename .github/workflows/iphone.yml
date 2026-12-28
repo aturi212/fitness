@@ -3,6 +3,8 @@
 # - A TestFlight solo si el mensaje del commit lleva [testflight] o se lanza a
 #   mano. Necesita cuatro secrets: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID y
 #   ASC_KEY_P8 (contenido entero del fichero .p8).
+# Capacitor 8 y no 9 a propósito: el 9 exige Xcode 27, y de esos Mac GitHub tiene
+# tan pocos que casi todos los intentos se caían de la cola (28-dic-2026).
 name: iPhone
 on:
   push:
@@ -17,7 +19,7 @@ concurrency:
 
 jobs:
   probar:
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 40
     defaults:
       run:
@@ -74,7 +76,7 @@ jobs:
 
   testflight:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[testflight]')
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 40
     defaults:
       run:

@@ -15,7 +15,7 @@ por GitHub Pages en https://aturi212.github.io/fitness/, con Supabase detrás
   las tiendas).
 - `supabase/functions/` — edge functions (`chat`, `nutrition`, `delete-account`).
 
-- `movil/` — la app de iPhone (Capacitor). Ver abajo.
+- `movil/` — la app de iPhone (Capacitor 8). Ver abajo.
 
 ## App de iPhone (`movil/`)
 
