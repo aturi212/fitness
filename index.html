@@ -10150,7 +10150,7 @@ $('permSeguir').addEventListener('click', () => guardarYSeguir($('permSeguir'),
 $('permNo').addEventListener('click', () => abrirPermisos('no'));
 $('permVolver').addEventListener('click', () => abrirPermisos('salud'));
 async function salirDelTodo() {
-  await sb.auth.signOut();
+  await sb.auth.signOut({ scope: 'local' }); // solo aquí: en los otros móviles sigue abierta
   wipeLocalData();
   location.reload();
 }
@@ -10534,7 +10534,7 @@ $('ldRestart').addEventListener('click', async () => {
 
 $('ldLogout').addEventListener('click', async () => {
   if (!confirm('¿Cerrar sesión?\n\nSe borrarán los datos guardados en este móvil. Siguen a salvo en la nube y vuelven al entrar.')) return;
-  await sb.auth.signOut();
+  await sb.auth.signOut({ scope: 'local' }); // solo aquí: en los otros móviles sigue abierta
   wipeLocalData();
   location.reload();
 });
