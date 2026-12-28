@@ -88,10 +88,7 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npm run ios
-      # Se archiva sin certificado y se firma al exportar, con el que Apple guarda
-      # en su nube: así no se crea uno nuevo en cada compilación. Antes hace falta
-      # una firma local con los permisos de la app: sin ella, al exportar no se
-      # firma bien el binario y Apple lo rechaza («Invalid Signature»).
+      # Se archiva sin firmar; firma y sube `firmar.mjs` (ahí está el porqué).
       - name: Archivar
         run: |
           xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release \
@@ -103,40 +100,5 @@ jobs:
           KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ISSUER: ${{ secrets.ASC_ISSUER_ID }}
           P8: ${{ secrets.ASC_KEY_P8 }}
-        run: |
-          for v in TEAM KEY_ID ISSUER P8; do [ -n "${!v}" ] || { echo "::error::Falta un secret de Apple ($v)"; exit 1; }; done
-          CLAVE="$RUNNER_TEMP/clave.p8"
-          trap 'rm -f "$CLAVE"' EXIT
-          (umask 077; printf '%s\n' "$P8" > "$CLAVE")
-          plutil -insert teamID -string "$TEAM" ios/exportar.plist
-          APP=/tmp/ONIX.xcarchive/Products/Applications/App.app
-          PERMISOS="$RUNNER_TEMP/permisos.plist"
-          plutil -create xml1 "$PERMISOS"
-          /usr/libexec/PlistBuddy -c "Add :application-identifier string $TEAM.io.github.aturi212.fitness" \
-            -c "Add :com.apple.developer.team-identifier string $TEAM" -c "Add :get-task-allow bool false" "$PERMISOS"
-          find "$APP" -depth \( -name '*.framework' -o -name '*.dylib' \) -exec codesign --force --sign - {} \;
-          codesign --force --sign - --entitlements "$PERMISOS" --generate-entitlement-der "$APP"
-          codesign --verify --deep --strict --verbose=2 "$APP"
-          xcodebuild -exportArchive -archivePath /tmp/ONIX.xcarchive -exportOptionsPlist ios/exportar.plist \
-            -exportPath /tmp/salida -allowProvisioningUpdates \
-            -authenticationKeyPath "$CLAVE" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
-          # El registro es público: del certificado solo se dice si el nombre lleva tildes.
-          mkdir /tmp/ipa && ditto -x -k /tmp/salida/*.ipa /tmp/ipa
-          F=/tmp/ipa/Payload/App.app
-          codesign --verify --deep --strict "$F" >/dev/null 2>/tmp/v.txt && echo 'FIRMA correcta' || { echo 'FIRMA mal'; grep -o 'does not satisfy.*' /tmp/v.txt || true; }
-          (cd /tmp && codesign -d --extract-certificates=cert "$F" 2>/dev/null)
-          codesign -d -r- "$F" 2>/dev/null > /tmp/req.txt
-          openssl x509 -inform DER -in /tmp/cert0 -noout -subject -nameopt utf8,sep_multiline > /tmp/cn.txt
-          codesign -dvv "$F" 2>&1 | grep '^Authority=' | cut -d: -f1 | cut -c1-60
-          python3 - <<'PY'
-          import re, unicodedata as u
-          cn = re.search(r'CN ?= ?(.*)', open('/tmp/cn.txt', encoding='utf8').read()).group(1).strip()
-          r = open('/tmp/req.txt', encoding='utf8').read()
-          for n in ('NFC', 'NFD'):
-              c = u.normalize(n, cn); h = c.encode().hex()
-              print('CN en el requisito', n, c in r, h in r.lower())
-          print('forma:', re.sub(r'"[^"]*"|0x[0-9a-fA-F]+|H"[^"]*"', '<valor>', r).strip())
-          PY
-          mkdir -p "$RUNNER_TEMP/k" && cp "$CLAVE" "$RUNNER_TEMP/k/AuthKey_$KEY_ID.p8"
-          API_PRIVATE_KEYS_DIR="$RUNNER_TEMP/k" xcrun altool --upload-app -t ios -f /tmp/salida/*.ipa --apiKey "$KEY_ID" --apiIssuer "$ISSUER" 2>&1 | cut -c1-600 | tail -30
-          rm -rf "$RUNNER_TEMP/k"
+          NUMERO: ${{ github.run_number }}
+        run: node firmar.mjs
