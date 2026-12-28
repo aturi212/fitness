@@ -127,7 +127,16 @@ jobs:
           (cd /tmp && codesign -d --extract-certificates=cert "$F" 2>/dev/null)
           codesign -d -r- "$F" 2>/dev/null > /tmp/req.txt
           openssl x509 -inform DER -in /tmp/cert0 -noout -subject -nameopt utf8,sep_multiline > /tmp/cn.txt
-          python3 -c "
-          import unicodedata as u
-          for n in ('/tmp/req.txt','/tmp/cn.txt'):
-              t=open(n,encoding='utf8').read(); print(n, 'ascii', t.isascii(), 'NFC', u.is_normalized('NFC',t), 'NFD', u.is_normalized('NFD',t))"
+          codesign -dvv "$F" 2>&1 | grep '^Authority=' | cut -d: -f1 | cut -c1-60
+          python3 - <<'PY'
+          import re, unicodedata as u
+          cn = re.search(r'CN ?= ?(.*)', open('/tmp/cn.txt', encoding='utf8').read()).group(1).strip()
+          r = open('/tmp/req.txt', encoding='utf8').read()
+          for n in ('NFC', 'NFD'):
+              c = u.normalize(n, cn); h = c.encode().hex()
+              print('CN en el requisito', n, c in r, h in r.lower())
+          print('forma:', re.sub(r'"[^"]*"|0x[0-9a-fA-F]+|H"[^"]*"', '<valor>', r).strip())
+          PY
+          mkdir -p "$RUNNER_TEMP/k" && cp "$CLAVE" "$RUNNER_TEMP/k/AuthKey_$KEY_ID.p8"
+          API_PRIVATE_KEYS_DIR="$RUNNER_TEMP/k" xcrun altool --upload-app -t ios -f /tmp/salida/*.ipa --apiKey "$KEY_ID" --apiIssuer "$ISSUER" 2>&1 | cut -c1-600 | tail -30
+          rm -rf "$RUNNER_TEMP/k"
