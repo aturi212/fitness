@@ -120,3 +120,14 @@ jobs:
           xcodebuild -exportArchive -archivePath /tmp/ONIX.xcarchive -exportOptionsPlist ios/exportar.plist \
             -exportPath /tmp/salida -allowProvisioningUpdates \
             -authenticationKeyPath "$CLAVE" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
+          # El registro es público: del certificado solo se dice si el nombre lleva tildes.
+          mkdir /tmp/ipa && ditto -x -k /tmp/salida/*.ipa /tmp/ipa
+          F=/tmp/ipa/Payload/App.app
+          codesign --verify --deep --strict "$F" >/dev/null 2>/tmp/v.txt && echo 'FIRMA correcta' || { echo 'FIRMA mal'; grep -o 'does not satisfy.*' /tmp/v.txt || true; }
+          (cd /tmp && codesign -d --extract-certificates=cert "$F" 2>/dev/null)
+          codesign -d -r- "$F" 2>/dev/null > /tmp/req.txt
+          openssl x509 -inform DER -in /tmp/cert0 -noout -subject -nameopt utf8,sep_multiline > /tmp/cn.txt
+          python3 -c "
+          import unicodedata as u
+          for n in ('/tmp/req.txt','/tmp/cn.txt'):
+              t=open(n,encoding='utf8').read(); print(n, 'ascii', t.isascii(), 'NFC', u.is_normalized('NFC',t), 'NFD', u.is_normalized('NFD',t))"
