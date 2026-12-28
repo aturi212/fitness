@@ -24,7 +24,7 @@ Es la misma `index.html` dentro de una app: `movil/preparar.mjs` la copia a
 prohíbe Apple) y quita el service worker. Si un cambio de `index.html` rompe uno
 de sus reemplazos, falla a propósito.
 
-- `movil/nativo.js`: lo que solo hay en la app (vibración, aviso de fin de
+- `movil/nativo.js`: lo que solo hay en la app (vibración: `nativoVibra(nombre)`, aviso de fin de
   descanso, compartir archivos, vídeos). `index.html` lo llama con
   `window.nativoX?.()`, que en la web no existe.
 - Compila en GitHub (`.github/workflows/iphone.yml`): cada cambio se abre en un

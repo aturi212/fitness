@@ -1,4 +1,4 @@
-const CACHE = 'onix-v69';
+const CACHE = 'onix-v70';
 const SHELL = [
   './',
   './index.html',

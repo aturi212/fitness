@@ -13,14 +13,36 @@ if (Capacitor.isNativePlatform()) {
 
   // Vibración: Safari no la tiene. Un toque suelto es un golpe seco; un patrón
   // (serie hecha, fin del descanso) es el aviso de «conseguido» del sistema.
+  let ultima = 0; // para que un mismo toque no vibre dos veces
   navigator.vibrate = (patron) => {
     const ms = [].concat(patron);
     if (!ms.some(Boolean)) return true;
+    ultima = Date.now();
     (ms.length > 1
       ? Haptics.notification({ type: NotificationType.Success })
       : Haptics.impact({ style: ms[0] > 15 ? ImpactStyle.Medium : ImpactStyle.Light })).catch(callar);
     return true;
   };
+
+  // Las demás, por nombre. «letra» y «toque» son el roce de las ruedas de iOS,
+  // el más suave que hay; solo suena con selectionStart hecho.
+  Haptics.selectionStart().catch(callar);
+  const VIBRA = {
+    letra: () => Haptics.selectionChanged(),
+    toque: () => Haptics.selectionChanged(),
+    boton: () => Haptics.impact({ style: ImpactStyle.Light }),
+    hecho: () => Haptics.notification({ type: NotificationType.Success }),
+    error: () => Haptics.notification({ type: NotificationType.Error }),
+  };
+  window.nativoVibra = (cual) => { ultima = Date.now(); VIBRA[cual]?.().catch(callar); };
+
+  // Al tocar: pestañas, selectores y ventanas, un roce; botón principal, un golpe
+  // ligero. Si lo que se toca ya vibra por su cuenta, manda eso.
+  const ROCE = 'nav.bottom button, .seg-btn, [data-coach], .coach-fab, #routinesBtn, #trCalBtn, #planBtn, #metricsToggle, input[type="checkbox"]';
+  document.addEventListener('click', (e) => {
+    const cual = e.target.closest?.('.btn-primary') ? 'boton' : e.target.closest?.(ROCE) ? 'toque' : null;
+    if (cual) setTimeout(() => { if (Date.now() - ultima > 100) window.nativoVibra(cual); }, 0);
+  }, true);
 
   // Fin del descanso con el móvil bloqueado o en otra app. Con la app delante
   // iOS no lo enseña (presentationOptions vacío): ahí ya está el contador.

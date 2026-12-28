@@ -10190,6 +10190,37 @@ $('permSetSalud').addEventListener('click', async () => {
   if (await guardarPermisos({ salud: false, ia: false, mejora: false })) await salirDelTodo(); else permFallo();
 });
 
+// ---------- Texto del Coach que se va escribiendo ----------
+// Enseña el texto poco a poco y, en la app de iPhone, con un toque muy suave por
+// palabra. Va más deprisa cuanto más quede por enseñar, así no se queda atrás.
+// Con «reducir movimiento» o la app en segundo plano sale entero.
+const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
+function escritor(pintar, seVe) {
+  let texto = '', n = 0, timer = null, avisar = null, ultimo = 0;
+  const alFinal = () => { n = texto.length; pintar(texto, n); };
+  const paso = () => {
+    timer = null;
+    if (sinMovimiento.matches || document.hidden) alFinal();
+    if (n >= texto.length) { avisar?.(); return; }
+    const antes = n;
+    n = Math.min(texto.length, n + Math.ceil((texto.length - n) / 30));
+    if (/[\uD800-\uDBFF]/.test(texto[n - 1])) n++;   // no partir un emoji
+    pintar(texto, n);
+    if (/\s/.test(texto.slice(antes, n)) && Date.now() - ultimo > 75 && seVe()) {
+      ultimo = Date.now();
+      window.nativoVibra?.('letra');
+    }
+    timer = setTimeout(paso, 24);
+  };
+  const seguir = () => { timer ??= setTimeout(paso, 0); };
+  return {
+    poner(t) { texto = t; seguir(); },
+    saltar() { alFinal(); seguir(); },
+    parar() { clearTimeout(timer); timer = null; avisar?.(); },
+    terminar() { return new Promise((ok) => { avisar = ok; seguir(); }); },
+  };
+}
+
 // ---------- Primera sesión con el Coach ----------
 // Mientras `first_session_done` sea false, el usuario todavía no tiene plan:
 // la ventana de presentación sale una vez y el chat solo deja empezarla.
@@ -10210,9 +10241,37 @@ function mostrarIntroCoach() {
   if (!faltaPrimeraSesion() || localStorage.getItem(INTRO_KEY)) return;
   if (faltaPermisoIA()) { abrirPlanSinIA(); return; }
   const nombre = (window.__profile?.display_name || '').trim();
+  if (coachVeil.classList.contains('open')) return;
   $('coachHiName').textContent = nombre ? `, ${nombre}` : '';
   coachVeil.classList.add('open');
+  escribirIntroCoach();
 }
+// Los párrafos se escriben uno tras otro. Lo que falta ya ocupa su sitio (no se
+// ve), así el texto centrado no baila. Tocar la pantalla lo enseña entero.
+let acabarIntro = null;
+async function escribirIntroCoach() {
+  const parrafos = [...coachVeil.querySelectorAll('.coach-hi')].map((p) => ({ p, html: p.innerHTML, texto: p.textContent }));
+  let actual = null, saltado = false;
+  acabarIntro = () => { saltado = true; actual?.saltar(); };
+  const pintar = (p) => (t, n) => {
+    const falta = document.createElement('span');
+    falta.style.opacity = '0';
+    falta.textContent = t.slice(n);
+    p.replaceChildren(t.slice(0, n), falta);
+  };
+  parrafos.forEach(({ p, texto }) => pintar(p)(texto, 0));
+  for (const { p, html, texto } of parrafos) {
+    if (!saltado) {
+      actual = escritor(pintar(p), () => true);
+      actual.poner(texto);
+      await actual.terminar();
+    }
+    p.innerHTML = html;
+    if (!saltado) await new Promise((ok) => setTimeout(ok, 220));
+  }
+  acabarIntro = null;
+}
+coachVeil.addEventListener('click', () => acabarIntro?.());
 function cerrarIntroCoach() {
   localStorage.setItem(INTRO_KEY, '1');
   coachVeil.classList.remove('open');
@@ -11009,6 +11068,8 @@ async function sendChat(text, opciones = {}) {
   const estado = chatBubble('bot typing', 'Pensando…');
   const burbuja = chatBubble('bot', '');
   burbuja.style.display = 'none';
+  const escribe = escritor((t, n) => { burbuja.textContent = t.slice(0, n); }, () => burbuja.offsetParent !== null);
+  burbuja.addEventListener('click', () => escribe.saltar());
   chatAlFondo();   // el último salto de la vista: de aquí en adelante, manda el dedo
   chatSend.disabled = true;
   const acciones = [];
@@ -11044,7 +11105,7 @@ async function sendChat(text, opciones = {}) {
         respuesta += ev.v;
         estado.style.display = 'none';
         burbuja.style.display = '';
-        burbuja.textContent = respuesta.replace(/\*\*/g, '');
+        escribe.poner(respuesta.replace(/\*\*/g, ''));
       } else if (ev.t === 'tool') {
         if (ev.v) { estado.style.display = ''; estado.textContent = ev.v; }
       } else if (ev.t === 'action') {
@@ -11066,6 +11127,11 @@ async function sendChat(text, opciones = {}) {
     }
     if (buf.trim()) tragarLinea(buf);
 
+    if (!tope && respuesta) {
+      await escribe.terminar();
+      // Remate: si ha cambiado algo (plan, comida…), el de «conseguido»
+      if (burbuja.offsetParent !== null) window.nativoVibra?.(acciones.length ? 'hecho' : 'boton');
+    }
     estado.remove();
     burbuja.remove();
     if (tope) {
@@ -11095,6 +11161,8 @@ async function sendChat(text, opciones = {}) {
     // el chat sin que el usuario tenga que recargar.
     if (faltaPrimeraSesion()) await pullProfile();
   } catch (err) {
+    escribe.parar();
+    window.nativoVibra?.('error');
     estado.remove();
     burbuja.remove();
     // Si ya había escrito algo, no se tira: se guarda lo que llegó
