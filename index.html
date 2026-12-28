@@ -2858,9 +2858,6 @@
     .prof-name { font-size: 27px; margin-bottom: 8px; }
     .prof-head { gap: 15px; margin: 18px 0 22px; }
 
-    /* Las tarjetas de Perfil se reordenan: el aire va entre hermanas, no en
-       cada tarjeta, para que la primera no arrastre un margen suelto. */
-    #statsCards > .card + .card { margin-top: 18px; }
 
     /* Check semanal: más bajo, ocupaba demasiado alto */
     .check-grid { gap: 8px; margin-top: 11px; }
@@ -11625,6 +11622,12 @@ boot(false);
   #trainerChip[hidden], #trainerAdd[hidden] { display: none !important; }
   .prog-switch-head .seg-mini { margin: 0; }
   #statsCards [hidden], #metricCards [hidden] { display: none !important; }
+  /* Entreno y Físico ocupan el mismo hueco, el de la más alta: al cambiar de una
+     a otra, lo de debajo no se mueve. La que no toca sigue ahí sin verse. */
+  #statsCards { display: grid; }
+  #statsCards > [data-sec] { grid-area: 1 / 1; min-width: 0; margin: 0; }
+  #statsCards > [data-sec][hidden] { display: block !important; visibility: hidden; }
+  #statsCards > [data-sec][hidden] .prog-info { display: none; }
   /* El selector ya dice qué progresión es: fuera el título repetido de la tarjeta */
   #statsCards [data-sec] > .prog-head > .label { display: none; }
   .sec-link { margin-left: auto; padding: 6px 2px; color: var(--text); font: 600 13px/1 var(--f-ui); background: none; border: 0; }
@@ -11717,7 +11720,7 @@ boot(false);
   /* v59: arriba más compacto (título → Progresión → gráfica) */
   [data-screen="trainer"] #trainerTitle { margin-bottom: 8px; }
   [data-screen="trainer"] .prog-switch-head { margin-top: 0; margin-bottom: 10px; }
-  #progChart { height: 132px; }
+  #progChart, #bodyChart { height: 132px; }
   #metricsToggle[aria-expanded="false"] + .tr-met-edit { display: none; }
   #metricCards.is-collapsed { display: none; }
   .tt-ico { width: 22px; height: 22px; margin-bottom: 10px; color: var(--hot-text); }
