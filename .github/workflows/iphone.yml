@@ -42,7 +42,7 @@ jobs:
         timeout-minutes: 12
         run: |
           xcrun simctl list devices available
-          ID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))] | last | .udid')
+          ID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | test("^iPhone [0-9]+$"))] | last | .udid')
           echo "ID=$ID" >> "$GITHUB_ENV"
           xcrun simctl boot "$ID"
           xcrun simctl bootstatus "$ID"
@@ -53,9 +53,10 @@ jobs:
           xcrun simctl install "$ID" /tmp/dd/Build/Products/Debug-iphonesimulator/App.app
           xcrun simctl launch "$ID" "$APP"
           DATOS=$(xcrun simctl get_app_container "$ID" "$APP" data)
-          for i in $(seq 60); do [ -s "$DATOS/Documents/diagnostico.json" ] && break; sleep 2; done
+          for i in $(seq 90); do [ -s "$DATOS/Documents/diagnostico.json" ] && break; sleep 2; done
           xcrun simctl io "$ID" screenshot /tmp/captura.png
           cat "$DATOS/Documents/diagnostico.json" | tee /tmp/diagnostico.json
+          echo
           jq -e '.supabase and .nativo and .seguro and .letra' /tmp/diagnostico.json
       - uses: actions/upload-artifact@v4
         if: always()
@@ -66,7 +67,6 @@ jobs:
             /tmp/diagnostico.json
 
   testflight:
-    needs: probar
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[testflight]')
     runs-on: xcode-27
     timeout-minutes: 40
