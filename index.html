@@ -2518,6 +2518,11 @@
     .auth-title { font: 700 40px/.92 var(--f-display); letter-spacing: -.04em; margin: 0 0 10px;
                   transform: scaleY(1.1); transform-origin: left top; }
     .auth-sub { font-size: 13.5px; color: var(--muted); margin: 0 0 22px; max-width: 30ch; }
+    /* Titular en dos líneas y la explicación a su derecha, a la misma altura */
+    .auth-head { display: flex; align-items: flex-end; gap: 20px; margin-bottom: 24px; }
+    .auth-head .auth-title { margin: 0; flex: none; }
+    .auth-head .title-out { display: block; }
+    .auth-head .auth-sub { margin: 0; flex: 1; min-width: 0; line-height: 1.4; text-wrap: balance; }
     .auth-field { display: block; margin-bottom: 10px; }
     .auth-field > span { display: block; margin-bottom: 7px; }
     .auth-veil input[type="email"], .auth-veil input[type="password"],
@@ -2553,6 +2558,11 @@
     .auth-note { font-size: 11.5px; color: var(--faint); margin-top: 14px; line-height: 1.5; }
     .auth-skip { display: block; margin: 20px auto 0; color: var(--faint); font-size: 12.5px;
                  text-decoration: underline; text-underline-offset: 3px; padding: 8px; }
+    /* Las tres salidas de «Entrar», en un solo bloque pegado al botón */
+    .auth-links { margin-top: 4px; text-align: center; }
+    .auth-links .auth-alt { margin: 0; }
+    .auth-links-row { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 8px; }
+    .auth-links .auth-skip { margin: 0; }
 
     /* Bienvenida: pasos con barra de avance */
     .onb-bar { display: flex; gap: 5px; margin-bottom: 26px; }
@@ -3183,8 +3193,10 @@
 
     <!-- ---- Entrar ---- -->
     <form id="loginForm" data-mode="in">
-      <h1 class="auth-title"><span class="title-out">TU</span> CUENTA</h1>
-      <p class="auth-sub">Entra para sincronizar tus entrenos, tu nutrición y tu coach.</p>
+      <div class="auth-head">
+        <h1 class="auth-title"><span class="title-out">TU</span> CUENTA</h1>
+        <p class="auth-sub">Entra para sincronizar tus entrenos, tu nutrición y tu coach.</p>
+      </div>
       <label class="auth-field">
         <span class="label">Email</span>
         <input id="loginEmail" type="email" required autocomplete="username" inputmode="email" placeholder="tu@email.com">
@@ -3198,15 +3210,21 @@
       </label>
       <button type="submit" class="btn-primary">ENTRAR</button>
       <div class="auth-err" id="loginErr"></div>
-      <div class="auth-alt">¿No tienes cuenta? <button type="button" id="goSignup">Crear una</button></div>
-      <button type="button" class="auth-skip" id="goRecover">¿Has olvidado la contraseña?</button>
-      <button type="button" class="auth-skip" id="loginSkip">Seguir sin conexión</button>
+      <div class="auth-links">
+        <div class="auth-alt">¿No tienes cuenta? <button type="button" id="goSignup">Crear una</button></div>
+        <div class="auth-links-row">
+          <button type="button" class="auth-skip" id="goRecover">¿Has olvidado la contraseña?</button>
+          <button type="button" class="auth-skip" id="loginSkip">Seguir sin conexión</button>
+        </div>
+      </div>
     </form>
 
     <!-- ---- Crear cuenta (requiere código de invitación) ---- -->
     <form id="signupForm" data-mode="up" style="display:none">
-      <h1 class="auth-title"><span class="title-out">CREAR</span> CUENTA</h1>
-      <p class="auth-sub">ONIX está en pruebas. Necesitas un código de invitación.</p>
+      <div class="auth-head">
+        <h1 class="auth-title"><span class="title-out">CREAR</span> CUENTA</h1>
+        <p class="auth-sub">ONIX está en pruebas. Necesitas un código de invitación.</p>
+      </div>
       <label class="auth-field">
         <span class="label">Código de invitación</span>
         <input id="suCode" type="text" required autocapitalize="characters" autocomplete="off"

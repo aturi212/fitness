@@ -13,12 +13,11 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: iphone-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   probar:
+    concurrency:
+      group: iphone-probar-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: macos-26
     timeout-minutes: 40
     defaults:
@@ -75,6 +74,10 @@ jobs:
             /tmp/diagnostico.json
 
   testflight:
+    # Sin cancelar: a medias dejaría el certificado temporal sin borrar en Apple.
+    concurrency:
+      group: iphone-testflight
+      cancel-in-progress: false
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[testflight]')
     runs-on: macos-26
     timeout-minutes: 40
