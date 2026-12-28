@@ -15,6 +15,26 @@ por GitHub Pages en https://aturi212.github.io/fitness/, con Supabase detrás
   las tiendas).
 - `supabase/functions/` — edge functions (`chat`, `nutrition`, `delete-account`).
 
+- `movil/` — la app de iPhone (Capacitor). Ver abajo.
+
+## App de iPhone (`movil/`)
+
+Es la misma `index.html` dentro de una app: `movil/preparar.mjs` la copia a
+`www/`, mete dentro Supabase y la letra (nada de código desde internet, lo
+prohíbe Apple) y quita el service worker. Si un cambio de `index.html` rompe uno
+de sus reemplazos, falla a propósito.
+
+- `movil/nativo.js`: lo que solo hay en la app (vibración, aviso de fin de
+  descanso, compartir archivos, vídeos). `index.html` lo llama con
+  `window.nativoX?.()`, que en la web no existe.
+- Compila en GitHub (`.github/workflows/iphone.yml`): cada cambio se abre en un
+  iPhone simulado; a TestFlight solo sube si el commit lleva `[testflight]`.
+- El identificador `io.github.aturi212.fitness` no se puede cambiar ya. No lleva
+  la marca a propósito. El nombre visible está en `Info.plist` y en App Store
+  Connect («ONIX pruebas»).
+- Un cambio en la web no llega a la app de iPhone hasta subir otra compilación.
+- `movil/www/` y `node_modules/` no se guardan en el repo.
+
 ## Edge functions: la regla
 
 **Las edge functions se despliegan SIEMPRE desde el repo, nunca a mano.**
