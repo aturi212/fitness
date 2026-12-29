@@ -586,6 +586,8 @@ async function runTool(sb: any, name: string, input: any, userId: string, hoyIso
           return {
             dia: iso,
             tipo_de_dia: entreno ? 'entreno' : 'descanso',
+            // Lo periódico se apunta solo: sin nada más, ese día no está registrado
+            registrado: delDia.some((m: any) => m.source !== 'recurring'),
             comidas: delDia.map((m: any) => ({
               bloque: BLOQUES[m.meal_type] ?? m.meal_type,
               descripcion: m.description,
@@ -601,9 +603,9 @@ async function runTool(sb: any, name: string, input: any, userId: string, hoyIso
           };
         });
 
-        // Media SOLO de los días con algo apuntado: los días vacíos son días
+        // Media SOLO de los días con algo apuntado por él: los demás son días
         // que no apuntó, no días que no comió, y hundirían la media.
-        const conDatos = porDia.filter((d) => d.comidas.length);
+        const conDatos = porDia.filter((d) => d.registrado);
         const media = (k: string) => (conDatos.length
           ? Math.round((conDatos.reduce((a, d: any) => a + (d.totales[k] || 0), 0) / conDatos.length) * 10) / 10
           : 0);

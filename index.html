@@ -1927,6 +1927,7 @@
         .nw-row.today .nw-day { color: var(--accent); }
         .nw-row.future { opacity: .4; }
         .nw-bar { flex: 1; display: flex; gap: 3px; height: 14px; }
+        .nw-no { font: 400 13px/14px var(--f-ui); color: var(--dim); }
         .nw-seg { flex: 1; background: var(--bg-elev-2, #151514); border-radius: 4px; overflow: hidden; }
         .nw-fill { height: 100%; border-radius: 4px; }
         .wm-legend { flex-direction: row; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
@@ -7904,6 +7905,8 @@ const nutriMonday = (iso) => { const [y, m, d] = iso.split('-').map(Number); con
 const loadMeals = () => { try { return JSON.parse(localStorage.getItem(MEALS_KEY) || '[]'); } catch { return []; } };
 const saveMeals = (l) => localStorage.setItem(MEALS_KEY, JSON.stringify(l));
 const mealsOf = (dateIso) => loadMeals().filter((m) => m.date === dateIso);
+// Un día con solo lo periódico (se apunta solo) no está registrado: no cuenta
+const diaRegistrado = (meals) => meals.some((m) => m.source !== 'recurring');
 const loadRecurring = () => { try { return JSON.parse(localStorage.getItem(RECUR_KEY) || '[]'); } catch { return []; } };
 const saveRecurring = (l) => localStorage.setItem(RECUR_KEY, JSON.stringify(l));
 // Bloque por defecto según la hora
@@ -8268,7 +8271,10 @@ function renderNutriWeekly() {
   const objDeLosDias = [];
   $('weekMacros').innerHTML = DAYS.map((name, i) => {
     const dateIso = nutriAddDays(nutriWeekStart, i);
-    const dayMeals = mealsOf(dateIso);
+    const todas = mealsOf(dateIso);
+    // Hoy aún puede apuntar algo: lo periódico se ve, aunque no cuente todavía
+    const cuenta = diaRegistrado(todas) || dateIso === today;
+    const dayMeals = cuenta ? todas : [];
     const totals = nutriTotals(dayMeals);
     // Cada día se compara con SU objetivo: un día de descanso ya no sale
     // «corto» por comer menos de lo que toca en un día de entreno.
@@ -8287,7 +8293,7 @@ function renderNutriWeekly() {
     const cls = 'nw-row' + (dateIso === today ? ' today' : '') + (dateIso > today ? ' future' : '');
     return `<div class="${cls}">
       <div class="nw-day">${name.slice(0, 1)}<small>${String(+fmt(dateIso).split(' ')[0]).padStart(2, '0')}</small></div>
-      <div class="nw-bar">${segs}</div>
+      <div class="nw-bar">${dayMeals.length || dateIso >= today ? segs : '<span class="nw-no">Sin registrar</span>'}</div>
       <span class="nw-kcal">${dayMeals.length ? Math.round(totals.kcal) : '—'}</span>
     </div>`;
   }).join('');
