@@ -2786,6 +2786,15 @@
     .rec-block > .label { display: block; margin: 0 2px 8px; }
     .rec-card { padding: 12px; border-radius: var(--r-5); background: var(--s2);
                 border: 1px solid var(--line); margin-bottom: 8px; }
+    .pref { display: flex; align-items: center; gap: 14px; cursor: pointer; }
+    .pref > span { flex: 1; }
+    .pref small { display: block; font-size: 12px; line-height: 1.45; color: var(--muted); }
+    .sw { -webkit-appearance: none; appearance: none; flex-shrink: 0; width: 46px; height: 28px; margin: 0;
+          border-radius: 999px; background: var(--line); position: relative; transition: background .2s; }
+    .sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+                 background: #ECE8E1; transition: transform .2s; }
+    .sw:checked { background: var(--hot-solid); }
+    .sw:checked::after { transform: translateX(18px); }
     .rec-card b { display: block; font-size: 14px; margin-bottom: 3px; }
     .rec-card p { margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted);
                   white-space: pre-wrap; word-break: break-word; }
@@ -2806,7 +2815,7 @@
                 font-size: 13px; color-scheme: dark; }
     .rec-ok { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 0 2px; }
     /* Mis datos y mi cuenta */
-    #pdDataPane .rec-card { border-radius: var(--r-6); }
+    #pdDataPane .rec-card, #pdWidgetsPane .rec-card, #pdAvisosPane .rec-card { border-radius: var(--r-6); }
     .rec-card .acc-msg { margin-top: 8px; color: var(--text); }
     .rec-card .acc-msg:empty { display: none; }
     .rec-actions button[disabled] { opacity: .42; }
@@ -3569,6 +3578,14 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
         <span>Rehacer plan</span>
       </button>
+      <button type="button" class="drawer-item" id="pdWidgets" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="16" height="7" rx="1.6"/></svg>
+        <span>Widgets</span>
+      </button>
+      <button type="button" class="drawer-item" id="pdAvisos" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5h4"/></svg>
+        <span>Notificaciones</span>
+      </button>
       <button type="button" class="drawer-item" id="ldSalud" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg>
         <span id="ldSaludTxt">Conectar con Apple Salud</span>
@@ -3607,6 +3624,35 @@
     <p class="drawer-hint">Mantén pulsada una tarjeta y arrástrala para cambiar el orden. Se guarda solo.</p>
     <div class="ord-list" id="ordList"></div>
     <button type="button" class="drawer-reset" id="pdOrderReset">Volver al orden original</button>
+  </div>
+
+  <!-- Solo en la app de iPhone -->
+  <div id="pdWidgetsPane" style="display:none">
+    <div class="drawer-head">
+      <button type="button" class="drawer-back" id="pdWidgetsBack" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="label">Widgets</span>
+    </div>
+    <label class="rec-card pref">
+      <span><b>Entreno en la pantalla bloqueada</b>
+      <small>Al bloquear el iPhone durante un entreno: descanso, serie y botones. Se quita al terminar.</small></span>
+      <input type="checkbox" class="sw" data-pref="vivo">
+    </label>
+    <div class="rec-card">
+      <b>Apuntar comida</b>
+      <p>Mantén pulsada la pantalla de inicio, toca Editar › Añadir widget y busca ONIX. Abre la app lista para apuntar.</p>
+    </div>
+  </div>
+  <div id="pdAvisosPane" style="display:none">
+    <div class="drawer-head">
+      <button type="button" class="drawer-back" id="pdAvisosBack" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="label">Notificaciones</span>
+    </div>
+    <label class="rec-card pref">
+      <span><b>Fin del descanso</b>
+      <small>Te avisa cuando toca la siguiente serie, con el móvil bloqueado o en otra app.</small></span>
+      <input type="checkbox" class="sw" data-pref="descanso">
+    </label>
+    <p class="drawer-hint">Más adelante podrás elegir aquí más avisos.</p>
   </div>
 
   <!-- Llevarse los datos y borrar la cuenta (lo piden App Store y Google Play) -->
@@ -6265,6 +6311,18 @@
   // se cerraba la pestaña o la sesión no llegaba a terminarse, se perdía todo
   // lo escrito — notas incluidas. Ahora cada cambio se vuelca a localStorage
   // y al volver a abrir la app se ofrece recuperarlo.
+  // Interruptores de Ajustes, en este móvil. Encendidos salvo que se apaguen.
+  const PREFS_KEY = 'fitness_prefs_v1';
+  window.appPref = (cual, valor) => {
+    let p = {};
+    try { p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'); } catch { /* de fábrica */ }
+    if (valor === undefined) return p[cual] !== false;
+    p[cual] = valor;
+    localStorage.setItem(PREFS_KEY, JSON.stringify(p));
+    if (cual === 'vivo' && !valor) window.nativoEntreno?.(null);
+    if (cual === 'descanso' && !valor) window.nativoDescanso?.(0);
+    return valor;
+  };
   const DRAFT_KEY = 'fitness_session_draft_v1';
   function loadDraft() { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch { return null; } }
   function clearDraft() {
@@ -6293,7 +6351,7 @@
         live: liveState(),
       }));
     } catch (e) { console.error('borrador', e); }
-    if (workoutStart) window.nativoEntreno?.(fotoEntreno());
+    if (workoutStart && window.appPref('vivo')) window.nativoEntreno?.(fotoEntreno());
     window.appSyncChanged?.();
   }
 
@@ -6342,7 +6400,8 @@
       return { pasos };
     });
     return { id: session.workoutId, toques: session.toques || 0, actual: deckIndex(), paneles,
-      fin: restInterval ? restEnd : null, total: restInterval ? restTotal : 0 };
+      fin: restInterval ? restEnd : null, total: restInterval ? restTotal : 0,
+      avisar: window.appPref('descanso') };
   }
 
   // Lo que se hizo con el móvil bloqueado, a la pantalla. Solo añade: marca lo
@@ -6968,7 +7027,7 @@
     document.getElementById('restTimer').classList.add('show');
     clearInterval(restInterval);
     restInterval = setInterval(tickRest, 250);
-    window.nativoDescanso?.(restEnd); // app de iPhone: aviso con el móvil bloqueado
+    if (window.appPref('descanso')) window.nativoDescanso?.(restEnd); // app de iPhone: aviso con el móvil bloqueado
     scheduleDraft();
   }
   function tickRest() {
@@ -10569,7 +10628,7 @@ document.addEventListener('click', (e) => {
 // Tres cosas en un sitio: el entreno que quedó a medias, la cola que no ha
 // subido, y las notas de ejercicio que siguen en el móvil (de ahí se rescata
 // una sesión apuntada solo con notas que nunca llegó a la nube).
-const verPanel = (id) => ['pdMain', 'pdOrderPane', 'ldSyncPane', 'pdDataPane']
+const verPanel = (id) => ['pdMain', 'pdOrderPane', 'ldSyncPane', 'pdDataPane', 'pdWidgetsPane', 'pdAvisosPane']
   .forEach((p) => { $(p).style.display = p === id ? '' : 'none'; });
 const panelMenu = () => verPanel('pdMain');
 const panelSync = () => { verPanel('ldSyncPane'); pintarSync(); };
@@ -10712,6 +10771,16 @@ $('pdPhoto').addEventListener('click', () => { cerrarCajones(); avatarInput.clic
 $('pdEdit').addEventListener('click', () => { cerrarCajones(); startOnboarding(window.__profile?.display_name || ''); });
 $('pdOrder').addEventListener('click', () => { pintarOrden(); panelOrden(); });
 $('pdOrderBack').addEventListener('click', panelAjustes);
+// Widgets y notificaciones: solo existen en la app de iPhone
+[['pdWidgets', window.nativoEntreno], ['pdAvisos', window.nativoDescanso]].forEach(([id, hay]) => {
+  $(id).hidden = !hay;
+  $(id).addEventListener('click', () => verPanel(id + 'Pane'));
+  $(id + 'Back').addEventListener('click', panelAjustes);
+});
+document.querySelectorAll('[data-pref]').forEach((el) => {
+  el.checked = window.appPref(el.dataset.pref);
+  el.addEventListener('change', () => window.appPref(el.dataset.pref, el.checked));
+});
 
 // ---------- Mis datos y mi cuenta ----------
 // <export-datos> (tests/export_datos.test.mjs lee este bloque)

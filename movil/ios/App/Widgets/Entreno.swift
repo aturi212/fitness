@@ -34,6 +34,7 @@ struct Entreno: Codable, Equatable {
     var paneles: [Panel]
     var fin: Double?            // fin del descanso, en milisegundos como en JS
     var total: Double
+    var avisar: Bool?           // ajuste «Fin del descanso»
 
     var panel: Panel? { paneles.indices.contains(actual) ? paneles[actual] : nil }
     /// Hecho cuando no queda ninguna de trabajo; el calentamiento no obliga.
@@ -166,6 +167,7 @@ enum EntrenoVivo {
 
     static func quitar() async {
         UserDefaults.standard.removeObject(forKey: clave)
+        UserDefaults.standard.removeObject(forKey: mostrado)
         for a in Activity<EntrenoAttributes>.activities { await a.end(nil, dismissalPolicy: .immediate) }
     }
 
@@ -176,7 +178,7 @@ enum EntrenoVivo {
         hacer(&e)
         e.toques += 1
         guardar(e)
-        if e.fin != finAntes { avisar(e.fin) }
+        if e.fin != finAntes { avisar(e.avisar == false ? nil : e.fin) }
         NotificationCenter.default.post(name: cambio, object: nil)
         await pintar(e)
     }
