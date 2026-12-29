@@ -84,6 +84,16 @@ async function main() {
     console.log(`Dado de alta en Apple: ${ID_WIDGETS}`);
   }
 
+  // Apple Salud, activado en el identificador de la app (mismo OK)
+  const tiene = (await apple("GET", `bundleIds/${bundle.id}/bundleIdCapabilities`)).data;
+  if (!tiene.some((c) => c.attributes.capabilityType === "HEALTHKIT")) {
+    await apple("POST", "bundleIdCapabilities", {
+      type: "bundleIdCapabilities", attributes: { capabilityType: "HEALTHKIT" },
+      relationships: { bundleId: { data: { type: "bundleIds", id: bundle.id } } },
+    });
+    console.log("Activado en Apple: Salud");
+  }
+
   // Certificado y perfiles
   run("openssl", ["req", "-new", "-newkey", "rsa:2048", "-nodes", "-keyout", f("llave.pem"), "-out", f("peticion.csr"), "-subj", "/CN=ONIX CI"], { stdio: "pipe" });
   cert = (await apple("POST", "certificates", {
@@ -123,14 +133,14 @@ async function main() {
   mkdirSync(f("Payload"));
   const APP = f("Payload/App.app");
   run("ditto", [`${ARCHIVO}/Products/Applications/App.app`, APP]);
-  const permisos = (id) => {
+  const permisos = (id, mas = "") => {
     writeFileSync(f(`${id}.plist`), `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>application-identifier</key><string>${TEAM}.${id}</string>
 <key>com.apple.developer.team-identifier</key><string>${TEAM}</string>
 <key>beta-reports-active</key><true/>
-<key>get-task-allow</key><false/>
+<key>get-task-allow</key><false/>${mas}
 </dict></plist>
 `);
     return ["--entitlements", f(`${id}.plist`), "--generate-entitlement-der"];
@@ -152,7 +162,7 @@ async function main() {
     firmar(join(ext, n), permisos(ID_WIDGETS));
   }
   writeFileSync(join(APP, "embedded.mobileprovision"), perfilApp);
-  firmar(APP, permisos(ID));
+  firmar(APP, permisos(ID, "\n<key>com.apple.developer.healthkit</key><true/>"));
   run("codesign", ["--verify", "--deep", "--strict", APP], { stdio: "pipe" });
   console.log("Firma correcta");
 

@@ -6,6 +6,7 @@ import SwiftUI
 class PuenteViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(EntrenoPlugin())
+        bridge?.registerPluginInstance(SaludPlugin())
     }
 }
 
@@ -21,6 +22,11 @@ class EntrenoPlugin: CAPPlugin, CAPBridgedPlugin {
     ]
 
     override func load() {
+        // El widget de comida abre `io.github.aturi212.fitness://comida`
+        NotificationCenter.default.addObserver(forName: .capacitorOpenURL, object: nil, queue: .main) { [weak self] n in
+            guard let url = (n.object as? [String: Any])?["url"] as? URL, url.scheme == "io.github.aturi212.fitness" else { return }
+            self?.notifyListeners("abrir", data: ["que": url.host ?? ""], retainUntilConsumed: true)
+        }
         guard #available(iOS 17.0, *) else { return }
         NotificationCenter.default.addObserver(forName: EntrenoVivo.cambio, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in

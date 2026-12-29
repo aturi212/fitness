@@ -26,6 +26,8 @@
 		0A1C00000000000000000026 /* ONIXTexto.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0A1C00000000000000000016 /* ONIXTexto.ttf */; };
 		0A1C00000000000000000037 /* EntrenoPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A1C00000000000000000040 /* EntrenoPlugin.swift */; };
 		0A1C00000000000000000049 /* Widgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0A1C0000000000000000004F /* Widgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		0A1C00000000000000000060 /* SaludPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A1C00000000000000000061 /* SaludPlugin.swift */; };
+		0A1C00000000000000000062 /* ComidaWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A1C00000000000000000063 /* ComidaWidget.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -73,6 +75,9 @@
 		0A1C00000000000000000040 /* EntrenoPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntrenoPlugin.swift; sourceTree = "<group>"; };
 		0A1C00000000000000000041 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		0A1C0000000000000000004F /* Widgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = Widgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		0A1C00000000000000000061 /* SaludPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaludPlugin.swift; sourceTree = "<group>"; };
+		0A1C00000000000000000063 /* ComidaWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComidaWidget.swift; sourceTree = "<group>"; };
+		0A1C00000000000000000064 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -120,6 +125,8 @@
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				0A1C00000000000000000040 /* EntrenoPlugin.swift */,
+				0A1C00000000000000000061 /* SaludPlugin.swift */,
+				0A1C00000000000000000064 /* App.entitlements */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
@@ -136,6 +143,7 @@
 				0A1C00000000000000000011 /* Entreno.swift */,
 				0A1C00000000000000000012 /* EntrenoVista.swift */,
 				0A1C00000000000000000013 /* Widgets.swift */,
+				0A1C00000000000000000063 /* ComidaWidget.swift */,
 				0A1C00000000000000000014 /* ONIXTitular.ttf */,
 				0A1C00000000000000000015 /* ONIXDato.ttf */,
 				0A1C00000000000000000016 /* ONIXTexto.ttf */,
@@ -258,6 +266,7 @@
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				0A1C00000000000000000037 /* EntrenoPlugin.swift in Sources */,
+				0A1C00000000000000000060 /* SaludPlugin.swift in Sources */,
 				0A1C00000000000000000031 /* Entreno.swift in Sources */,
 				0A1C00000000000000000032 /* EntrenoVista.swift in Sources */,
 			);
@@ -270,6 +279,7 @@
 				0A1C00000000000000000021 /* Entreno.swift in Sources */,
 				0A1C00000000000000000022 /* EntrenoVista.swift in Sources */,
 				0A1C00000000000000000023 /* Widgets.swift in Sources */,
+				0A1C00000000000000000062 /* ComidaWidget.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -419,6 +429,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -441,6 +452,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (

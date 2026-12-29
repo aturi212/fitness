@@ -55,6 +55,21 @@
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>io.github.aturi212.fitness</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>io.github.aturi212.fitness</string>
+			</array>
+		</dict>
+	</array>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Para traer tu peso de Salud y ver tu progreso sin apuntarlo a mano.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Para guardar en Salud los entrenos que terminas en ONIX.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>

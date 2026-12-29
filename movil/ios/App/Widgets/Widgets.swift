@@ -4,7 +4,10 @@ import WidgetKit
 
 @main
 struct ONIXWidgets: WidgetBundle {
-    var body: some Widget { EntrenoEnVivo() }
+    var body: some Widget {
+        EntrenoEnVivo()
+        ComidaWidget()
+    }
 }
 
 struct EntrenoEnVivo: Widget {

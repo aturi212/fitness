@@ -34,6 +34,10 @@ de sus reemplazos, falla a propósito.
   (`traerEntreno`); `toques` dice quién va por delante. `clearDraft()` la quita.
   Al acabar el descanso iOS puede tardar un par de minutos en cambiar la tarjeta
   sola (no deja programarlo): por eso «Empezar serie» vale antes y después.
+- **Apple Salud** (`SaludPlugin.swift`): lee el peso y guarda los entrenos; se
+  conecta desde el cajón. Un peso puesto a mano manda sobre el de Salud.
+- **Widget de comida** (`ComidaWidget.swift`): abre
+  `io.github.aturi212.fitness://comida`, que acaba en `window.appAbrir`.
 - Compila en GitHub (`.github/workflows/iphone.yml`): cada cambio se abre en un
   iPhone simulado; a TestFlight solo sube si el commit lleva `[testflight]`.
 - El identificador `io.github.aturi212.fitness` no se puede cambiar ya. No lleva

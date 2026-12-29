@@ -84,6 +84,15 @@ if (Capacitor.isNativePlatform()) {
   };
   Entreno.addListener('cambio', ({ json }) => { ultimaFoto = ''; window.appTraerEntreno?.(JSON.parse(json)); });
 
+  // El widget de comida
+  Entreno.addListener('abrir', ({ que }) => {
+    const ir = () => window.appAbrir?.(que);
+    if (document.readyState === 'complete') ir(); else window.addEventListener('load', ir, { once: true });
+  });
+
+  // Apple Salud (SaludPlugin.swift)
+  window.nativoSalud = registerPlugin('Salud');
+
   // YouTube no deja incrustar sus vídeos en una app sin dirección web propia
   window.nativoVideo = (url) => { Browser.open({ url }).catch(callar); };
 
