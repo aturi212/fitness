@@ -41,7 +41,7 @@ de sus reemplazos, falla a propósito.
   dato nuevo va en `pedir` y en `SALUD_FILAS`, y hay que volver a pedir permiso
   (`SALUD_KEY`, ahora `'2'`).
 - **Puntuación de sueño**: es nuestra (`puntosSueno`); Apple no deja leer la suya.
-- **Progresión**: las pestañas salen de `SECCIONES`. El orden va en
+- **Tu progreso** (pestaña Entreno): las pestañas salen de `SECCIONES`. El orden va en
   `profiles.stats_order`, con un guion delante de lo oculto (`-pasos`).
 - **Widget de comida** (`ComidaWidget.swift`): abre
   `io.github.aturi212.fitness://comida`, que acaba en `window.appAbrir`.

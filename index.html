@@ -1432,9 +1432,6 @@
 
 
       <!-- Progresión: la de los entrenos o la física, una cada vez -->
-      <div class="sec-head prog-switch-head">
-        <span class="label">Progresión</span>
-      </div>
       <div class="seg seg-mini prog-tabs" id="progSwitch"></div>
       <div id="statsCards">
 
@@ -3666,7 +3663,7 @@
       <button type="button" class="drawer-back" id="pdOrderBack" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
       <span class="label">Editar vista</span>
     </div>
-    <p class="drawer-hint">Lo que ves en Progresión. Arrastra para cambiar el orden y toca el ojo para ocultar.</p>
+    <p class="drawer-hint">Lo que ves en Tu progreso. Arrastra para cambiar el orden y toca el ojo para ocultar.</p>
     <div class="ord-list" id="ordList"></div>
     <button type="button" class="drawer-reset" id="pdOrderReset">Volver a la vista original</button>
   </div>
@@ -4657,8 +4654,7 @@
   }
 
   function renderTrainer() {
-    document.getElementById('trainerTitle').innerHTML =
-      `<span class="out">TU</span> <span>ENTRENO</span>`;
+    document.getElementById('trainerTitle').textContent = 'TU PROGRESO';
 
     renderGoals();
 
@@ -11887,9 +11883,7 @@ function pintarSalud() {
     : saludLeyendo ? 'Actualizando…' : r ? `Actualizado ${dia} a las ${horaDe(r.hora)}` : 'Trae lo que miden tu Apple Watch y tu iPhone.';
   $('saludBody').innerHTML = `<div class="sa-est"><span><b>${!si ? 'Sin conectar' : r?.reloj ? 'Apple Watch conectado' : 'Apple Salud conectada'}</b><small>${estado}</small></span>
       <button type="button" class="sa-btn" id="saludBtn"${saludLeyendo ? ' disabled' : ''}>${si ? 'Actualizar' : 'Conectar'}</button></div>
-    <div class="sa-lista">${SALUD_FILAS.map(([k, t, f]) => `<div class="sa-fila"><span>${t}</span>${r?.[k] != null ? `<b>${f(r[k])}</b>` : `<b class="no">${si ? 'Sin datos' : '–'}</b>`}</div>`).join('')}</div>
-    <p class="drawer-hint">Se actualiza solo cada vez que abres la app. Los entrenos que terminas aquí se guardan también en Salud.</p>
-    <p class="drawer-hint">Si falta algo, revisa los permisos en Salud › tu foto › Apps › ONIX.</p>`;
+    <div class="sa-lista">${SALUD_FILAS.map(([k, t, f]) => `<div class="sa-fila"><span>${t}</span>${r?.[k] != null ? `<b>${f(r[k])}</b>` : `<b class="no">${si ? 'Sin datos' : '–'}</b>`}</div>`).join('')}</div>`;
   $('saludBtn').addEventListener('click', () => (si ? syncSalud() : conectarSalud()));
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { syncSalud(); pintarDiarias(); } });
@@ -12132,7 +12126,6 @@ boot(false);
   /* ═══ Entreno (Adrián, 9-nov) ═══ */
   [data-screen="trainer"] .scr-head .btn-pill { margin-left: auto; }
   #trainerChip[hidden], #trainerAdd[hidden] { display: none !important; }
-  .prog-switch-head .seg-mini { margin: 0; }
   #statsCards [hidden] { display: none !important; }
   /* Entreno y Físico ocupan el mismo hueco, el de la más alta: al cambiar de una
      a otra, lo de debajo no se mueve. La que no toca sigue ahí sin verse. */
@@ -12145,7 +12138,7 @@ boot(false);
   .sec-link { margin-left: auto; padding: 6px 2px; color: var(--text); font: 600 13px/1 var(--f-ui); background: none; border: 0; }
   .prog-head .sec-link { margin-left: auto; }
   #statsCards > [data-sec="carrera"][hidden] { display: none !important; }   /* es la más alta: no marca el hueco */
-  .prog-tabs { margin-bottom: 12px !important; }
+  .prog-tabs { margin: 14px 0 12px !important; }
   .prog-tabs .seg-btn { flex: 1 1 auto !important; height: 36px; padding: 0 6px !important; }
   /* Sueño y pasos */
   .sm-top { display: flex; align-items: flex-end; gap: 12px; }
@@ -12205,10 +12198,6 @@ boot(false);
   .mp-sub .data-sm { margin-left: auto; }
   .mp-sheet #planBlocks { margin-bottom: 26px; }
   .mp-sheet .seg { margin-bottom: 14px !important; }
-  /* Progresión: título más claro y selector con botones redondos */
-  .prog-switch-head .label { font: 900 22px/1 var(--f-display); letter-spacing: 0; text-transform: uppercase; color: var(--text); }
-  .prog-switch-head .rule { display: none; }
-  .prog-switch-head .seg-mini { margin-left: auto; }
   .seg-mini .seg-btn, .seg .seg-btn { border-radius: 999px; }
   /* Sin PR, cambio ni «11 sesiones…» a la vista: van en la info (i) */
   #progPr, #bodyDelta, #progSub, #bodySub, #metricsAddBtn { display: none !important; }
@@ -12247,7 +12236,6 @@ boot(false);
   .tr-fill { display: block; flex: 1 1 0; max-height: 28px; }
   /* v59: arriba más compacto (título → Progresión → gráfica) */
   [data-screen="trainer"] #trainerTitle { margin-bottom: 8px; }
-  [data-screen="trainer"] .prog-switch-head { margin-top: 10px; margin-bottom: 12px; }
   #progChart, #bodyChart { height: 132px; }
   .tt-ico { width: 22px; height: 22px; margin-bottom: 10px; color: var(--hot-text); }
   .tt-n { font: 600 16px/1.2 var(--f-ui); }
@@ -12272,9 +12260,6 @@ boot(false);
   .home-heat { isolation: isolate; }
   .home-head #todayPill[hidden] + #homeAdd[hidden] + .hdr-chat { margin-left: auto; }
   [data-screen="nutrition"] .scr-head .hdr-chat { margin-left: auto; }
-  /* Progresión: título algo más grande y aire entre el selector y la tarjeta */
-  .prog-switch-head { margin-top: 18px; margin-bottom: 16px; }
-  .prog-switch-head .label { font-size: 26px; }
   /* Entreno: ejercicio a la izquierda, cambiar al lado y la (i) al otro lado */
   .px-row { position: relative; display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
   .px-row[hidden] { display: none; }
