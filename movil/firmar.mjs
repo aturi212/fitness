@@ -38,11 +38,20 @@ function token() {
   return `${t}.${sign("sha256", Buffer.from(t), { key: clave, dsaEncoding: "ieee-p1363" }).toString("base64url")}`;
 }
 async function apple(metodo, ruta, data) {
-  const r = await fetch(`https://api.appstoreconnect.apple.com/v1/${ruta}`, {
+  const pedir = () => fetch(`https://api.appstoreconnect.apple.com/v1/${ruta}`, {
     method: metodo,
     headers: { authorization: `Bearer ${token()}`, "content-type": "application/json" },
     body: data && JSON.stringify({ data }),
   });
+  // Un corte de red al consultar o borrar no tira la subida. Crear no se repite:
+  // podría haber llegado y quedarían dos.
+  let r;
+  for (let i = 1; ; i++) {
+    try { r = await pedir(); if (r.status < 500 || metodo === "POST" || i >= 5) break; }
+    catch (e) { if (metodo === "POST" || i >= 5) throw e; }
+    await espera(5 * i);
+  }
+  if (metodo === "DELETE" && r.status === 404) return null; // ya borrado
   const txt = await r.text();
   if (!r.ok) {
     const e = (() => { try { return JSON.parse(txt).errors.map((x) => `${x.code}: ${x.detail}`).join("; "); } catch { return ""; } })();
