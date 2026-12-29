@@ -1431,10 +1431,31 @@
 
 
 
-      <!-- Progresión: la de los entrenos o la física, una cada vez -->
-      <i class="tr-fill" aria-hidden="true"></i>
-      <div class="seg seg-mini prog-tabs" id="progSwitch"></div>
-      <i class="tr-fill" aria-hidden="true"></i>
+
+      <!-- Mi plan y Mis rutinas: dos tarjetas, cada una abre su ventana -->
+      <div class="tr-tiles">
+        <button type="button" class="tr-tile" id="planBtn">
+          <svg class="tt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>
+          <span class="tt-n">Mi plan</span>
+          <span class="tt-s" id="planBtnWeek">Plan y objetivos</span>
+          <svg class="tt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+        <button type="button" class="tr-tile" id="routinesBtn">
+          <svg class="tt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>
+          <span class="tt-n">Mis rutinas</span>
+          <span class="tt-s" id="routinesCount"></span>
+          <svg class="tt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+
+      <!-- Calendario (ventana) -->
+      <button type="button" class="tr-row" id="trCalBtn">
+        <svg class="tr-row-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span class="tr-row-n">Calendario</span>
+        <svg class="tr-row-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+
+      <!-- Las secciones que elige el usuario en Ajustes › Editar vista, en su orden (aplicarOrden) -->
       <div id="statsCards">
 
 
@@ -1498,31 +1519,6 @@
       </div>
 
       </div><!-- /#statsCards -->
-
-      <!-- Mi plan y Mis rutinas: dos tarjetas, cada una abre su ventana -->
-      <i class="tr-fill" aria-hidden="true"></i>
-      <div class="tr-tiles">
-        <button type="button" class="tr-tile" id="planBtn">
-          <svg class="tt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>
-          <span class="tt-n">Mi plan</span>
-          <span class="tt-s" id="planBtnWeek">Plan y objetivos</span>
-          <svg class="tt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-        </button>
-        <button type="button" class="tr-tile" id="routinesBtn">
-          <svg class="tt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>
-          <span class="tt-n">Mis rutinas</span>
-          <span class="tt-s" id="routinesCount"></span>
-          <svg class="tt-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-        </button>
-      </div>
-
-      <!-- Calendario (ventana) -->
-      <i class="tr-fill" aria-hidden="true"></i>
-      <button type="button" class="tr-row" id="trCalBtn">
-        <svg class="tr-row-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-        <span class="tr-row-n">Calendario</span>
-        <svg class="tr-row-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-      </button>
     </section>
 
 
@@ -11052,24 +11048,19 @@ function guardarVista(visibles, ocultas) {
   aplicarOrden();
   return saveProfile({ stats_order: orden }).catch(() => null);
 }
-const PROG_KEY = 'fitness_prog_view_v1';
 function aplicarOrden() {
   const { visibles } = vistaActual();
-  let vista = null;
-  try { vista = localStorage.getItem(PROG_KEY); } catch { /* sin almacenamiento */ }
-  if (!visibles.includes(vista)) vista = visibles[0];
-  $('progSwitch').innerHTML = visibles.map((k) =>
-    `<button type="button" class="seg-btn${k === vista ? ' active' : ''}" data-prog="${k}">${SECCIONES[k]}</button>`).join('');
-  $('progSwitch').hidden = visibles.length < 2;
-  document.querySelectorAll('#statsCards > [data-sec]').forEach((c) => { c.hidden = c.dataset.sec !== vista; });
-  if (vista === 'progresion') requestAnimationFrame(() => window.appCenterChip?.());
+  const cont = $('statsCards');
+  cont.querySelectorAll('.sec-t').forEach((t) => t.remove());
+  cont.querySelectorAll(':scope > [data-sec]').forEach((c) => { c.hidden = !visibles.includes(c.dataset.sec); });
+  visibles.forEach((k) => {
+    const t = document.createElement('h2');
+    t.className = 'sec-t';
+    t.textContent = SECCIONES[k];
+    cont.append(t, cont.querySelector(`[data-sec="${k}"]`));
+  });
+  requestAnimationFrame(() => window.appCenterChip?.());
 }
-$('progSwitch').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-prog]');
-  if (!b) return;
-  try { localStorage.setItem(PROG_KEY, b.dataset.prog); } catch { /* sin almacenamiento */ }
-  aplicarOrden();
-});
 const OJO = '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>';
 function pintarOrden() {
   const { visibles, ocultas } = vistaActual();
@@ -12130,20 +12121,12 @@ boot(false);
   [data-screen="trainer"] .scr-head .btn-pill { margin-left: auto; }
   #trainerChip[hidden], #trainerAdd[hidden] { display: none !important; }
   #statsCards [hidden] { display: none !important; }
-  /* Entreno y Físico ocupan el mismo hueco, el de la más alta: al cambiar de una
-     a otra, lo de debajo no se mueve. La que no toca sigue ahí sin verse. */
-  #statsCards { display: grid; }
-  #statsCards > [data-sec] { grid-area: 1 / 1; min-width: 0; margin: 0; }
-  #statsCards > [data-sec][hidden] { display: block !important; visibility: hidden; }
-  #statsCards > .sm-card[hidden] { display: flex !important; }
-  #statsCards > [data-sec][hidden] .prog-info { display: none; }
-  /* El selector ya dice qué progresión es: fuera el título repetido de la tarjeta */
+  #statsCards > [data-sec] { margin: 0; }
+  .sec-t { margin: 28px 0 12px; font: 900 22px/1 var(--f-display); text-transform: uppercase; color: var(--text); }
+  /* El título va encima de la tarjeta: fuera el repetido de dentro */
   #statsCards [data-sec] > .prog-head > .label { display: none; }
   .sec-link { margin-left: auto; padding: 6px 2px; color: var(--text); font: 600 13px/1 var(--f-ui); background: none; border: 0; }
   .prog-head .sec-link { margin-left: auto; }
-  #statsCards > [data-sec="carrera"][hidden] { display: none !important; }   /* es la más alta: no marca el hueco */
-  .prog-tabs { margin: 0 !important; }
-  .prog-tabs .seg-btn { flex: 1 1 auto !important; height: 36px; padding: 0 6px !important; }
   /* Sueño y pasos */
   .sm-top { display: flex; align-items: flex-end; gap: 12px; }
   .sm-num { white-space: nowrap; font: 800 34px/1 var(--f-mono); letter-spacing: -.03em; }
@@ -12235,19 +12218,10 @@ boot(false);
   .tr-row-n { flex: 1; font: 600 16px/1.2 var(--f-ui); }
   .tr-row-chev { width: 16px; height: 16px; flex-shrink: 0; color: var(--dim); transition: transform var(--t-base) var(--ease); }
   .tr-row[aria-expanded="true"] .tr-row-down { transform: rotate(180deg); }
-  /* v57: Entreno llena la pantalla. La sección es una
-     columna de alto mínimo = pantalla menos la barra, y el aire que sobra se
-     reparte en los huecos marcados (.tr-fill), hasta 24 px más cada uno. Si
-     no sobra, los huecos se quedan en su mínimo. */
-  [data-screen="trainer"].active { display: flex; flex-direction: column; box-sizing: border-box;
-    min-height: calc(100dvh - var(--nav-h) - var(--nav-pb) - 28px); }
-  [data-screen="trainer"].active > * { flex-shrink: 0; }
-  .tr-fill { display: block; flex: 1 1 0; max-height: 28px; }
   /* v59: arriba más compacto (título → Progresión → gráfica) */
-  [data-screen="trainer"] #trainerTitle { margin-bottom: 0; }
-  /* El mismo hueco entre todos los bloques: 16 px y lo que sobre, a partes iguales */
-  [data-screen="trainer"] .tr-fill { min-height: 16px; }
-  [data-screen="trainer"] .tr-tiles, [data-screen="trainer"] .tr-row { margin-top: 0; }
+  [data-screen="trainer"] #trainerTitle { margin-bottom: 20px; }
+  [data-screen="trainer"] .tr-tiles { margin-top: 0; }
+  [data-screen="trainer"] .tr-row { margin-top: 12px; }
   #progChart, #bodyChart { height: 132px; }
   .tt-ico { width: 22px; height: 22px; margin-bottom: 10px; color: var(--hot-text); }
   .tt-n { font: 600 16px/1.2 var(--f-ui); }
