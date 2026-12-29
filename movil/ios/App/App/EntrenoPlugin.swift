@@ -7,6 +7,7 @@ class PuenteViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(EntrenoPlugin())
         bridge?.registerPluginInstance(SaludPlugin())
+        bridge?.registerPluginInstance(VozPlugin())
     }
 }
 

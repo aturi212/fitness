@@ -72,7 +72,7 @@ jobs:
             sips -Z 740 -s format jpeg -s formatOptions 70 "$f" --out /tmp/v.jpg > /dev/null
             echo "CAPTURA $(basename "$f") $(base64 -i /tmp/v.jpg | tr -d '\n')"
           done
-          jq -e '.supabase and .nativo and .seguro and .letra and .entreno.ok' /tmp/diagnostico.json
+          jq -e '(.voz | has("disponible")) and .supabase and .nativo and .seguro and .letra and .entreno.ok' /tmp/diagnostico.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

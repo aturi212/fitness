@@ -723,7 +723,7 @@
   /* Chat y campos: el acento como tinta, nunca como relleno decorativo */
   .chat-msg.user, .nchat-msg.user { background: var(--s4) !important; color: var(--text) !important; border: 1px solid var(--line); }
   .chat-input button, .nchat-input button, .weight-form button { background: var(--hot-solid) !important; color: var(--hot-ink) !important; }
-  .chat-input input:focus, .nchat-input input:focus, .import-textarea:focus,
+  .chat-input textarea:focus, .nchat-input input:focus, .import-textarea:focus,
   .notes-input:focus, table.sets input:focus, .weight-form input:focus { border-color: var(--hot-line); }
   .chat-action { color: var(--hot-text); background: var(--hot-soft); border-color: var(--hot-line); }
 
@@ -1573,9 +1573,22 @@
       .chat-locked button { flex: 1; height: 46px; border-radius: 23px; background: var(--white);
         color: var(--white-ink); font-weight: 700; font-size: 14.5px; letter-spacing: -.01em; }
       .chat-locked button:active { transform: scale(.99); }
-      .chat-input input { flex: 1; min-width: 0; height: 46px; background: #111214;
-        border: 1px solid var(--line-2); color: var(--text); border-radius: 23px; padding: 0 18px; font-size: 16px; }
-      .chat-input input:focus { outline: none; border-color: var(--hot-line); }
+      .chat-input { align-items: flex-end; }
+      .chat-input textarea { flex: 1; min-width: 0; height: 46px; max-height: 142px; resize: none; background: #111214;
+        border: 1px solid var(--line-2); color: var(--text); border-radius: 23px; padding: 11px 18px; font: inherit; font-size: 16px; line-height: 22px; scrollbar-width: none; }
+      .chat-input textarea::-webkit-scrollbar { display: none; }
+      #chatMic, #vozNo { background: none !important; color: var(--text) !important; border: 1px solid var(--line-2); }
+      #chatMic svg, #vozNo svg, #vozOk svg { width: 20px; height: 20px; }
+      #chatMic[hidden], .chat-input .voz-si { display: none; }
+      /* Escuchando: el texto arriba, y debajo descartar, la onda y terminar */
+      .chat-input.escucha { flex-wrap: wrap; align-items: center; }
+      .chat-input.escucha textarea { flex: 1 0 100%; border-color: var(--hot-line); }
+      .chat-input.escucha #chatMic, .chat-input.escucha #chatSend { display: none; }
+      .chat-input.escucha button.voz-si { display: grid; }
+      .chat-input.escucha #vozOnda { display: flex; flex: 1; min-width: 0; height: 32px; align-items: center; justify-content: space-between; }
+      #vozOnda i { width: 3px; height: 100%; border-radius: 2px; background: var(--text); transform: scaleY(.09); transition: transform .12s linear; }
+      .chat-input.escucha #vozSeg { display: block; min-width: 38px; text-align: right; font: 600 13px/1 var(--f-mono); color: var(--muted); }
+      .chat-input textarea:focus { outline: none; border-color: var(--hot-line); }
       .chat-input button { width: 46px; height: 46px; border-radius: var(--r-6); background: var(--hot);
         color: var(--hot-ink); border: none; display: grid; place-items: center; flex-shrink: 0; }
       .chat-input button:disabled { background: var(--s3); color: var(--off); }
@@ -2095,7 +2108,12 @@
         <button type="button" id="chatStartPlan">CREAR MI PLAN</button>
       </div>
       <form class="chat-input" id="chatForm">
-        <input id="chatText" type="text" placeholder="Pide un cambio…" autocomplete="off" enterkeyhint="send">
+        <textarea id="chatText" rows="1" placeholder="Pide un cambio…" autocomplete="off" enterkeyhint="send"></textarea>
+        <button type="button" id="vozNo" class="voz-si" aria-label="Descartar lo dicho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div id="vozOnda" class="voz-si" aria-hidden="true"></div>
+        <span id="vozSeg" class="voz-si" role="timer">0:00</span>
+        <button type="button" id="vozOk" class="voz-si" aria-label="Terminar de hablar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+        <button type="button" id="chatMic" aria-label="Hablar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
         <button type="submit" id="chatSend" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px;flex-shrink:0"><path d="M4 12h14M12 6l6 6-6 6"/></svg></button>
       </form>
       </div>
@@ -11421,7 +11439,7 @@ async function sendChat(text, opciones = {}) {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { showLogin(); return; }
   if (!(await permisoIA())) {
-    if (!opciones.oculto && !chatText.value) chatText.value = text;
+    if (!opciones.oculto && !chatText.value) { chatText.value = text; altoChat(); }
     if (opciones.oculto && faltaPrimeraSesion()) abrirPlanSinIA();   // pedía su primer plan
     return;
   }
@@ -11507,7 +11525,7 @@ async function sendChat(text, opciones = {}) {
       // El mensaje no ha llegado al Coach: fuera del historial y, si era suyo,
       // de vuelta a la caja de texto para que no lo pierda.
       chatHistory.pop();
-      if (!opciones.oculto && !chatText.value) chatText.value = text;
+      if (!opciones.oculto && !chatText.value) { chatText.value = text; altoChat(); }
       renderChat();
       showAiLimit(tope);
       return;
@@ -11586,10 +11604,143 @@ function scheduleChatArchive() {
 chatForm.addEventListener('submit', (e) => {
   e.preventDefault();
   const text = chatText.value.trim();
-  if (!text) return;
+  if (!text || chatSend.disabled) return;
   chatText.value = '';
+  altoChat();
   sendChat(text);
 });
+// El cuadro crece con el texto. Enter envía, como antes.
+function altoChat() {
+  chatText.style.height = '';
+  if (chatText.scrollHeight > chatText.clientHeight) chatText.style.height = `${chatText.scrollHeight + 2}px`;
+  chatText.scrollTop = chatText.scrollHeight;
+}
+chatText.addEventListener('input', altoChat);
+chatText.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); chatForm.requestSubmit(); }
+});
+
+// ---------- Hablarle al Coach ----------
+// En la app escucha el iPhone (nativoVoz, VozPlugin.swift); en la web, el
+// reconocimiento del navegador si lo tiene. El texto se queda en el cuadro
+// para repasarlo: nunca se envía solo.
+// <voz>
+// El reconocedor manda la frase entera cada vez, pero tras una pausa puede
+// empezar de cero: entonces lo anterior se guarda y no se pierde.
+const vozNueva = () => ({ fijo: '', vivo: '', cerrado: false });
+const vozTexto = (v) => [v.fijo, v.vivo].filter(Boolean).join(' ');
+function vozSuma(v, { texto, cierre }) {
+  if (texto) {
+    const primera = (t) => t.toLowerCase().match(/[\p{L}\d]+/u)?.[0];
+    const sigue = v.cerrado
+      ? primera(v.vivo) === primera(texto) && texto.length >= v.vivo.length * 0.6
+      : texto.length >= v.vivo.length * 0.5;
+    if (!sigue) v.fijo = vozTexto(v);
+    v.vivo = texto;
+    v.cerrado = false;
+  }
+  if (cierre) v.cerrado = true;
+  return v;
+}
+// </voz>
+function vozWeb() {
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Rec) return null;
+  const oyentes = {};
+  const avisa = (que, d = {}) => oyentes[que]?.(d);
+  let rec = null;
+  return {
+    addListener: (que, f) => { oyentes[que] = f; },
+    empezar: () => new Promise((si, no) => {
+      const r = rec = new Rec();
+      r.lang = 'es-ES'; r.continuous = true; r.interimResults = true;
+      r.onstart = () => si();
+      r.onresult = (e) => avisa('texto', { texto: [...e.results].map((x) => x[0].transcript.trim()).join(' ') });
+      r.onerror = (e) => no(Object.assign(new Error(e.error), { code: e.error === 'not-allowed' ? 'PERMISO' : '' }));
+      r.onend = () => { if (rec === r) { rec = null; avisa('fin'); } };
+      r.start();
+    }),
+    parar: ({ descartar } = {}) => new Promise((ya) => {
+      const r = rec;
+      if (!r) { ya(); return; }
+      rec = null;
+      r.onend = ya; setTimeout(ya, 2000);
+      if (descartar) r.abort(); else r.stop();
+    }),
+  };
+}
+(() => {
+  const motor = window.nativoVoz || vozWeb();
+  if (!motor) return;
+  const mic = $('chatMic'), onda = $('vozOnda'), seg = $('vozSeg');
+  mic.hidden = false;
+  onda.innerHTML = '<i></i>'.repeat(26);
+  const barras = [...onda.children], niveles = barras.map(() => 0);
+  let v = null, antes = '', reloj = null, ocupado = false;
+  const pintar = () => { chatText.value = [antes, vozTexto(v)].filter(Boolean).join(' '); altoChat(); };
+  motor.addListener('texto', (d) => { if (v) { vozSuma(v, d); pintar(); } });
+  motor.addListener('nivel', ({ nivel }) => {
+    niveles.push(nivel); niveles.shift();
+    barras.forEach((b, i) => { b.style.transform = `scaleY(${0.09 + niveles[i] * 0.91})`; });
+  });
+  motor.addListener('fin', () => { if (v) salir(); });
+  function salir() {
+    clearInterval(reloj);
+    v = null;
+    chatForm.classList.remove('escucha');
+    chatText.readOnly = false;
+    chatText.placeholder = 'Pide un cambio…';
+    niveles.fill(0); barras.forEach((b) => { b.style.transform = ''; });
+    altoChat();
+  }
+  async function acabar(descartar) {
+    if (!v || ocupado) return;
+    ocupado = true;
+    window.nativoVibra?.('boton');
+    // Al terminar llega aún la última corrección, ya con sus comas
+    await motor.parar({ descartar }).catch(() => {});
+    ocupado = false;
+    if (!v) return;
+    if (descartar) chatText.value = antes;
+    salir();
+  }
+  // Los nombres de sus ejercicios, para que los reconozca
+  const palabras = () => {
+    const rutinas = Object.values(window.ROUTINES?.routines || {});
+    const ids = new Set(rutinas.flatMap((r) => (r.exercises || []).map((e) => e.exerciseId)));
+    return [...new Set(['RIR', 'press banca', 'superserie', 'calorías', 'proteína', ...rutinas.map((r) => r.name),
+      ...(window.EXERCISES || []).filter((e) => ids.has(e.id)).map((e) => e.name)].filter(Boolean))].slice(0, 100);
+  };
+  mic.addEventListener('click', async () => {
+    if (v || ocupado) return;
+    ocupado = true;
+    chatText.blur();
+    try {
+      await motor.empezar({ palabras: palabras() });
+      antes = chatText.value.trim();
+      v = vozNueva();
+      chatForm.classList.add('escucha');
+      chatText.readOnly = true;
+      chatText.placeholder = 'Te escucho…';
+      const t0 = Date.now();
+      seg.textContent = '0:00';
+      reloj = setInterval(() => {
+        const s = Math.floor((Date.now() - t0) / 1000);
+        seg.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+        // Coach cerrado, app fuera o cinco minutos: deja de escuchar
+        if (s >= 300 || document.hidden || chatForm.offsetParent === null) acabar(false);
+      }, 250);
+      window.nativoVibra?.('boton');
+    } catch (e) {
+      chatBubble('bot', e?.code === 'PERMISO'
+        ? (window.nativoVoz ? 'Para hablarme, activa Micrófono y Reconocimiento de voz en Ajustes del iPhone › Apps › ONIX.' : 'Para hablarme, permite el micrófono en el navegador.')
+        : 'Ahora mismo no puedo escucharte. Prueba otra vez o escríbeme.');
+      chatAlFondo();
+    } finally { ocupado = false; }
+  });
+  $('vozOk').addEventListener('click', () => acabar(false));
+  $('vozNo').addEventListener('click', () => acabar(true));
+})();
 // ---------- Ventanas emergentes: Coach, Mis entrenamientos, Calendario ----------
 // Las tres son la misma hoja que el Coach del tracker. Se abren en dos pasos
 // (display y luego la transición) y se cierran igual, al revés.

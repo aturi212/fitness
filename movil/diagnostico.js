@@ -12,6 +12,7 @@ const mirar = async () => ({
   nativo: !!window.Capacitor?.isNativePlatform?.(),
   supabase: !!window.__sb,
   descanso: typeof window.nativoDescanso,
+  voz: await window.nativoVoz.estado(),
   letra: (await document.fonts.load("16px 'Archivo Voz'")).length > 0,
   ventana: [innerWidth, innerHeight],
   arriba: getComputedStyle(document.documentElement).getPropertyValue('--nav-pb'),

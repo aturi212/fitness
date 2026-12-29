@@ -93,6 +93,9 @@ if (Capacitor.isNativePlatform()) {
   // Apple Salud (SaludPlugin.swift)
   window.nativoSalud = registerPlugin('Salud');
 
+  // Dictado para el Coach (VozPlugin.swift)
+  window.nativoVoz = registerPlugin('Voz');
+
   // YouTube no deja incrustar sus vídeos en una app sin dirección web propia
   window.nativoVideo = (url) => { Browser.open({ url }).catch(callar); };
 

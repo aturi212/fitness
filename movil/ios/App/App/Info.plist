@@ -72,6 +72,10 @@
 	<string>Para guardar en Salud los entrenos que terminas en ONIX.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Para hablarle al Coach en vez de escribir.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Para pasar a texto lo que le dices al Coach.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Para hacer fotos de tus comidas y calcular sus calorías, y para tu foto de perfil.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

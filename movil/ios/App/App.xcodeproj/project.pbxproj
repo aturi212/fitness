@@ -27,6 +27,7 @@
 		0A1C00000000000000000037 /* EntrenoPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A1C00000000000000000040 /* EntrenoPlugin.swift */; };
 		0A1C00000000000000000049 /* Widgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0A1C0000000000000000004F /* Widgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		0A1C00000000000000000060 /* SaludPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A1C00000000000000000061 /* SaludPlugin.swift */; };
+		0A1C00000000000000000070 /* VozPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A1C00000000000000000071 /* VozPlugin.swift */; };
 		0A1C00000000000000000062 /* ComidaWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A1C00000000000000000063 /* ComidaWidget.swift */; };
 /* End PBXBuildFile section */
 
@@ -76,6 +77,7 @@
 		0A1C00000000000000000041 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		0A1C0000000000000000004F /* Widgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = Widgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		0A1C00000000000000000061 /* SaludPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaludPlugin.swift; sourceTree = "<group>"; };
+		0A1C00000000000000000071 /* VozPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VozPlugin.swift; sourceTree = "<group>"; };
 		0A1C00000000000000000063 /* ComidaWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComidaWidget.swift; sourceTree = "<group>"; };
 		0A1C00000000000000000064 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -126,6 +128,7 @@
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				0A1C00000000000000000040 /* EntrenoPlugin.swift */,
 				0A1C00000000000000000061 /* SaludPlugin.swift */,
+				0A1C00000000000000000071 /* VozPlugin.swift */,
 				0A1C00000000000000000064 /* App.entitlements */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
@@ -267,6 +270,7 @@
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				0A1C00000000000000000037 /* EntrenoPlugin.swift in Sources */,
 				0A1C00000000000000000060 /* SaludPlugin.swift in Sources */,
+				0A1C00000000000000000070 /* VozPlugin.swift in Sources */,
 				0A1C00000000000000000031 /* Entreno.swift in Sources */,
 				0A1C00000000000000000032 /* EntrenoVista.swift in Sources */,
 			);
