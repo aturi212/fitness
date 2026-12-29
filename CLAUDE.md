@@ -34,8 +34,15 @@ de sus reemplazos, falla a propósito.
   (`traerEntreno`); `toques` dice quién va por delante. `clearDraft()` la quita.
   Al acabar el descanso iOS puede tardar un par de minutos en cambiar la tarjeta
   sola (no deja programarlo): por eso «Empezar serie» vale antes y después.
-- **Apple Salud** (`SaludPlugin.swift`): lee el peso y guarda los entrenos; se
-  conecta desde el cajón. Un peso puesto a mano manda sobre el de Salud.
+- **Apple Salud** (`SaludPlugin.swift`, `syncSalud()` en `index.html`): se lee al
+  abrir la app y al volver a ella; guarda allí los entrenos. A la cuenta solo
+  suben peso, pasos y horas de sueño (`daily_metrics`); el detalle de las noches
+  y lo demás se queda en el móvil. Lo puesto a mano manda sobre Salud. Un tipo de
+  dato nuevo va en `pedir` y en `SALUD_FILAS`, y hay que volver a pedir permiso
+  (`SALUD_KEY`, ahora `'2'`).
+- **Puntuación de sueño**: es nuestra (`puntosSueno`); Apple no deja leer la suya.
+- **Progresión**: las pestañas salen de `SECCIONES`. El orden va en
+  `profiles.stats_order`, con un guion delante de lo oculto (`-pasos`).
 - **Widget de comida** (`ComidaWidget.swift`): abre
   `io.github.aturi212.fitness://comida`, que acaba en `window.appAbrir`.
 - Compila en GitHub (`.github/workflows/iphone.yml`): cada cambio se abre en un

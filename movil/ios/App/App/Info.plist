@@ -67,7 +67,7 @@
 		</dict>
 	</array>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Para traer tu peso de Salud y ver tu progreso sin apuntarlo a mano.</string>
+	<string>Para ver en ONIX tus pasos, tu sueño, tu peso, tu pulso y tu actividad sin apuntarlos a mano.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Para guardar en Salud los entrenos que terminas en ONIX.</string>
 	<key>NSSupportsLiveActivities</key>

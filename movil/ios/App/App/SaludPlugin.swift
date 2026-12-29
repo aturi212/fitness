@@ -1,4 +1,4 @@
-// Apple Salud: lee el peso y guarda los entrenos. Nada más.
+// Apple Salud: lee lo que miden el Apple Watch y el iPhone, y guarda los entrenos.
 import Capacitor
 import HealthKit
 
@@ -9,18 +9,37 @@ class SaludPlugin: CAPPlugin, CAPBridgedPlugin {
     let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "pedir", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "peso", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "dias", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "entreno", returnType: CAPPluginReturnPromise),
     ]
     private let salud = HKHealthStore()
     private let masa = HKQuantityType(.bodyMass)
+    private let sueno = HKCategoryType(.sleepAnalysis)
+    /// Último valor conocido de cada una, con el nombre que usa index.html
+    private let ultimos: [(String, HKQuantityTypeIdentifier, HKUnit)] = [
+        ("peso", .bodyMass, .gramUnit(with: .kilo)),
+        ("grasa", .bodyFatPercentage, .percent()),
+        ("reposo", .restingHeartRate, .count().unitDivided(by: .minute())),
+        ("vfc", .heartRateVariabilitySDNN, .secondUnit(with: .milli)),
+        ("vo2", .vo2Max, HKUnit(from: "ml/kg*min")),
+    ]
+    private static func fechas() -> DateFormatter {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd"
+        return f
+    }
 
     /// iOS enseña su propia ventana la primera vez. Para leer no dice si se ha
-    /// aceptado: si no, simplemente no llegan pesos.
+    /// aceptado: si no, simplemente no llegan datos.
     @objc func pedir(_ call: CAPPluginCall) {
         guard HKHealthStore.isHealthDataAvailable() else { call.reject("Este iPhone no tiene Salud"); return }
+        var leer: Set<HKObjectType> = [sueno]
+        for id in [.stepCount, .activeEnergyBurned, .appleExerciseTime] + ultimos.map({ $0.1 }) { leer.insert(HKQuantityType(id)) }
         Task {
             do {
-                try await salud.requestAuthorization(toShare: [HKObjectType.workoutType()], read: [masa])
+                try await salud.requestAuthorization(toShare: [HKObjectType.workoutType()], read: leer)
                 call.resolve(["entrenos": salud.authorizationStatus(for: .workoutType()) == .sharingAuthorized])
             } catch { call.reject(error.localizedDescription) }
         }
@@ -34,15 +53,59 @@ class SaludPlugin: CAPPlugin, CAPBridgedPlugin {
             sortDescriptors: [SortDescriptor(\.endDate)])
         Task {
             do {
-                let dia = DateFormatter()
-                dia.calendar = Calendar(identifier: .gregorian)
-                dia.locale = Locale(identifier: "en_US_POSIX")
-                dia.dateFormat = "yyyy-MM-dd"
+                let dia = Self.fechas()
                 var porDia: [String: Double] = [:]
                 for m in try await consulta.result(for: salud) {
                     porDia[dia.string(from: m.endDate)] = m.quantity.doubleValue(for: .gramUnit(with: .kilo))
                 }
                 call.resolve(["pesos": porDia.map { ["date": $0.key, "kg": $0.value] as [String: Any] }])
+            } catch { call.reject(error.localizedDescription) }
+        }
+    }
+
+    /// Lo que suma cada día. Salud ya descuenta lo que cuentan a la vez el reloj y el iPhone.
+    private func suma(_ id: HKQuantityTypeIdentifier, _ unidad: HKUnit, desde: Date) async throws -> [(Date, Double)] {
+        let consulta = HKStatisticsCollectionQueryDescriptor(
+            predicate: .quantitySample(type: HKQuantityType(id), predicate: HKQuery.predicateForSamples(withStart: desde, end: nil)),
+            options: .cumulativeSum, anchorDate: desde, intervalComponents: DateComponents(day: 1))
+        return try await consulta.result(for: salud).statistics().compactMap { e in
+            e.sumQuantity().map { (e.startDate, $0.doubleValue(for: unidad)) }
+        }
+    }
+
+    /// Pasos por día, tramos de sueño y el último valor de lo demás.
+    @objc func dias(_ call: CAPPluginCall) {
+        let cal = Calendar.current
+        let hoy = cal.startOfDay(for: Date())
+        let desde = cal.date(byAdding: .day, value: -(call.getInt("dias") ?? 45), to: hoy) ?? hoy
+        Task {
+            do {
+                let dia = Self.fechas()
+                let pasos = try await suma(.stepCount, .count(), desde: desde)
+                let noches = try await HKSampleQueryDescriptor(
+                    predicates: [.categorySample(type: sueno, predicate: HKQuery.predicateForSamples(withStart: desde, end: nil))],
+                    sortDescriptors: [SortDescriptor(\.startDate)]).result(for: salud)
+                var reloj = noches.contains { $0.sourceRevision.productType?.hasPrefix("Watch") == true }
+                let tramos: [[String: Any]] = noches.compactMap { m in
+                    guard let v = HKCategoryValueSleepAnalysis(rawValue: m.value) else { return nil }
+                    let t = HKCategoryValueSleepAnalysis.allAsleepValues.contains(v) ? "d" : v == .awake ? "a" : "c"
+                    return ["i": m.startDate.timeIntervalSince1970 * 1000, "f": m.endDate.timeIntervalSince1970 * 1000, "t": t]
+                }
+                var resumen: [String: Any] = [:]
+                if let v = try await suma(.activeEnergyBurned, .kilocalorie(), desde: hoy).last { resumen["energia"] = v.1 }
+                if let v = try await suma(.appleExerciseTime, .minute(), desde: hoy).last { resumen["ejercicio"] = v.1 }
+                for (nombre, id, unidad) in ultimos {
+                    let m = try await HKSampleQueryDescriptor(
+                        predicates: [.quantitySample(type: HKQuantityType(id))],
+                        sortDescriptors: [SortDescriptor(\.endDate, order: .reverse)], limit: 1).result(for: salud).first
+                    guard let m else { continue }
+                    resumen[nombre] = m.quantity.doubleValue(for: unidad)
+                    if m.sourceRevision.productType?.hasPrefix("Watch") == true { reloj = true }
+                }
+                call.resolve([
+                    "pasos": pasos.map { ["date": dia.string(from: $0.0), "n": $0.1] as [String: Any] },
+                    "tramos": tramos, "resumen": resumen, "reloj": reloj,
+                ])
             } catch { call.reject(error.localizedDescription) }
         }
     }

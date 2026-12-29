@@ -57,6 +57,7 @@
     /* Semántica */
     --ok: #ECE8E1;
     --warn: #D9A441;
+    --verde: #7FB069;
     --danger: #E5574F;
 
     /* Macros: SOLO en Nutrición (§5.6) */
@@ -1433,17 +1434,13 @@
       <!-- Progresión: la de los entrenos o la física, una cada vez -->
       <div class="sec-head prog-switch-head">
         <span class="label">Progresión</span>
-        <span class="rule"></span>
-        <div class="seg seg-mini" id="progSwitch">
-          <button type="button" class="seg-btn active" data-prog="progresion">Entreno</button>
-          <button type="button" class="seg-btn" data-prog="fisica">Físico</button>
-        </div>
       </div>
+      <div class="seg seg-mini prog-tabs" id="progSwitch"></div>
       <div id="statsCards">
 
 
 
-      <div class="card chart-card" data-sec="progresion" data-sec-name="Progresión por ejercicio">
+      <div class="card chart-card" data-sec="progresion">
         <div class="prog-head">
           <span class="label">Progresión</span>
           <span class="pr-pill" id="progPr" style="display:none"></span>
@@ -1466,7 +1463,7 @@
 
 
       <!-- Progresión física: peso, IMC y grasa -->
-      <div class="card chart-card" data-sec="fisica" data-sec-name="Progresión física">
+      <div class="card chart-card" data-sec="fisica">
         <div class="prog-head">
           <span class="label">Progresión física</span>
           <span class="pr-pill" id="bodyDelta" style="display:none"></span>
@@ -1491,6 +1488,16 @@
         </form>
       </div>
 
+      <!-- Sueño y pasos: la semana, un día por hueco (se pintan en pintarDiarias) -->
+      <div class="card chart-card sm-card" data-sec="sueno" id="sleepBody"></div>
+      <div class="card chart-card sm-card" data-sec="pasos" id="stepsBody"></div>
+
+      <!-- Carrera: km por semana, ritmo por salida y últimas salidas -->
+      <div class="card chart-card" data-sec="carrera">
+        <span class="pr-pill" id="runPill" style="display:none"></span>
+        <div id="runBody"></div>
+      </div>
+
       </div><!-- /#statsCards -->
 
       <!-- Mi plan y Mis rutinas: dos tarjetas, cada una abre su ventana -->
@@ -1510,43 +1517,13 @@
         </button>
       </div>
 
-      <!-- Calendario (ventana) y Métricas (se despliegan aquí debajo) · Adrián, 12-nov -->
+      <!-- Calendario (ventana) -->
       <i class="tr-fill" aria-hidden="true"></i>
       <button type="button" class="tr-row" id="trCalBtn">
         <svg class="tr-row-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         <span class="tr-row-n">Calendario</span>
         <svg class="tr-row-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
-      <i class="tr-fill" aria-hidden="true"></i>
-      <div class="tr-met-row">
-        <button type="button" class="tr-row" id="metricsToggle" aria-expanded="false" aria-controls="metricCards">
-          <svg class="tr-row-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
-          <span class="tr-row-n">Métricas</span>
-          <svg class="tr-row-chev tr-row-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-        </button>
-        <button type="button" class="tr-met-edit" id="metricsEdit">Editar</button>
-      </div>
-      <div id="metricCards" class="is-collapsed">
-      <!-- Carrera: km por semana, ritmo por salida y últimas salidas -->
-      <div class="card chart-card" data-metric="carrera">
-        <div class="prog-head">
-          <span class="label">Carrera</span>
-          <span class="pr-pill" id="runPill" style="display:none"></span>
-        </div>
-        <div id="runBody"></div>
-      </div>
-
-        <div class="card metric-card" data-metric="pasos">
-          <div class="prog-head"><span class="label">Pasos</span><button type="button" class="sec-link" data-log="steps">Añadir</button></div>
-          <div class="mc-body" id="stepsBody"></div>
-        </div>
-        <div class="card metric-card" data-metric="sueno">
-          <div class="prog-head"><span class="label">Sueño</span><button type="button" class="sec-link" data-log="sleep">Añadir</button></div>
-          <div class="mc-body" id="sleepBody"></div>
-        </div>
-      </div>
-
-
     </section>
 
 
@@ -2241,19 +2218,6 @@
     </div>
   </div>
 
-  <!-- Elegir qué métricas se ven en Entreno -->
-  <div class="coach-sheet pop-sheet" id="metricsSheet" aria-hidden="true">
-    <div class="dock-back" data-close></div>
-    <div class="dock-sheet" role="dialog" aria-label="Métricas">
-      <div class="dock-head">
-        <span class="label">Tus métricas</span>
-        <span class="dock-hint"></span>
-        <button type="button" class="btn-icon" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
-      </div>
-      <div class="pop-body"><div id="metricsPick"></div></div>
-    </div>
-  </div>
-
   <!-- Apuntar pasos o sueño de un día -->
   <div class="coach-sheet pop-sheet" id="logMetricSheet" aria-hidden="true">
     <div class="dock-back" data-close></div>
@@ -2765,6 +2729,55 @@
 
     .drawer-list { display: grid; gap: 6px; }
     .drawer-item[hidden] { display: none !important; }
+    /* Ajustes: a pantalla completa, con la X siempre arriba a la derecha */
+    .ajustes { width: 100%; border: 0; --lado: max(20px, calc((100vw - var(--maxw)) / 2)); padding-left: var(--lado); padding-right: var(--lado); }
+    .aj-x { position: fixed; z-index: 2; top: max(22px, calc(env(safe-area-inset-top) + 6px)); right: var(--lado); width: 40px; height: 40px;
+            border-radius: 50%; background: var(--s3); border: 1px solid var(--line); color: var(--text); display: grid; place-items: center; }
+    .aj-x svg { width: 17px; height: 17px; }
+    .aj-t { margin: 0 0 22px; font: 900 34px/1.1 var(--f-display); text-transform: uppercase; }
+    .ajustes .drawer-head { padding: 0 52px 16px 4px; min-height: 40px; box-sizing: content-box; }
+    .ajustes .drawer-back { width: 38px; height: 38px; }
+    .ajustes .drawer-item { min-height: 56px; padding: 0 18px; border-radius: 16px; font-size: 15.5px; }
+    .ajustes .drawer-item > span:not(.ld-badge) { flex: 1; }
+    .ajustes .drawer-list { gap: 10px; }
+    .ajustes .di-chev, .pd-who .di-chev { width: 16px; height: 16px; color: var(--dim); flex-shrink: 0; }
+    .ajustes .aj-sec { display: block; margin: 30px 2px 10px; }
+    .pd-sub { display: block; font: 400 13.5px/1.3 var(--f-ui); color: var(--muted); }
+    .yo-foto { display: flex; align-items: center; gap: 14px; margin: 4px 0 20px; color: var(--text); font: 600 15px/1 var(--f-ui); }
+    .yo-foto .prof-ava { width: 64px; height: 64px; }
+    .yo-form { display: grid; gap: 18px; }
+    .yo-form .label { display: block; margin: 0 2px 8px; }
+    .yo-form input { width: 100%; box-sizing: border-box; min-height: 50px; padding: 0 15px; border-radius: 14px; background: var(--s2);
+                     border: 1px solid var(--line); color: var(--text); font: 400 16px/1.2 var(--f-ui); color-scheme: dark; -webkit-appearance: none; appearance: none; }
+    .yo-form input:focus { outline: none; border-color: var(--line-3); }
+    .yo-form input::-webkit-date-and-time-value { text-align: left; }
+    .yo-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chips button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-3); color: var(--text); font: 500 14.5px/1 var(--f-ui); }
+    .chips button.on { background: var(--white); color: var(--white-ink); border-color: transparent; font-weight: 700; }
+    .chips--7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .chips--7 button { padding: 0; }
+    .yo-form .btn { width: 100%; }
+    .yo-form .btn[disabled] { opacity: .4; }
+    .yo-form .acc-msg { margin: -6px 2px 0; font-size: 13px; color: var(--muted); }
+    .yo-form .acc-msg:empty { display: none; }
+    .sa-est { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-radius: 16px; background: var(--s2); border: 1px solid var(--line); }
+    .sa-est > span { flex: 1; }
+    .sa-est b { display: block; font: 600 15.5px/1.3 var(--f-ui); }
+    .sa-est small { display: block; margin-top: 3px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+    .sa-btn { min-height: 40px; padding: 0 16px; border-radius: 999px; background: var(--white); color: var(--white-ink); font: 700 13.5px/1 var(--f-ui); flex-shrink: 0; }
+    .sa-btn[disabled] { opacity: .5; }
+    .sa-lista { margin: 12px 0 16px; padding: 0 18px; border-radius: 16px; background: var(--s2); border: 1px solid var(--line); }
+    .sa-fila { display: flex; align-items: baseline; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--line); font: 400 15px/1.2 var(--f-ui); }
+    .sa-fila:last-child { border-bottom: 0; }
+    .sa-fila b { margin-left: auto; font: 700 15px/1.2 var(--f-mono); white-space: nowrap; }
+    .sa-fila b.no { font: 400 13px/1.2 var(--f-ui); color: var(--dim); }
+    @media (prefers-reduced-motion: no-preference) {
+      .ajustes > div.entra { animation: aj-entra 320ms var(--ease) both; }
+      @keyframes aj-entra { from { opacity: 0; transform: translateX(48px); } to { opacity: 1; transform: none; } }
+    }
+    #photoSheet { z-index: 184; }
+    .hs-backdrop.alto { z-index: 183; }
     .drawer-item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
                    padding: 14px 12px; border-radius: var(--r-5); background: var(--s2);
                    border: 1px solid var(--line); color: var(--text); font-size: 14.5px;
@@ -2858,7 +2871,14 @@
     .ord-item .grip { display: grid; gap: 3px; flex-shrink: 0; }
     .ord-item .grip i { display: block; width: 14px; height: 1.5px; background: var(--ghost-2); border-radius: 1px; }
     .ord-item .ord-name { flex: 1; min-width: 0; }
-    .ord-item .ord-num { font: 500 10px/1 var(--f-mono); color: var(--ghost-2); }
+    .ord-item .ord-num { font: 600 12px/1 var(--f-mono); color: var(--dim); }
+    .ord-item { min-height: 56px; padding: 0 6px 0 16px; border-radius: 16px; font-size: 15.5px; }
+    .ord-ojo { width: 44px; height: 44px; display: grid; place-items: center; color: var(--text); }
+    .ord-ojo svg { width: 20px; height: 20px; }
+    .ord-item.oculta { color: var(--dim); background: none; touch-action: auto; }
+    .ord-item.oculta .ord-ojo { color: var(--dim); }
+    .ord-sep { display: flex; align-items: center; gap: 12px; margin: 14px 2px 4px; }
+    .ord-sep::after { content: ''; flex: 1; height: 1px; background: var(--line-3); }
     .ord-item.dragging { background: var(--s4); border-color: var(--line-3);
                          box-shadow: var(--sh-float); transform: scale(1.03); opacity: .96; }
 
@@ -3542,57 +3562,77 @@
 
 </aside>
 
-<aside class="drawer drawer--left" id="profDrawer" aria-hidden="true">
+<aside class="drawer drawer--right ajustes" id="profDrawer" aria-hidden="true" role="dialog" aria-label="Ajustes">
+  <button type="button" class="aj-x" id="pdCerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div id="pdMain">
-    <!-- Tú: foto (toca para cambiarla), nombre y peso -->
-    <div class="prof-head pd-who" id="profHead">
-      <button type="button" class="prof-ava" id="profAva" aria-label="Cambiar foto de perfil">
-        <span class="ini" id="profIni">·</span>
-      </button>
-      <div class="prof-id">
-        <div class="prof-name" id="profName">—</div>
-        <div class="prof-stats">
-          <span class="prof-stat"><span class="v" id="profWeight">—</span><span class="u">kg</span></span>
-        </div>
-      </div>
-    </div>
+    <h2 class="aj-t">Ajustes</h2>
+    <!-- Tú: abre tus datos, tu cuenta y Apple Salud -->
+    <button type="button" class="prof-head pd-who" id="profHead">
+      <span class="prof-ava" id="profAva"><span class="ini" id="profIni">·</span></span>
+      <span class="prof-id">
+        <span class="prof-name" id="profName">—</span>
+        <span class="pd-sub">Mis datos y mi cuenta</span>
+      </span>
+      <svg class="di-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
     <div class="drawer-list">
-      <button type="button" class="drawer-item" id="pdPhoto">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.2l1.3-2h7l1.3 2h2.2A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="11.8" cy="12.6" r="3.2"/></svg>
-        <span>Cambiar foto de perfil</span>
-      </button>
-      <button type="button" class="drawer-item" id="pdEdit">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
-        <span>Editar mis datos</span>
+      <button type="button" class="drawer-item" id="ldSync" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11A8 8 0 0 0 6.3 5.7L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 13.7 5.3L20 16"/><path d="M20 20v-4h-4"/></svg>
+        <span>Pendiente de subir</span><span class="ld-badge" id="ldSyncBadge"></span>
       </button>
       <button type="button" class="drawer-item" id="pdOrder">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h11"/><path d="M4 12h16"/><path d="M4 18h8"/><path d="M18 15l3 3-3 3"/></svg>
-        <span>Rediseñar progreso</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
+        <span>Editar vista</span><svg class="di-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
-      <button type="button" class="drawer-item" id="ldSync">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11A8 8 0 0 0 6.3 5.7L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 13.7 5.3L20 16"/><path d="M20 20v-4h-4"/></svg>
-        <span>Entrenos sin sincronizar</span>
-        <span class="ld-badge" id="ldSyncBadge" hidden></span>
+      <button type="button" class="drawer-item" id="pdWidgets" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="16" height="7" rx="1.6"/></svg>
+        <span>Widgets</span><svg class="di-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+      <button type="button" class="drawer-item" id="pdAvisos" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5h4"/></svg>
+        <span>Notificaciones</span><svg class="di-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
       <button type="button" class="drawer-item" id="ldRestart">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
         <span>Rehacer plan</span>
       </button>
-      <button type="button" class="drawer-item" id="pdWidgets" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="16" height="7" rx="1.6"/></svg>
-        <span>Widgets</span>
-      </button>
-      <button type="button" class="drawer-item" id="pdAvisos" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5h4"/></svg>
-        <span>Notificaciones</span>
-      </button>
+    </div>
+  </div>
+
+  <!-- Tus datos, tu foto, Apple Salud y tu cuenta -->
+  <div id="pdYoPane" style="display:none">
+    <div class="drawer-head">
+      <button type="button" class="drawer-back" id="pdYoBack" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="label">Mis datos y mi cuenta</span>
+    </div>
+    <button type="button" class="yo-foto" id="pdPhoto">
+      <span class="prof-ava" id="yoAva"><span class="ini">·</span></span>
+      <span>Cambiar foto</span>
+    </button>
+    <form id="yoForm" class="yo-form" novalidate>
+      <label><span class="label">Nombre</span><input type="text" id="yoNombre" autocomplete="given-name"></label>
+      <div><span class="label">Sexo</span><div class="chips" data-yo="sex"><button type="button" data-v="hombre">Hombre</button><button type="button" data-v="mujer">Mujer</button></div></div>
+      <label><span class="label">Fecha de nacimiento</span><input type="date" id="yoFecha" min="1920-01-01"></label>
+      <div class="yo-2">
+        <label><span class="label">Altura (cm)</span><input type="number" id="yoAltura" inputmode="decimal" min="120" max="230"></label>
+        <label><span class="label">Peso (kg)</span><input type="number" id="yoPeso" inputmode="decimal" step="0.1" min="30" max="250"></label>
+      </div>
+      <div><span class="label">Qué buscas</span><div class="chips" data-yo="goals" data-varios><button type="button" data-v="perder-grasa">Perder grasa</button><button type="button" data-v="ganar-musculo">Ganar músculo</button><button type="button" data-v="recomposicion">Recomposición</button><button type="button" data-v="salud-forma">Salud y forma física</button><button type="button" data-v="mejorar-entrenos">Mejorar mis entrenos</button><button type="button" data-v="competicion">Competir</button></div></div>
+      <div><span class="label">Nivel</span><div class="chips" data-yo="experience"><button type="button" data-v="novato">Empiezo ahora</button><button type="button" data-v="intermedio">Me manejo</button><button type="button" data-v="avanzado">Años en serio</button></div></div>
+      <div><span class="label">Dónde entrenas</span><div class="chips" data-yo="equipment" data-varios><button type="button" data-v="gimnasio">Gimnasio</button><button type="button" data-v="casa">Casa</button><button type="button" data-v="exterior">Exterior</button><button type="button" data-v="deporte">Un deporte concreto</button></div></div>
+      <div><span class="label">Días por semana</span><div class="chips chips--7" data-yo="training_days"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button><button type="button" data-v="6">6</button><button type="button" data-v="7">7</button></div></div>
+      <button type="submit" class="btn btn--primary" id="yoGuardar" disabled>Guardar cambios</button>
+      <p class="acc-msg" id="yoMsg" role="status"></p>
+    </form>
+    <span class="label aj-sec">Cuenta</span>
+    <div class="drawer-list">
       <button type="button" class="drawer-item" id="ldSalud" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg>
-        <span id="ldSaludTxt">Conectar con Apple Salud</span>
+        <span>Apple Salud y Apple Watch</span><svg class="di-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
       <button type="button" class="drawer-item" id="pdData">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.5c0 4.4-2.9 7.9-7 9.5-4.1-1.6-7-5.1-7-9.5V6z"/><path d="M12 8.5v5"/><path d="M9.8 11.6l2.2 2.2 2.2-2.2"/></svg>
-        <span>Mis datos y mi cuenta</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.5c0 4.4-2.9 7.9-7 9.5-4.1-1.6-7-5.1-7-9.5V6z"/></svg>
+        <span>Descargar o borrar mis datos</span><svg class="di-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
       <button type="button" class="drawer-item danger" id="ldLogout">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 17l5-5-5-5"/><path d="M20 12H9"/><path d="M12 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/></svg>
@@ -3602,28 +3642,33 @@
     <div class="drawer-foot" id="ldEmail"></div>
   </div>
 
+  <!-- Apple Salud: qué se lee y cuándo se ha leído -->
+  <div id="pdSaludPane" style="display:none">
+    <div class="drawer-head">
+      <button type="button" class="drawer-back" id="pdSaludBack" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="label">Apple Salud</span>
+    </div>
+    <div id="saludBody"></div>
+  </div>
+
   <!-- Recuperación: borradores a medias, cola sin subir y notas sueltas -->
   <div id="ldSyncPane" style="display:none">
     <div class="drawer-head">
-      <button type="button" class="drawer-back" id="ldSyncBack" aria-label="Volver">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
-      </button>
-      <span class="label">Sin sincronizar</span>
+      <button type="button" class="drawer-back" id="ldSyncBack" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="label">Pendiente de subir</span>
     </div>
+    <p class="drawer-hint">Esto está guardado en el móvil y todavía no en tu cuenta. Sube solo en cuanto hay conexión.</p>
     <div id="ldSyncBody"></div>
   </div>
 
-
   <div id="pdOrderPane" style="display:none">
     <div class="drawer-head">
-      <button type="button" class="drawer-back" id="pdOrderBack" aria-label="Volver">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
-      </button>
-      <span class="label">Orden de las tarjetas</span>
+      <button type="button" class="drawer-back" id="pdOrderBack" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="label">Editar vista</span>
     </div>
-    <p class="drawer-hint">Mantén pulsada una tarjeta y arrástrala para cambiar el orden. Se guarda solo.</p>
+    <p class="drawer-hint">Lo que ves en Progresión. Arrastra para cambiar el orden y toca el ojo para ocultar.</p>
     <div class="ord-list" id="ordList"></div>
-    <button type="button" class="drawer-reset" id="pdOrderReset">Volver al orden original</button>
+    <button type="button" class="drawer-reset" id="pdOrderReset">Volver a la vista original</button>
   </div>
 
   <!-- Solo en la app de iPhone -->
@@ -3661,7 +3706,7 @@
       <button type="button" class="drawer-back" id="pdDataBack" aria-label="Volver">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
       </button>
-      <span class="label">Mis datos y mi cuenta</span>
+      <span class="label">Mis datos guardados</span>
     </div>
     <div class="rec-block" id="permBlock" hidden>
       <span class="label">Permisos</span>
@@ -4969,28 +5014,23 @@
     const name = (p.display_name || '').trim();
     nameEl.textContent = name || 'Tu perfil';
 
-    const ini = document.getElementById('profIni');
-    if (ini) ini.textContent = name ? name.trim()[0].toUpperCase() : '·';
-
-    const ava = document.getElementById('profAva');
-    const prev = ava?.querySelector('img');
     const foto = window.cloudAvatar?.(p.avatar_url);   // null mientras baja
-    if (foto) {
-      if (!prev || prev.dataset.src !== p.avatar_url) {
-        prev?.remove();
-        const img = document.createElement('img');
-        img.dataset.src = p.avatar_url;
-        img.src = foto;
-        img.alt = '';
-        ava.insertBefore(img, ava.firstChild);
-      }
-    } else if (prev) prev.remove();
-
-    // Peso: el último registrado; si no hay ninguno, el que puso al registrarse.
-    const ws = loadWeights().slice().sort((a, b) => (a.date < b.date ? 1 : -1));
-    const kg = ws.length ? Number(ws[0].kg ?? ws[0].weight_kg) : Number(p.weight_kg);
-    const wEl = document.getElementById('profWeight');
-    if (wEl) wEl.textContent = Number.isFinite(kg) && kg > 0 ? String(kg).replace('.', ',') : '—';
+    ['profAva', 'yoAva'].forEach((id) => {
+      const ava = document.getElementById(id);
+      if (!ava) return;
+      ava.querySelector('.ini').textContent = name ? name[0].toUpperCase() : '·';
+      const prev = ava.querySelector('img');
+      if (foto) {
+        if (!prev || prev.dataset.src !== p.avatar_url) {
+          prev?.remove();
+          const img = document.createElement('img');
+          img.dataset.src = p.avatar_url;
+          img.src = foto;
+          img.alt = '';
+          ava.insertBefore(img, ava.firstChild);
+        }
+      } else if (prev) prev.remove();
+    });
 
     const sEl = document.getElementById('profStreak');
     if (sEl) sEl.textContent = String(computeStreak());
@@ -5654,17 +5694,12 @@
   renderStats();
 
   // ============ Apple Salud (solo en la app de iPhone) ============
-  // Trae el peso y deja allí los entrenos. Un peso puesto a mano manda sobre el
+  // Aquí, el peso que llega y los entrenos que se dejan allí; pasos, sueño y el
+  // resto, en syncSalud(). Un peso puesto a mano manda sobre el
   // de Salud del mismo día. El peso que llega se guarda como cualquier otro.
   const SALUD_KEY = 'fitness_salud_v1';
   const SALUD_NOTA = 'Apple Salud';
-  const saludOn = () => !!window.nativoSalud && localStorage.getItem(SALUD_KEY) === '1';
-  const ldSalud = document.getElementById('ldSalud');
-  function pintarSalud(txt) {
-    ldSalud.hidden = !window.nativoSalud;
-    document.getElementById('ldSaludTxt').textContent = txt
-      || (saludOn() ? 'Apple Salud · conectado' : 'Conectar con Apple Salud');
-  }
+  const saludOn = () => !!window.nativoSalud && !!localStorage.getItem(SALUD_KEY);
   async function traerPesoSalud(dias) {
     const { pesos } = await window.nativoSalud.peso({ dias });
     const lista = loadWeights();
@@ -5681,16 +5716,23 @@
     if (nuevos) { localStorage.setItem(WEIGHT_KEY, JSON.stringify(lista)); renderBody(); }
     return nuevos;
   }
-  const saludAlDia = () => { if (saludOn()) traerPesoSalud(30).catch(() => {}); };
-  ldSalud.addEventListener('click', async () => {
-    pintarSalud('Conectando…');
-    try {
-      await window.nativoSalud.pedir();
-      localStorage.setItem(SALUD_KEY, '1');
-      const n = await traerPesoSalud(365);
-      pintarSalud(n ? `Apple Salud · ${n} ${n === 1 ? 'peso' : 'pesos'} nuevos`.replace('peso nuevos', 'peso nuevo') : '');
-    } catch { pintarSalud('Apple Salud no responde'); }
-  });
+  window.appPesoSalud = traerPesoSalud;
+  // El peso cambiado en Ajustes cuenta como el de hoy
+  window.appPonerPeso = (kg) => {
+    const date = localIso();
+    const lista = loadWeights();
+    const hay = lista.find((w) => w.date === date);
+    const note = hay && hay.note !== SALUD_NOTA ? hay.note || null : null;
+    if (hay) Object.assign(hay, { kg, note }); else lista.push({ date, kg, note });
+    localStorage.setItem(WEIGHT_KEY, JSON.stringify(lista));
+    if (window.cloudPushWeight) window.cloudPushWeight(date, kg, note);
+    else enqueue({ type: 'weight', date, kg, note });
+    renderBody();
+  };
+  window.appPeso = () => {
+    const ws = loadWeights().filter((w) => Number(w.kg) > 0).sort((a, b) => (a.date < b.date ? 1 : -1));
+    return Number(ws[0]?.kg ?? window.__profile?.weight_kg) || null;
+  };
   function guardarEntrenoSalud(payload) {
     const seg = payload?.workout.duration_sec;
     if (!saludOn() || !seg || !workoutStart) return;
@@ -5698,10 +5740,6 @@
     window.nativoSalud.entreno({ id: payload.workout.id, inicio: workoutStart, fin: workoutStart + seg * 1000,
       tipo: correr ? 'correr' : 'fuerza' }).catch(() => {});
   }
-  pintarSalud();
-  // Tras la primera bajada de la nube, para no pisar lo que ya hay allí
-  setTimeout(saludAlDia, 8000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) saludAlDia(); });
 
   // ============ Navigation ============
   const screens = document.querySelectorAll('.screen');
@@ -10628,8 +10666,12 @@ document.addEventListener('click', (e) => {
 // Tres cosas en un sitio: el entreno que quedó a medias, la cola que no ha
 // subido, y las notas de ejercicio que siguen en el móvil (de ahí se rescata
 // una sesión apuntada solo con notas que nunca llegó a la nube).
-const verPanel = (id) => ['pdMain', 'pdOrderPane', 'ldSyncPane', 'pdDataPane', 'pdWidgetsPane', 'pdAvisosPane']
-  .forEach((p) => { $(p).style.display = p === id ? '' : 'none'; });
+const verPanel = (id) => {
+  ['pdMain', 'pdYoPane', 'pdSaludPane', 'pdOrderPane', 'ldSyncPane', 'pdDataPane', 'pdWidgetsPane', 'pdAvisosPane']
+    .forEach((p) => { $(p).style.display = p === id ? '' : 'none'; });
+  $(id).classList.toggle('entra', id !== 'pdMain');
+  profDrawer.scrollTop = 0;
+};
 const panelMenu = () => verPanel('pdMain');
 const panelSync = () => { verPanel('ldSyncPane'); pintarSync(); };
 $('ldSyncBack').addEventListener('click', panelMenu);
@@ -10676,7 +10718,7 @@ function pintarSync() {
         return `<div class="rec-card"><b>Entreno · ${esc(it.workout?.date || '')}</b>
           <p>${n} serie${n === 1 ? '' : 's'}${it.workout?.notes ? `\n${esc(it.workout.notes)}` : ''}</p></div>`;
       }
-      return `<div class="rec-card"><b>${esc(it.type)}</b><p>Pendiente de subir.</p></div>`;
+      return `<div class="rec-card"><b>${{ weight: 'Peso', exnote: 'Nota de ejercicio', override: 'Cambio en la semana' }[it.type] || 'Otro cambio'}${it.date ? ` · ${esc(it.date)}` : ''}</b><p>Pendiente de subir.</p></div>`;
     }).join('');
     if (window.__syncLastError) html += `<p class="rec-ok">Último error: ${esc(window.__syncLastError)}</p>`;
     html += `<div class="rec-actions"><button type="button" class="go" id="recFlush">REINTENTAR AHORA</button></div>`;
@@ -10733,7 +10775,8 @@ window.appSyncChanged = () => {
   _syncChangedPrev?.();
   const n = (window.cloudPendingCount?.() || 0) + (window.appLoadDraft?.() ? 1 : 0);
   const badge = $('ldSyncBadge');
-  if (badge) { badge.hidden = !n; badge.textContent = String(n); }
+  if (badge) badge.textContent = String(n);
+  $('ldSync').hidden = !n;   // sin nada pendiente no pinta nada en Ajustes
   if ($('ldSyncPane')?.style.display !== 'none') pintarSync();
 };
 window.appSyncChanged();
@@ -10767,8 +10810,80 @@ const panelAjustes = () => verPanel('pdMain');
 const panelOrden = () => verPanel('pdOrderPane');
 
 $('profAcct')?.addEventListener('click', () => { panelAjustes(); abrirCajon(profDrawer); });
-$('pdPhoto').addEventListener('click', () => { cerrarCajones(); avatarInput.click(); });
-$('pdEdit').addEventListener('click', () => { cerrarCajones(); startOnboarding(window.__profile?.display_name || ''); });
+$('pdCerrar').addEventListener('click', cerrarCajones);
+$('pdPhoto').addEventListener('click', () => { if (window.__profile?.avatar_url) abrirHojaFoto(); else avatarInput.click(); });
+$('profHead').addEventListener('click', () => { pintarYo(); verPanel('pdYoPane'); });
+$('pdYoBack').addEventListener('click', panelAjustes);
+$('ldSalud').hidden = !window.nativoSalud;
+$('ldSalud').addEventListener('click', () => { pintarSalud(); verPanel('pdSaludPane'); });
+$('pdSaludBack').addEventListener('click', () => verPanel('pdYoPane'));
+
+// ---------- Mis datos: se editan aquí mismo ----------
+const YO_VARIOS = ['goals', 'equipment'];
+let yo = {}, yoAntes = '';
+const yoLeer = () => ({
+  display_name: $('yoNombre').value.trim(), birth_date: $('yoFecha').value || null,
+  height_cm: Number($('yoAltura').value) || null, weight_kg: Number($('yoPeso').value) || null, ...yo,
+});
+function yoCambios() { $('yoGuardar').disabled = JSON.stringify(yoLeer()) === yoAntes; }
+function yoChips() {
+  document.querySelectorAll('[data-yo]').forEach((g) => g.querySelectorAll('button').forEach((b) => {
+    const v = yo[g.dataset.yo];
+    const on = Array.isArray(v) ? v.includes(b.dataset.v) : String(v ?? '') === b.dataset.v;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+  }));
+}
+function pintarYo() {
+  const p = window.__profile || {};
+  $('yoNombre').value = p.display_name || '';
+  $('yoFecha').value = p.birth_date || '';
+  $('yoFecha').max = hoyIso();
+  $('yoAltura').value = p.height_cm || '';
+  $('yoPeso').value = window.appPeso?.() || '';
+  yo = {
+    sex: p.sex || null, goals: Array.isArray(p.goals) ? [...p.goals] : (p.goal ? [p.goal] : []),
+    experience: p.experience || null, equipment: Array.isArray(p.equipment) ? [...p.equipment] : [],
+    training_days: Number(p.training_days) || null,
+  };
+  $('yoMsg').textContent = '';
+  yoChips();
+  yoAntes = JSON.stringify(yoLeer());
+  yoCambios();
+}
+$('yoForm').addEventListener('input', yoCambios);
+$('yoForm').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-yo] button');
+  if (!b) return;
+  const k = b.closest('[data-yo]').dataset.yo, v = b.dataset.v;
+  if (YO_VARIOS.includes(k)) yo[k] = yo[k].includes(v) ? yo[k].filter((x) => x !== v) : [...yo[k], v];
+  else { const n = k === 'training_days' ? Number(v) : v; yo[k] = yo[k] === n && k !== 'experience' ? null : n; }
+  $('yoMsg').textContent = '';
+  yoChips(); yoCambios();
+});
+$('yoForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const d = yoLeer(), antes = JSON.parse(yoAntes);
+  const di = (t) => { $('yoMsg').textContent = t; };
+  if (!d.display_name) return di('Pon tu nombre.');
+  if (!(d.height_cm >= 120 && d.height_cm <= 230)) return di('Repasa la altura: va en centímetros.');
+  if (!(d.weight_kg >= 30 && d.weight_kg <= 250)) return di('Repasa el peso: va en kilos.');
+  if (d.birth_date && (d.birth_date < '1920-01-01' || d.birth_date > hoyIso())) return di('Repasa la fecha de nacimiento.');
+  if (PERMISOS_ON && edadDe(d.birth_date) < LEGAL.edad) return di(`ONIX es para mayores de ${LEGAL.edad} años.`);
+  if (!d.equipment.length) return di('Marca al menos un sitio donde entrenas.');
+  const btn = $('yoGuardar');
+  btn.disabled = true; btn.textContent = 'Guardando…';
+  // Los prompts del Coach leen el año y el objetivo sueltos: se mantienen al día
+  const ok = await saveProfile({ ...d, birth_year: d.birth_date ? Number(d.birth_date.slice(0, 4)) : null, goal: d.goals[0] || null })
+    .catch(() => null);
+  btn.textContent = 'Guardar cambios';
+  if (!ok) { btn.disabled = false; return di('No se ha podido guardar. Revisa la conexión e inténtalo otra vez.'); }
+  if (d.weight_kg !== antes.weight_kg) window.appPonerPeso?.(d.weight_kg);
+  yoAntes = JSON.stringify(d);
+  yoCambios();
+  window.appRerender?.();
+  di('Guardado.');
+});
 $('pdOrder').addEventListener('click', () => { pintarOrden(); panelOrden(); });
 $('pdOrderBack').addEventListener('click', panelAjustes);
 // Widgets y notificaciones: solo existen en la app de iPhone
@@ -10856,7 +10971,7 @@ $('pdData').addEventListener('click', () => {
   pintarPermisos();
   verPanel('pdDataPane');
 });
-$('pdDataBack').addEventListener('click', panelAjustes);
+$('pdDataBack').addEventListener('click', () => verPanel('pdYoPane'));
 
 async function expGuardar() {
   // iPhone: con la app instalada las descargas no van; se usa «Compartir».
@@ -10916,39 +11031,73 @@ $('delGo').addEventListener('click', async () => {
   location.reload();
 });
 
-// ---------- Orden de las tarjetas de Perfil ----------
+// ---------- Editar vista: qué se ve en Progresión y en qué orden ----------
 // Se guarda en profiles.stats_order para que siga al usuario entre
-// dispositivos. Lo desconocido se ignora y lo que falte se añade al final:
-// así, si algún día se añade una tarjeta nueva, no desaparece.
-const SEC_DEFECTO = ['check', 'calendario', 'progresion', 'carrera', 'fisica'];
-function ordenActual() {
-  const guardado = Array.isArray(window.__profile?.stats_order) ? window.__profile.stats_order : [];
-  const validos = guardado.filter((k) => SEC_DEFECTO.includes(k));
-  return [...validos, ...SEC_DEFECTO.filter((k) => !validos.includes(k))];
+// dispositivos; lo oculto va con un guion delante («-pasos»). Lo desconocido se
+// ignora y lo que falte se añade: así una sección nueva no desaparece.
+const SECCIONES = { progresion: 'Entreno', fisica: 'Físico', sueno: 'Sueño', pasos: 'Pasos', carrera: 'Carrera' };
+const VISTA_KEY = 'fitness_vista_v1';
+function vistaActual() {
+  let g = window.__profile?.stats_order;
+  if (!Array.isArray(g)) { try { g = JSON.parse(localStorage.getItem(VISTA_KEY)); } catch { /* la de fábrica */ } }
+  // Los órdenes de antes de haber sueño y pasos eran de otra pantalla
+  if (!Array.isArray(g) || !g.some((k) => /^-?sueno$/.test(k))) g = [];
+  const todas = Object.keys(SECCIONES);
+  const ocultas = todas.filter((k) => g.includes('-' + k));
+  const visibles = g.filter((k) => todas.includes(k) && !ocultas.includes(k));
+  return { visibles: [...visibles, ...todas.filter((k) => !visibles.includes(k) && !ocultas.includes(k))], ocultas };
 }
+function guardarVista(visibles, ocultas) {
+  const orden = [...visibles, ...ocultas.map((k) => '-' + k)];
+  localStorage.setItem(VISTA_KEY, JSON.stringify(orden));
+  if (window.__profile) window.__profile.stats_order = orden;   // sin red, al menos aquí
+  aplicarOrden();
+  return saveProfile({ stats_order: orden }).catch(() => null);
+}
+const PROG_KEY = 'fitness_prog_view_v1';
 function aplicarOrden() {
-  const cont = $('statsCards');
-  if (!cont) return;
-  ordenActual().forEach((k) => {
-    const el = cont.querySelector(`[data-sec="${k}"]`);
-    if (el) cont.appendChild(el);
-  });
+  const { visibles } = vistaActual();
+  let vista = null;
+  try { vista = localStorage.getItem(PROG_KEY); } catch { /* sin almacenamiento */ }
+  if (!visibles.includes(vista)) vista = visibles[0];
+  $('progSwitch').innerHTML = visibles.map((k) =>
+    `<button type="button" class="seg-btn${k === vista ? ' active' : ''}" data-prog="${k}">${SECCIONES[k]}</button>`).join('');
+  $('progSwitch').hidden = visibles.length < 2;
+  document.querySelectorAll('#statsCards > [data-sec]').forEach((c) => { c.hidden = c.dataset.sec !== vista; });
+  if (vista === 'progresion') requestAnimationFrame(() => window.appCenterChip?.());
 }
+$('progSwitch').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-prog]');
+  if (!b) return;
+  try { localStorage.setItem(PROG_KEY, b.dataset.prog); } catch { /* sin almacenamiento */ }
+  aplicarOrden();
+});
+const OJO = '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>';
 function pintarOrden() {
-  const cont = $('statsCards');
-  $('ordList').innerHTML = ordenActual().map((k, i) => {
-    const el = cont?.querySelector(`[data-sec="${k}"]`);
-    return `<div class="ord-item" data-k="${k}">
-      <span class="grip" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span class="ord-name">${el?.dataset.secName || k}</span>
-      <span class="ord-num">${String(i + 1).padStart(2, '0')}</span>
+  const { visibles, ocultas } = vistaActual();
+  const fila = (k, i) => `<div class="ord-item${i < 0 ? ' oculta' : ''}" data-k="${k}">
+      ${i < 0 ? '' : '<span class="grip" aria-hidden="true"><i></i><i></i><i></i></span>'}
+      <span class="ord-name">${SECCIONES[k]}</span>
+      ${i < 0 ? '' : `<span class="ord-num">${i + 1}</span>`}
+      <button type="button" class="ord-ojo" aria-label="${i < 0 ? 'Mostrar' : 'Ocultar'} ${SECCIONES[k]}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${OJO}${i < 0 ? '<path d="M4 20L20 4"/>' : ''}</svg>
+      </button>
     </div>`;
-  }).join('');
+  $('ordList').innerHTML = visibles.map(fila).join('')
+    + (ocultas.length ? '<div class="ord-sep label">Ocultas</div>' + ocultas.map((k) => fila(k, -1)).join('') : '');
 }
+$('ordList').addEventListener('click', (e) => {
+  const k = e.target.closest('.ord-ojo')?.closest('.ord-item').dataset.k;
+  if (!k) return;
+  const { visibles, ocultas } = vistaActual();
+  if (visibles.includes(k)) {
+    if (visibles.length === 1) return;   // algo tiene que quedar
+    guardarVista(visibles.filter((x) => x !== k), [...ocultas, k]);
+  } else guardarVista([...visibles, k], ocultas.filter((x) => x !== k));
+  pintarOrden();
+});
 function renumerarOrden() {
-  $('ordList').querySelectorAll('.ord-num').forEach((n, i) => {
-    n.textContent = String(i + 1).padStart(2, '0');
-  });
+  $('ordList').querySelectorAll('.ord-num').forEach((n, i) => { n.textContent = String(i + 1); });
 }
 
 (() => {
@@ -10957,7 +11106,7 @@ function renumerarOrden() {
 
   lista.addEventListener('pointerdown', (e) => {
     const it = e.target.closest('.ord-item');
-    if (!it) return;
+    if (!it || it.classList.contains('oculta') || e.target.closest('.ord-ojo')) return;
     arrastrando = it;
     y0 = e.clientY;
     try { it.setPointerCapture?.(e.pointerId); } catch { /* el dedo ya se levantó */ }
@@ -10970,7 +11119,7 @@ function renumerarOrden() {
     arrastrando.style.transform = `translateY(${e.clientY - y0}px)`;
     const caja = arrastrando.getBoundingClientRect();
     const centro = caja.top + caja.height / 2;
-    for (const h of [...lista.querySelectorAll('.ord-item')]) {
+    for (const h of [...lista.querySelectorAll('.ord-item:not(.oculta)')]) {
       if (h === arrastrando) continue;
       const r = h.getBoundingClientRect();
       const hc = r.top + r.height / 2;
@@ -10991,19 +11140,18 @@ function renumerarOrden() {
     arrastrando.style.transform = '';
     arrastrando = null;
     renumerarOrden();
-    const nuevo = [...lista.querySelectorAll('.ord-item')].map((x) => x.dataset.k);
-    await saveProfile({ stats_order: nuevo });
-    aplicarOrden();
+    const nuevo = [...lista.querySelectorAll('.ord-item:not(.oculta)')].map((x) => x.dataset.k);
+    await guardarVista(nuevo, vistaActual().ocultas);
   }
   lista.addEventListener('pointerup', soltar);
   lista.addEventListener('pointercancel', soltar);
 })();
 
-$('pdOrderReset').addEventListener('click', async () => {
-  await saveProfile({ stats_order: SEC_DEFECTO });
-  aplicarOrden();
+$('pdOrderReset').addEventListener('click', () => {
+  guardarVista(Object.keys(SECCIONES), []);
   pintarOrden();
 });
+aplicarOrden();
 
 // ---------- Foto de perfil ----------
 // Se encoge a 256px antes de subir: una foto de móvil son 3-4 MB y aquí
@@ -11055,13 +11203,12 @@ const hsBack = $('hsBackdrop');
 const abrirHojaFoto = () => {
   // «Ajustar la actual» solo tiene sentido si ya hay foto
   $('phEdit').style.display = window.__profile?.avatar_url ? '' : 'none';
-  hsBack.classList.add('open');
+  hsBack.classList.add('open', 'alto');
   photoSheet.classList.add('open');
 };
-const cerrarHojaFoto = () => { hsBack.classList.remove('open'); photoSheet.classList.remove('open'); };
+const cerrarHojaFoto = () => { hsBack.classList.remove('open', 'alto'); photoSheet.classList.remove('open'); };
 hsBack.addEventListener('click', cerrarHojaFoto);
 
-$('profAva')?.addEventListener('click', () => { cerrarCajones(); abrirHojaFoto(); });
 $('phNew').addEventListener('click', () => { cerrarHojaFoto(); avatarInput.click(); });
 $('phEdit').addEventListener('click', () => {
   cerrarHojaFoto();
@@ -11506,19 +11653,6 @@ routinesSheet.querySelectorAll('[data-close]').forEach((b) =>
 // para no tener dos calendarios con los mismos ids.
 const calSheet = $('calSheet');
 $('trCalBtn').addEventListener('click', () => abrirHoja(calSheet));
-// Métricas: botón que despliega las tarjetas debajo (se recuerda abierto/cerrado)
-const MET_OPEN_KEY = 'fitness_metrics_open_v1';
-function abrirMetricas(abierto) {
-  $('metricCards').classList.toggle('is-collapsed', !abierto);
-  $('metricsToggle').setAttribute('aria-expanded', String(abierto));
-}
-$('metricsToggle').addEventListener('click', () => {
-  const abierto = $('metricCards').classList.contains('is-collapsed');
-  try { localStorage.setItem(MET_OPEN_KEY, abierto ? '1' : '0'); } catch { /* sin almacenamiento */ }
-  abrirMetricas(abierto);
-});
-abrirMetricas((() => { try { return localStorage.getItem(MET_OPEN_KEY) === '1'; } catch { return false; } })());
-
 // ============ ENTRENO (Adrián, 9-nov) ============
 // Objetivos en su ventana
 const goalsSheet = $('goalsSheet');
@@ -11529,58 +11663,6 @@ document.querySelectorAll('#mpTabs [data-mp]').forEach((b) => b.addEventListener
   $('mpObj').hidden = b.dataset.mp !== 'obj';
 }));
 goalsSheet.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => cerrarHoja(goalsSheet)));
-
-// Progresión: la de los entrenos o la física, una cada vez (se recuerda)
-const PROG_KEY = 'fitness_prog_view_v1';
-function pintarProgSwitch(vista) {
-  document.querySelectorAll('#progSwitch [data-prog]').forEach((b) => b.classList.toggle('active', b.dataset.prog === vista));
-  ['progresion', 'fisica'].forEach((k) => {
-    const card = document.querySelector(`#statsCards [data-sec="${k}"]`);
-    if (card) card.hidden = k !== vista;
-  });
-  if (vista === 'progresion') requestAnimationFrame(() => window.appCenterChip?.());
-}
-document.querySelectorAll('#progSwitch [data-prog]').forEach((b) => b.addEventListener('click', () => {
-  try { localStorage.setItem(PROG_KEY, b.dataset.prog); } catch { /* sin almacenamiento */ }
-  pintarProgSwitch(b.dataset.prog);
-}));
-pintarProgSwitch((() => { try { return localStorage.getItem(PROG_KEY) || 'progresion'; } catch { return 'progresion'; } })());
-
-// ----- Métricas: tú eliges qué tarjetas se ven (como en Salud) -----
-const METRICS = [
-  { k: 'carrera', label: 'Carrera', sub: 'Kilómetros por semana, ritmo y últimas salidas' },
-  { k: 'pasos', label: 'Pasos', sub: 'Pasos al día, apuntados a mano' },
-  { k: 'sueno', label: 'Sueño', sub: 'Horas dormidas cada noche' },
-];
-const METRICS_KEY = 'fitness_metrics_v1';
-// Pasos y sueño, ocultos de momento (Adrián, 9-nov): la tabla y el código ya
-// están; para enseñarlos basta con vaciar esta lista.
-const METRICAS_OCULTAS = ['pasos', 'sueno'];
-const metricasVisibles = () => {
-  try { const v = JSON.parse(localStorage.getItem(METRICS_KEY)); if (Array.isArray(v)) return v; } catch { /* nada */ }
-  return METRICS.map((m) => m.k);
-};
-function pintarMetricas() {
-  const vis = metricasVisibles().filter((k) => !METRICAS_OCULTAS.includes(k));
-  document.querySelectorAll('#metricCards [data-metric]').forEach((c) => { c.hidden = !vis.includes(c.dataset.metric); });
-  pintarDiarias();
-}
-function pintarSelectorMetricas() {
-  const vis = metricasVisibles();
-  $('metricsPick').innerHTML = METRICS.filter((m) => !METRICAS_OCULTAS.includes(m.k)).map((m) => `
-    <label class="mp-row">
-      <span><b>${m.label}</b><small>${m.sub}</small></span>
-      <input type="checkbox" data-mk="${m.k}" ${vis.includes(m.k) ? 'checked' : ''}>
-    </label>`).join('') + '<p class="mp-hint">Más adelante: pasos, sueño y lo que conectemos de Salud o Google Fit.</p>';
-  $('metricsPick').querySelectorAll('[data-mk]').forEach((cb) => cb.addEventListener('change', () => {
-    const nuevas = [...$('metricsPick').querySelectorAll('[data-mk]:checked')].map((x) => x.dataset.mk);
-    try { localStorage.setItem(METRICS_KEY, JSON.stringify(nuevas)); } catch { /* sin almacenamiento */ }
-    pintarMetricas();
-  }));
-}
-const metricsSheet = $('metricsSheet');
-$('metricsEdit').addEventListener('click', () => { pintarSelectorMetricas(); abrirHoja(metricsSheet); });
-metricsSheet.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => cerrarHoja(metricsSheet)));
 
 // ----- Pasos y sueño: un registro por día (tabla daily_metrics) -----
 const DAILY_KEY = 'fitness_daily_metrics_v1';
@@ -11593,48 +11675,240 @@ async function pullDailyMetrics() {
     if (error) { diariasActivas = !/daily_metrics|relation|schema cache/i.test(error.message || ''); }
     else { diariasActivas = true; localStorage.setItem(DAILY_KEY, JSON.stringify(data || [])); }
   } catch { /* sin red: lo guardado */ }
-  pintarMetricas();
+  pintarDiarias();
 }
 const isoDia = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-function tarjetaDiaria(campo, unidad, fmt) {
-  if (!diariasActivas) return '<div class="nutri-empty">Se activa en cuanto esté lista la base de datos.</div>';
-  const filas = loadDiarias();
-  const dias = [];
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date(); d.setDate(d.getDate() - i);
-    const iso = isoDia(d);
-    const f = filas.find((x) => x.date === iso);
-    dias.push({ iso, v: f && f[campo] != null ? Number(f[campo]) : null, l: 'LMXJVSD'[(d.getDay() + 6) % 7] });
+// <sueno> (tests/sueno.test.mjs lee este bloque)
+// Los tramos de Salud ({ i, f } en ms; t: 'd' dormido, 'a' despierto, 'c' en la
+// cama) pasados a noches, por el día en que te levantas. El reloj y el iPhone
+// pueden contar la misma noche: los tramos se juntan antes de sumar.
+const juntarTramos = (ts) => ts.sort((a, b) => a.i - b.i).reduce((l, { i, f }) => {
+  const u = l[l.length - 1];
+  if (u && i <= u.f) u.f = Math.max(u.f, f); else l.push({ i, f });
+  return l;
+}, []);
+function nochesDe(tramos) {
+  const MIN = 60000, HUECO = 120 * MIN;   // más de 2 h despierto ya es otro sueño (una siesta)
+  const grupos = (tipo) => juntarTramos(tramos.filter((x) => x.t === tipo).map((x) => ({ ...x }))).reduce((l, x) => {
+    const g = l[l.length - 1];
+    if (g && x.i - g[g.length - 1].f <= HUECO) g.push(x); else l.push([x]);
+    return l;
+  }, []);
+  const noches = {};
+  const poner = (g, medido) => {
+    const inicio = g[0].i, fin = g[g.length - 1].f;
+    const dormido = g.reduce((n, x) => n + x.f - x.i, 0);
+    const d = new Date(fin);
+    const dia = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const n = { h: Math.round(dormido / 36000) / 100, inicio, fin,
+      despierto: medido ? Math.round((fin - inicio - dormido) / MIN) : null,
+      veces: medido ? g.slice(1).filter((x, k) => x.i - g[k].f >= 3 * MIN).length : null };
+    const hay = noches[dia];
+    if (!hay || (medido && hay.despierto == null) || (medido === (hay.despierto != null) && n.h > hay.h)) noches[dia] = n;
+  };
+  grupos('c').forEach((g) => poner(g, false));   // sin reloj, solo el rato en la cama
+  grupos('d').forEach((g) => poner(g, true));
+  return noches;
+}
+// Puntuación propia de 0 a 100. Apple no deja leer la suya: se sigue su reparto
+// publicado (duración 50, hora de acostarse 30, interrupciones 20), pero la curva
+// de cada parte es nuestra. Lo que no se sabe no cuenta ni a favor ni en contra.
+function puntosSueno({ h, inicio, despierto, veces }, previas = []) {
+  const entre01 = (x) => Math.max(0, Math.min(1, x));
+  let suma = 50 * entre01((h - 4) / 3.5), max = 50;             // 4 h o menos: 0; 7,5 h: todo
+  const hora = (ms) => { const d = new Date(ms); return (d.getHours() * 60 + d.getMinutes() + 720) % 1440; };
+  const horas = previas.map((n) => n.inicio).filter(Boolean).slice(-13).map(hora);
+  if (inicio && horas.length >= 3) {
+    const media = horas.reduce((a, b) => a + b, 0) / horas.length;
+    suma += 30 * entre01(1 - (Math.abs(hora(inicio) - media) - 30) / 120); max += 30;
   }
-  const conDato = dias.filter((d) => d.v != null);
-  if (!conDato.length) return `<div class="nutri-empty">Aún no hay datos. Toca «Añadir» para apuntar el de hoy.</div>`;
-  const max = Math.max(...conDato.map((d) => d.v), 1);
-  const media = conDato.reduce((a, d) => a + d.v, 0) / conDato.length;
-  const ultimo = conDato[conDato.length - 1];
-  return `<div class="mc-top"><span class="metric-l">${fmt(ultimo.v)}</span><span class="mc-u">${unidad}</span>
-      <span class="mc-avg">Media 7 días <b>${fmt(media)}</b></span></div>
-    <div class="mc-bars">${dias.map((d) => `<span class="mc-bar"><i style="height:${d.v != null ? Math.max(4, (d.v / max) * 100) : 0}%"></i><small>${d.l}</small></span>`).join('')}</div>`;
+  if (despierto != null) {
+    suma += 20 * entre01(1 - (Math.max(0, despierto - 15) / 60 + Math.max(0, (veces || 0) - 2) / 10)); max += 20;
+  }
+  return Math.round((suma / max) * 100);
 }
+const nivelSueno = (p) => (p > 80 ? 'v' : p > 60 ? 'a' : 'r');   // los cortes de Apple para «alta» y «baja»
+// </sueno>
+
+const SUENO_KEY = 'fitness_sueno_v1';           // detalle de cada noche, solo en este móvil
+const MANO_KEY = 'fitness_diarias_mano_v1';     // lo apuntado a mano: Salud no lo pisa
+const OBJ_PASOS_KEY = 'fitness_pasos_obj_v1';
+const SALUD_KEY = 'fitness_salud_v1';           // '1' = solo peso (versión 16); '2' = todo
+const SALUD_RES_KEY = 'fitness_salud_resumen_v1';
+const leerJson = (k, si) => { try { return JSON.parse(localStorage.getItem(k)) ?? si; } catch { return si; } };
+const marcarMano = (dia, campo) => {
+  localStorage.setItem(MANO_KEY, JSON.stringify([...new Set([...leerJson(MANO_KEY, []), `${dia}:${campo}`])].slice(-200)));
+};
+const objPasos = () => leerJson(OBJ_PASOS_KEY, 10000);
+const saludConectada = () => !!window.nativoSalud && localStorage.getItem(SALUD_KEY) === '2';
+
+const miles = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const horaDe = (ms) => new Date(ms).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+const horasTxt = (h) => { const m = Math.round(h * 60); return `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`; };
+let smAtras = 0;                 // semanas hacia atrás
+let smDia = null;                // día elegido; null = el último con datos
+const SM_MAX = 7;                // se bajan 60 días
+function semanaSm() {
+  const l = new Date(); l.setHours(12, 0, 0, 0);
+  l.setDate(l.getDate() - ((l.getDay() + 6) % 7) - smAtras * 7);
+  return [...'LMXJVSD'].map((letra, i) => { const d = new Date(l); d.setDate(l.getDate() + i); return { letra, iso: isoDia(d), d }; });
+}
+function nocheDe(iso) {
+  const h = loadDiarias().find((x) => x.date === iso)?.sleep_h;
+  if (h == null) return null;
+  const todas = leerJson(SUENO_KEY, {});
+  const det = todas[iso];
+  // El detalle solo vale si es el de esas horas (a mano o desde otro móvil, no lo es)
+  if (!det || Math.abs(det.h - Number(h)) > 0.02) return { h: Number(h), p: puntosSueno({ h: Number(h) }) };
+  const previas = Object.keys(todas).filter((k) => k < iso).sort().map((k) => todas[k]);
+  return { ...det, p: puntosSueno(det, previas) };
+}
+const SUENO_TXT = {
+  v: ['Listo', 'Has descansado bien: entrena con normalidad.'],
+  a: ['Con cuidado', 'Descanso justo: baja algo la carga si lo notas.'],
+  r: ['Descansa', 'Has dormido poco: mejor descansar o hacer algo suave.'],
+};
 function pintarDiarias() {
-  const pasos = $('stepsBody'), sueno = $('sleepBody');
-  if (pasos) pasos.innerHTML = tarjetaDiaria('steps', 'pasos', (n) => Math.round(n).toLocaleString('es-ES'));
-  if (sueno) sueno.innerHTML = tarjetaDiaria('sleep_h', 'h', (n) => (Math.round(n * 10) / 10).toLocaleString('es-ES'));
+  const hoy = isoDia(new Date()), dias = semanaSm(), datos = loadDiarias();
+  const flecha = (n, d, off) => `<button type="button" data-sm-sem="${n}" aria-label="Semana ${n > 0 ? 'anterior' : 'siguiente'}"${off ? ' disabled' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></button>`;
+  const cuando = smAtras === 0 ? 'Esta semana' : smAtras === 1 ? 'Semana pasada'
+    : `${dias[0].d.getDate()}/${dias[0].d.getMonth() + 1} – ${dias[6].d.getDate()}/${dias[6].d.getMonth() + 1}`;
+  const nav = `<span class="sm-nav">${flecha(1, 'M15 6l-6 6 6 6', smAtras >= SM_MAX)}${cuando}${flecha(-1, 'M9 6l6 6-6 6', !smAtras)}</span>`;
+  const elegido = (con) => {
+    if (smDia && dias.some((d) => d.iso === smDia)) return smDia;
+    return dias.filter((d) => con(d.iso)).pop()?.iso || (smAtras ? dias[6].iso : hoy);
+  };
+  const letras = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+  const boton = (d, i, sel, dentro, di) => `<button type="button" class="sm-dia${d.iso === sel ? ' sel' : ''}" data-sm-dia="${d.iso}" aria-label="${letras[i]}: ${di}"${d.iso > hoy ? ' disabled' : ''}>${dentro}<small>${d.letra}</small></button>`;
+  const pie = (campo, sel, izq) => `<div class="sm-pie">${izq}${window.nativoSalud && !saludConectada()
+    ? '<button type="button" class="sec-link" data-sm-salud>Conectar Apple Salud</button>'
+    : `<button type="button" class="sec-link" data-sm-log="${campo}" data-dia="${sel}">Apuntar a mano</button>`}</div>`;
+
+  // Sueño
+  const noches = Object.fromEntries(dias.map((d) => [d.iso, nocheDe(d.iso)]));
+  const sN = elegido((k) => noches[k]), n = noches[sN], niv = n && nivelSueno(n.p);
+  const conSueno = Object.values(noches).filter(Boolean);
+  $('sleepBody').innerHTML = `<div class="sm-top"><span class="sm-num ${niv || ''}">${n ? n.p : '–'}</span>
+      <span class="sm-est ${niv || ''}">${n ? SUENO_TXT[niv][0] : 'Sin datos'}</span>${nav}</div>
+    <div class="sm-sem">${dias.map((d, i) => { const x = noches[d.iso];
+      return boton(d, i, sN, `<span class="sm-pt ${x ? nivelSueno(x.p) : ''}">${x ? x.p : '–'}</span>`, x ? `${x.p} puntos` : 'sin datos'); }).join('')}</div>
+    <p class="sm-txt">${n ? `${horasTxt(n.h)}${n.inicio ? ` · de ${horaDe(n.inicio)} a ${horaDe(n.fin)}` : ''}${n.veces ? ` · ${n.veces} ${n.veces === 1 ? 'interrupción' : 'interrupciones'}` : ''}<br>${SUENO_TXT[niv][1]}`
+      : 'Todavía no hay sueño de este día.'}</p>
+    ${pie('sleep_h', sN, conSueno.length ? `<span>Media <b>${horasTxt(conSueno.reduce((a, x) => a + x.h, 0) / conSueno.length)}</b></span>` : '')}`;
+
+  // Pasos
+  const obj = objPasos(), pasos = (k) => datos.find((x) => x.date === k)?.steps ?? null;
+  const sP = elegido((k) => pasos(k) != null), v = pasos(sP);
+  const cumplidos = dias.filter((d) => pasos(d.iso) >= obj).length;
+  const VUELTA = 2 * Math.PI * 17;
+  $('stepsBody').innerHTML = `<div class="sm-top"><span class="sm-num">${v != null ? miles(v) : '–'}<small>${v != null ? 'pasos' : ''}</small></span>${nav}</div>
+    <div class="sm-sem">${dias.map((d, i) => { const x = pasos(d.iso), q = Math.min(1, (x || 0) / obj);
+      return boton(d, i, sP, `<span class="sm-aro${q >= 1 ? ' v' : ''}"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17"/>${q > 0 ? `<circle class="lleno" cx="20" cy="20" r="17" stroke-dasharray="${(q * VUELTA).toFixed(1)} ${VUELTA.toFixed(1)}"/>` : ''}</svg></span>`,
+        x != null ? `${miles(x)} pasos` : 'sin datos'); }).join('')}</div>
+    <p class="sm-txt">${v == null ? 'Todavía no hay pasos de este día.' : v >= obj ? 'Objetivo cumplido.' : `Te faltan ${miles(obj - v)} para tu objetivo.`}${cumplidos ? `<br>${cumplidos} ${cumplidos === 1 ? 'día cumplido' : 'días cumplidos'} esta semana.`.replace('esta semana', smAtras ? 'esa semana' : 'esta semana') : ''}</p>
+    ${pie('steps', sP, `<button type="button" class="sm-obj" data-sm-obj="-1000" aria-label="Bajar el objetivo">−</button><span>Objetivo <b>${miles(obj)}</b></span><button type="button" class="sm-obj" data-sm-obj="1000" aria-label="Subir el objetivo">+</button>`)}`;
 }
+['sleepBody', 'stepsBody'].forEach((id) => $(id).addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const { smSem, smDia: dia, smObj, smLog } = b.dataset;
+  if (smSem) { smAtras = Math.max(0, Math.min(SM_MAX, smAtras + Number(smSem))); smDia = null; }
+  else if (dia) smDia = dia;
+  else if (smObj) localStorage.setItem(OBJ_PASOS_KEY, String(Math.max(1000, Math.min(50000, objPasos() + Number(smObj)))));
+  else if (smLog) { apuntarDia(smLog, b.dataset.dia); return; }
+  else if ('smSalud' in b.dataset) { conectarSalud(); return; }
+  pintarDiarias();
+}));
+
+// ----- Apple Salud: lo que mide el Apple Watch (y el iPhone) -----
+// Se lee al abrir la app y cada vez que vuelve a primer plano. A la cuenta solo
+// van peso, pasos y horas de sueño; lo demás se queda en el móvil.
+const SALUD_FILAS = [
+  ['pasos', 'Pasos hoy', (v) => miles(v)],
+  ['sueno', 'Sueño', (v) => horasTxt(v)],
+  ['peso', 'Peso', (v) => `${String(Math.round(v * 10) / 10).replace('.', ',')} kg`],
+  ['grasa', 'Grasa corporal', (v) => `${String(Math.round(v * 1000) / 10).replace('.', ',')} %`],
+  ['energia', 'Calorías activas hoy', (v) => `${miles(v)} kcal`],
+  ['ejercicio', 'Ejercicio hoy', (v) => `${Math.round(v)} min`],
+  ['reposo', 'Pulso en reposo', (v) => `${Math.round(v)} ppm`],
+  ['vfc', 'Variabilidad del pulso', (v) => `${Math.round(v)} ms`],
+  ['vo2', 'VO₂ máx.', (v) => String(Math.round(v * 10) / 10).replace('.', ',')],
+];
+let saludLeyendo = null, saludFallo = '';
+function syncSalud() {
+  if (!saludConectada()) {
+    // Conectada en la versión 16, que solo pedía el peso: sigue trayéndolo
+    if (window.nativoSalud && localStorage.getItem(SALUD_KEY)) window.appPesoSalud(30).catch(() => {});
+    return Promise.resolve();
+  }
+  saludLeyendo ??= leerSalud().then(() => { saludFallo = ''; }, (e) => { saludFallo = String(e?.message || e); })
+    .finally(() => { saludLeyendo = null; pintarSalud(); pintarDiarias(); });
+  pintarSalud();
+  return saludLeyendo;
+}
+async function leerSalud() {
+  const { pasos, tramos, resumen, reloj } = await window.nativoSalud.dias({ dias: 45 });
+  await window.appPesoSalud(30);
+  const noches = nochesDe(tramos);
+  localStorage.setItem(SUENO_KEY, JSON.stringify(noches));
+  const lista = loadDiarias(), mano = new Set(leerJson(MANO_KEY, [])), cambian = new Set();
+  const poner = (date, campo, v) => {
+    if (mano.has(`${date}:${campo}`)) return;
+    let f = lista.find((x) => x.date === date);
+    if (!f) lista.push(f = { date, steps: null, sleep_h: null });
+    if (f[campo] == null || Number(f[campo]) !== v) { f[campo] = v; cambian.add(f); }
+  };
+  pasos.forEach(({ date, n }) => poner(date, 'steps', Math.round(n)));
+  Object.entries(noches).forEach(([date, n]) => { if (n.h > 0 && n.h <= 24) poner(date, 'sleep_h', n.h); });
+  const hoy = isoDia(new Date());
+  localStorage.setItem(DAILY_KEY, JSON.stringify(lista.sort((a, b) => (a.date < b.date ? -1 : 1))));
+  localStorage.setItem(SALUD_RES_KEY, JSON.stringify({ hora: Date.now(), reloj, ...resumen,
+    pasos: pasos.find((x) => x.date === hoy)?.n ?? null, sueno: noches[hoy]?.h ?? null }));
+  // Si falla la subida, la próxima lectura vuelve a ver la diferencia y lo reintenta
+  if (cambian.size) {
+    const { error } = await sb.from('daily_metrics').upsert([...cambian].map(({ date, steps, sleep_h }) => ({ date, steps, sleep_h })),
+      { onConflict: 'user_id,date' });
+    if (error) console.warn('No se pudieron subir los datos de Salud:', error.message);
+  }
+}
+async function conectarSalud() {
+  try {
+    await window.nativoSalud.pedir();
+    localStorage.setItem(SALUD_KEY, '2');
+    await window.appPesoSalud(365);
+  } catch (e) { saludFallo = String(e?.message || e); pintarSalud(); return; }
+  await syncSalud();
+}
+function pintarSalud() {
+  if (!window.nativoSalud) return;
+  const si = saludConectada(), r = si ? leerJson(SALUD_RES_KEY, null) : null;
+  const dia = r && (isoDia(new Date(r.hora)) === isoDia(new Date()) ? 'hoy' : new Date(r.hora).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }));
+  const estado = saludFallo ? 'Salud no responde. Prueba otra vez.'
+    : saludLeyendo ? 'Actualizando…' : r ? `Actualizado ${dia} a las ${horaDe(r.hora)}` : 'Trae lo que miden tu Apple Watch y tu iPhone.';
+  $('saludBody').innerHTML = `<div class="sa-est"><span><b>${!si ? 'Sin conectar' : r?.reloj ? 'Apple Watch conectado' : 'Apple Salud conectada'}</b><small>${estado}</small></span>
+      <button type="button" class="sa-btn" id="saludBtn"${saludLeyendo ? ' disabled' : ''}>${si ? 'Actualizar' : 'Conectar'}</button></div>
+    <div class="sa-lista">${SALUD_FILAS.map(([k, t, f]) => `<div class="sa-fila"><span>${t}</span>${r?.[k] != null ? `<b>${f(r[k])}</b>` : `<b class="no">${si ? 'Sin datos' : '–'}</b>`}</div>`).join('')}</div>
+    <p class="drawer-hint">Se actualiza solo cada vez que abres la app. Los entrenos que terminas aquí se guardan también en Salud.</p>
+    <p class="drawer-hint">Si falta algo, revisa los permisos en Salud › tu foto › Apps › ONIX.</p>`;
+  $('saludBtn').addEventListener('click', () => (si ? syncSalud() : conectarSalud()));
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { syncSalud(); pintarDiarias(); } });
 // Apuntar el dato de un día
 const logMetricSheet = $('logMetricSheet');
 let lmCampo = 'steps';
-document.querySelectorAll('[data-log]').forEach((b) => b.addEventListener('click', () => {
-  lmCampo = b.dataset.log;
+function apuntarDia(campo, dia) {
+  lmCampo = campo;
   const pasos = lmCampo === 'steps';
   $('lmTitle').textContent = pasos ? 'Pasos' : 'Sueño';
   $('lmLabel').textContent = pasos ? 'Pasos' : 'Horas dormidas';
   $('lmValue').step = pasos ? '1' : '0.25';
   $('lmValue').placeholder = pasos ? '8500' : '7,5';
   $('lmValue').value = '';
-  $('lmDate').value = isoDia(new Date());
+  $('lmDate').value = dia;
+  $('lmDate').max = isoDia(new Date());
   $('lmStatus').textContent = diariasActivas ? '' : 'Todavía no se puede guardar: falta activar la base de datos.';
   abrirHoja(logMetricSheet);
-}));
+}
 logMetricSheet.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => cerrarHoja(logMetricSheet)));
 $('lmSave').addEventListener('click', async () => {
   const v = Number(String($('lmValue').value).replace(',', '.'));
@@ -11644,13 +11918,14 @@ $('lmSave').addEventListener('click', async () => {
   try {
     const { error } = await sb.from('daily_metrics').upsert(fila, { onConflict: 'user_id,date' });
     if (error) throw error;
+    marcarMano(fila.date, lmCampo);   // lo puesto a mano manda sobre Salud
     await pullDailyMetrics();
     cerrarHoja(logMetricSheet);
   } catch (err) {
     $('lmStatus').textContent = 'No se ha podido guardar: ' + String(err?.message || err);
   } finally { btn.disabled = false; }
 });
-pintarMetricas();
+pintarDiarias();
 calSheet.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => cerrarHoja(calSheet)));
 
 // ---------- Hoja de historial ----------
@@ -11762,6 +12037,7 @@ async function boot(loggedIn) {
   flushNutriQueue();
   pullPantry();
   await pullDailyMetrics();
+  syncSalud();             // tras bajar la nube, para no pisar lo que ya hay allí
   await materializeRecurring();
   await flushStaleThreads();
   renderNutrition();
@@ -11857,7 +12133,7 @@ boot(false);
   [data-screen="trainer"] .scr-head .btn-pill { margin-left: auto; }
   #trainerChip[hidden], #trainerAdd[hidden] { display: none !important; }
   .prog-switch-head .seg-mini { margin: 0; }
-  #statsCards [hidden], #metricCards [hidden] { display: none !important; }
+  #statsCards [hidden] { display: none !important; }
   /* Entreno y Físico ocupan el mismo hueco, el de la más alta: al cambiar de una
      a otra, lo de debajo no se mueve. La que no toca sigue ahí sin verse. */
   #statsCards { display: grid; }
@@ -11868,20 +12144,41 @@ boot(false);
   #statsCards [data-sec] > .prog-head > .label { display: none; }
   .sec-link { margin-left: auto; padding: 6px 2px; color: var(--text); font: 600 13px/1 var(--f-ui); background: none; border: 0; }
   .prog-head .sec-link { margin-left: auto; }
-  #metricCards > .card + .card { margin-top: 14px; }
-  .mc-top { display: flex; align-items: baseline; gap: 6px; margin-top: 12px; }
-  .mc-u { font: 700 12px/1 var(--f-mono); color: var(--dim); }
-  .mc-avg { margin-left: auto; font: 500 12px/1 var(--f-ui); color: var(--dim); }
-  .mc-avg b { font: 700 13px/1 var(--f-mono); color: var(--text); }
-  .mc-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 86px; margin-top: 14px; align-items: end; }
-  .mc-bar { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; }
-  .mc-bar i { display: block; width: 100%; max-width: 22px; border-radius: 4px; background: var(--text); }
-  .mc-bar small { font: 700 10px/1 var(--f-mono); color: var(--dim); }
-  .mp-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
-  .mp-row b { display: block; font: 500 15px/1.3 var(--f-ui); }
-  .mp-row small { display: block; margin-top: 3px; font-size: 12.5px; color: var(--dim); }
-  .mp-row input { width: 22px; height: 22px; accent-color: var(--hot-solid); flex-shrink: 0; }
-  .mp-hint { margin: 14px 0 0; font-size: 12.5px; color: var(--dim); }
+  #statsCards > [data-sec="carrera"][hidden] { display: none !important; }   /* es la más alta: no marca el hueco */
+  .prog-tabs { margin-bottom: 12px !important; }
+  .prog-tabs .seg-btn { flex: 1 1 auto !important; height: 36px; padding: 0 6px !important; }
+  /* Sueño y pasos */
+  .sm-top { display: flex; align-items: flex-end; gap: 12px; }
+  .sm-num { white-space: nowrap; font: 800 34px/1 var(--f-mono); letter-spacing: -.03em; }
+  .sm-num small { margin-left: 5px; font: 600 12px/1 var(--f-ui); letter-spacing: 0; color: var(--dim); }
+  .sm-est { padding-bottom: 5px; font: 600 14px/1.2 var(--f-ui); }
+  .sm-nav { margin-left: auto; align-self: flex-start; display: flex; align-items: center; gap: 0; white-space: nowrap; font: 500 12.5px/1 var(--f-ui); color: var(--dim); }
+  .sm-nav button { width: 34px; height: 34px; display: grid; place-items: center; color: var(--text); }
+  .sm-nav button[disabled] { opacity: .25; }
+  .sm-nav svg { width: 15px; height: 15px; }
+  .sm-sem { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 18px 0 14px; }
+  .sm-dia { display: grid; justify-items: center; gap: 8px; padding: 0; color: var(--text); }
+  .sm-dia small { font: 700 10.5px/1 var(--f-mono); color: var(--dim); }
+  .sm-dia.sel small { color: var(--text); }
+  .sm-dia[disabled] { opacity: .35; }
+  .sm-pt { width: 100%; height: 52px; display: grid; place-items: center; border-radius: 12px; border: 1.5px solid transparent; background: var(--s3);
+    font: 800 15px/1 var(--f-mono); color: var(--dim); }
+  .sm-dia.sel .sm-pt { border-color: currentColor; }
+  .sm-pt.v { background: rgba(127,176,105,.16); color: var(--verde); }
+  .sm-pt.a { background: rgba(217,164,65,.16); color: var(--warn); }
+  .sm-pt.r { background: rgba(229,87,79,.16); color: var(--danger); }
+  .sm-est.v, .sm-num.v { color: var(--verde); } .sm-est.a, .sm-num.a { color: var(--warn); } .sm-est.r, .sm-num.r { color: var(--danger); }
+  .sm-aro { position: relative; width: 100%; max-width: 44px; aspect-ratio: 1; }
+  .sm-aro svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .sm-aro circle { fill: none; stroke-width: 4.5; stroke: var(--line-2); }
+  .sm-aro .lleno { stroke: var(--text); stroke-linecap: round; }
+  .sm-aro.v .lleno { stroke: var(--verde); }
+  .sm-dia.sel .sm-aro::after { content: ''; position: absolute; inset: 41%; border-radius: 50%; background: var(--text); }
+  .sm-txt { margin: 0; min-height: 38px; font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+  .sm-pie { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font: 500 13.5px/1 var(--f-ui); color: var(--muted); }
+  .sm-pie b { font: 700 14px/1 var(--f-mono); color: var(--text); }
+  .sm-pie .sec-link { min-height: 36px; }
+  .sm-obj { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line-3); color: var(--text); font: 500 18px/1 var(--f-ui); }
   .lm-body { display: flex; flex-direction: column; gap: 12px; }
   .lm-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--dim); }
   .lm-row input { width: 170px; background: var(--s3); border: 1px solid var(--line); color: var(--text); border-radius: 12px; padding: 11px 13px; font: 400 16px/1.2 var(--f-ui); }
@@ -11940,25 +12237,18 @@ boot(false);
   .tr-row-n { flex: 1; font: 600 16px/1.2 var(--f-ui); }
   .tr-row-chev { width: 16px; height: 16px; flex-shrink: 0; color: var(--dim); transition: transform var(--t-base) var(--ease); }
   .tr-row[aria-expanded="true"] .tr-row-down { transform: rotate(180deg); }
-  .tr-met-row { display: flex; gap: 10px; align-items: stretch; }
-  .tr-met-row .tr-row { flex: 1; }
-  .tr-met-edit { margin-top: 16px; padding: 0 18px; border-radius: 16px; border: 1px solid var(--line); background: var(--s1);
-    color: var(--text); font: 600 14px/1 var(--f-ui); }
-  #metricCards { margin-top: 16px; }
-  /* v57: Entreno llena la pantalla con Métricas cerrado. La sección es una
+  /* v57: Entreno llena la pantalla. La sección es una
      columna de alto mínimo = pantalla menos la barra, y el aire que sobra se
      reparte en los huecos marcados (.tr-fill), hasta 24 px más cada uno. Si
-     no sobra (Métricas abierto), los huecos se quedan en su mínimo. */
+     no sobra, los huecos se quedan en su mínimo. */
   [data-screen="trainer"].active { display: flex; flex-direction: column; box-sizing: border-box;
     min-height: calc(100dvh - var(--nav-h) - var(--nav-pb) - 28px); }
   [data-screen="trainer"].active > * { flex-shrink: 0; }
   .tr-fill { display: block; flex: 1 1 0; max-height: 28px; }
   /* v59: arriba más compacto (título → Progresión → gráfica) */
   [data-screen="trainer"] #trainerTitle { margin-bottom: 8px; }
-  [data-screen="trainer"] .prog-switch-head { margin-top: 0; margin-bottom: 10px; }
+  [data-screen="trainer"] .prog-switch-head { margin-top: 10px; margin-bottom: 12px; }
   #progChart, #bodyChart { height: 132px; }
-  #metricsToggle[aria-expanded="false"] + .tr-met-edit { display: none; }
-  #metricCards.is-collapsed { display: none; }
   .tt-ico { width: 22px; height: 22px; margin-bottom: 10px; color: var(--hot-text); }
   .tt-n { font: 600 16px/1.2 var(--f-ui); }
   .tt-s, .tr-tile #routinesCount { margin: 0; justify-self: start; font: 600 11.5px/1.3 var(--f-mono); color: var(--dim); }
@@ -12198,7 +12488,8 @@ boot(false);
   .home-sep--b + .home-acts { margin-top: 26px; }
   .home-head #profAcct { margin-left: auto; }
   /* Ajustes: arriba tú, con tu foto, tu nombre y tu peso */
-  .pd-who { margin: 6px 0 18px; padding: 0 2px 16px; border-bottom: 1px solid var(--line); }
+  .pd-who { width: 100%; margin: 0 0 14px; padding: 16px 18px; border-radius: 16px; border: 1px solid var(--line); background: var(--s2); color: var(--text); text-align: left; }
+  .pd-who .prof-name { display: block; }
   .pd-who .prof-ava { width: 58px; height: 58px; }
   .pd-who .prof-name { font: 600 20px/1.15 var(--f-ui); letter-spacing: -.01em; margin-bottom: 6px; }
 
@@ -12246,11 +12537,11 @@ boot(false);
       pointer-events: none; transition: transform 600ms var(--spring); will-change: transform; }
 
     /* C3 · Botones: se hunden un poco y vuelven con rebote */
-    .btn, .tr-tile, .tr-row, .tr-met-edit, .btn-pill, .ns-send, .ns-photo, .ns-rc-open, .ns-type, .seg-btn,
+    .btn, .tr-tile, .tr-row, .btn-pill, .ns-send, .ns-photo, .ns-rc-open, .ns-type, .seg-btn,
     .hdr-chat, .rp-row, .rc-row, .sheet-option, .ws-cell, .ns-rc, .ns-chip, nav.bottom button {
       transition-property: transform, background-color, color, border-color, opacity;
       transition-duration: 320ms; transition-timing-function: var(--spring); }
-    .btn:active, .tr-tile:active, .tr-row:active, .tr-met-edit:active, .btn-pill:active, .ns-send:active, .ns-photo:active,
+    .btn:active, .tr-tile:active, .tr-row:active, .btn-pill:active, .ns-send:active, .ns-photo:active,
     .ns-rc-open:active, .ns-type:active, .seg-btn:active, .hdr-chat:active, .rp-row:active, .rc-row:active,
     .sheet-option:active, .ws-cell:active, .ns-rc:active, .ns-chip:active, nav.bottom button:active {
       transform: scale(.97); transition-duration: 90ms; transition-timing-function: ease-out; }
