@@ -6353,15 +6353,17 @@
     if (n.toques === (session.toques || 0)) return;
     session.toques = n.toques;
     n.paneles.forEach((p) => p.pasos.forEach((x) => {
-      if (!x.hecha) return;
+      const campos = x.hecha ? ['kg', 'reps', 'seg'] : x.tocados || [];
+      if (!campos.length) return;
       const card = trackerBody.querySelector(`.exercise-card[data-slot="${x.slot}"]`);
       const btn = card?.querySelectorAll('td.done button, .cardio-done button')[x.fila];
       if (!btn || btn.classList.contains('checked')) return;
       const fila = btn.closest('tr');
-      ['kg', 'reps', 'seg'].forEach((k) => {
+      campos.forEach((k) => {
         const inp = fila?.querySelector(`[data-field="${k}"]`);
         if (inp && x[k] != null) { inp.value = x[k]; inp.dispatchEvent(new Event('input', { bubbles: true })); }
       });
+      if (!x.hecha) return;
       btn.classList.add('checked');
       fila?.classList.add('completed');
     }));

@@ -102,7 +102,7 @@ class EntrenoPlugin: CAPPlugin, CAPBridgedPlugin {
             if let u = ext?.appendingPathComponent("\(l).ttf") { CTFontManagerRegisterFontsForURL(u as CFURL, .process, nil) }
         }
         let r = ImageRenderer(content: EntrenoVista(e: e.estado, caducada: caducada)
-            .padding(.horizontal, 16).padding(.vertical, 13).frame(width: 371).background(Color.fondo))
+            .padding(.horizontal, 16).padding(.vertical, 11).frame(width: 371).background(Color.fondo))
         r.scale = 2
         guard let img = r.uiImage else { return 0 }
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]

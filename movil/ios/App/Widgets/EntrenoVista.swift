@@ -125,7 +125,7 @@ struct EntrenoVista: View {
     }
 
     private var serie: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 7) {
             HStack { nombre(e.nombre); Spacer(minLength: 8); rayas }
             HStack {
                 Text(e.serie).foregroundStyle(Color.hueso)

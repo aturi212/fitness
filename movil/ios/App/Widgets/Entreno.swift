@@ -24,6 +24,7 @@ struct Entreno: Codable, Equatable {
         var seg: Double?
         var conKg: Bool
         var hecha: Bool
+        var tocados: [String]?  // campos cambiados con − y + en la tarjeta
     }
     struct Panel: Codable, Equatable { var pasos: [Paso] }
 
@@ -78,6 +79,7 @@ struct Entreno: Codable, Equatable {
         case "reps": p.reps = max(0, (p.reps ?? 0) + delta)
         default: p.seg = max(0, (p.seg ?? 0) + delta)
         }
+        p.tocados = Array(Set((p.tocados ?? []) + [campo])).sorted()
         paneles[actual].pasos[i] = p
     }
 }
@@ -142,7 +144,7 @@ extension Entreno {
 @available(iOS 17.0, *)
 @MainActor
 enum EntrenoVivo {
-    static let cambio = Notification.Name("EntrenoCambiado")
+    nonisolated static let cambio = Notification.Name("EntrenoCambiado")
     private static let clave = "entreno_vivo_v1"
     private static let mostrado = "entreno_mostrado_v1"
 

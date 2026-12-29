@@ -14,7 +14,7 @@ struct EntrenoEnVivo: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: EntrenoAttributes.self) { c in
             EntrenoVista(e: c.state, caducada: c.isStale)
-                .padding(.horizontal, 16).padding(.vertical, 13)
+                .padding(.horizontal, 16).padding(.vertical, 11)
                 .activityBackgroundTint(.fondo)
                 .activitySystemActionForegroundColor(.hueso)
         } dynamicIsland: { c in
