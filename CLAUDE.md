@@ -27,6 +27,13 @@ de sus reemplazos, falla a propósito.
 - `movil/nativo.js`: lo que solo hay en la app (vibración: `nativoVibra(nombre)`, aviso de fin de
   descanso, compartir archivos, vídeos). `index.html` lo llama con
   `window.nativoX?.()`, que en la web no existe.
+- **Entreno en la pantalla bloqueada** (iOS 17+): `movil/ios/App/Widgets/`.
+  `Entreno.swift` (datos, lógica y botones; va en la app y en la extensión),
+  `EntrenoVista.swift` (dibujo, tope de 160 puntos). `index.html` manda la foto
+  entera en cada guardado de borrador (`fotoEntreno`) y se trae lo pulsado fuera
+  (`traerEntreno`); `toques` dice quién va por delante. `clearDraft()` la quita.
+  Al acabar el descanso iOS puede tardar un par de minutos en cambiar la tarjeta
+  sola (no deja programarlo): por eso «Empezar serie» vale antes y después.
 - Compila en GitHub (`.github/workflows/iphone.yml`): cada cambio se abre en un
   iPhone simulado; a TestFlight solo sube si el commit lleva `[testflight]`.
 - El identificador `io.github.aturi212.fitness` no se puede cambiar ya. No lleva

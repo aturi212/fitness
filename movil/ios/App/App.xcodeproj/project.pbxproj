@@ -16,7 +16,41 @@
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
+		0A1C00000000000000000021 /* Entreno.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A1C00000000000000000011 /* Entreno.swift */; };
+		0A1C00000000000000000031 /* Entreno.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A1C00000000000000000011 /* Entreno.swift */; };
+		0A1C00000000000000000022 /* EntrenoVista.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A1C00000000000000000012 /* EntrenoVista.swift */; };
+		0A1C00000000000000000032 /* EntrenoVista.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A1C00000000000000000012 /* EntrenoVista.swift */; };
+		0A1C00000000000000000023 /* Widgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A1C00000000000000000013 /* Widgets.swift */; };
+		0A1C00000000000000000024 /* ONIXTitular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0A1C00000000000000000014 /* ONIXTitular.ttf */; };
+		0A1C00000000000000000025 /* ONIXDato.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0A1C00000000000000000015 /* ONIXDato.ttf */; };
+		0A1C00000000000000000026 /* ONIXTexto.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0A1C00000000000000000016 /* ONIXTexto.ttf */; };
+		0A1C00000000000000000037 /* EntrenoPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A1C00000000000000000040 /* EntrenoPlugin.swift */; };
+		0A1C00000000000000000049 /* Widgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0A1C0000000000000000004F /* Widgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		0A1C0000000000000000004A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0A1C00000000000000000044;
+			remoteInfo = Widgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		0A1C00000000000000000048 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				0A1C00000000000000000049 /* Widgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
@@ -30,6 +64,15 @@
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
 		9582B6822FE993A50072D4E8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
+		0A1C00000000000000000011 /* Entreno.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Entreno.swift; sourceTree = "<group>"; };
+		0A1C00000000000000000012 /* EntrenoVista.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntrenoVista.swift; sourceTree = "<group>"; };
+		0A1C00000000000000000013 /* Widgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Widgets.swift; sourceTree = "<group>"; };
+		0A1C00000000000000000014 /* ONIXTitular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = fuentes/ONIXTitular.ttf; sourceTree = "<group>"; };
+		0A1C00000000000000000015 /* ONIXDato.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = fuentes/ONIXDato.ttf; sourceTree = "<group>"; };
+		0A1C00000000000000000016 /* ONIXTexto.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = fuentes/ONIXTexto.ttf; sourceTree = "<group>"; };
+		0A1C00000000000000000040 /* EntrenoPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntrenoPlugin.swift; sourceTree = "<group>"; };
+		0A1C00000000000000000041 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		0A1C0000000000000000004F /* Widgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = Widgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -41,6 +84,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		0A1C00000000000000000047 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -49,6 +99,7 @@
 			children = (
 				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
 				504EC3061FED79650016851F /* App */,
+				0A1C00000000000000000042 /* Widgets */,
 				504EC3051FED79650016851F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -57,6 +108,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+				0A1C0000000000000000004F /* Widgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -67,6 +119,7 @@
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
+				0A1C00000000000000000040 /* EntrenoPlugin.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
@@ -75,6 +128,20 @@
 				50B271D01FEDC1A000F3C39B /* public */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		0A1C00000000000000000042 /* Widgets */ = {
+			isa = PBXGroup;
+			children = (
+				0A1C00000000000000000011 /* Entreno.swift */,
+				0A1C00000000000000000012 /* EntrenoVista.swift */,
+				0A1C00000000000000000013 /* Widgets.swift */,
+				0A1C00000000000000000014 /* ONIXTitular.ttf */,
+				0A1C00000000000000000015 /* ONIXDato.ttf */,
+				0A1C00000000000000000016 /* ONIXTexto.ttf */,
+				0A1C00000000000000000041 /* Info.plist */,
+			);
+			path = Widgets;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -87,10 +154,12 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				0A1C00000000000000000048 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				0A1C0000000000000000004B /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -99,6 +168,23 @@
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
+		};
+		0A1C00000000000000000044 /* Widgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0A1C0000000000000000004C /* Build configuration list for PBXNativeTarget "Widgets" */;
+			buildPhases = (
+				0A1C00000000000000000045 /* Sources */,
+				0A1C00000000000000000047 /* Frameworks */,
+				0A1C00000000000000000046 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Widgets;
+			productName = Widgets;
+			productReference = 0A1C0000000000000000004F /* Widgets.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -133,6 +219,7 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				0A1C00000000000000000044 /* Widgets */,
 			);
 		};
 /* End PBXProject section */
@@ -151,6 +238,16 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		0A1C00000000000000000046 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0A1C00000000000000000024 /* ONIXTitular.ttf in Resources */,
+				0A1C00000000000000000025 /* ONIXDato.ttf in Resources */,
+				0A1C00000000000000000026 /* ONIXTexto.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -160,10 +257,31 @@
 			files = (
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
+				0A1C00000000000000000037 /* EntrenoPlugin.swift in Sources */,
+				0A1C00000000000000000031 /* Entreno.swift in Sources */,
+				0A1C00000000000000000032 /* EntrenoVista.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0A1C00000000000000000045 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0A1C00000000000000000021 /* Entreno.swift in Sources */,
+				0A1C00000000000000000022 /* EntrenoVista.swift in Sources */,
+				0A1C00000000000000000023 /* Widgets.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		0A1C0000000000000000004B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0A1C00000000000000000044 /* Widgets */;
+			targetProxy = 0A1C0000000000000000004A /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		504EC30B1FED79650016851F /* Main.storyboard */ = {
@@ -338,6 +456,53 @@
 			};
 			name = Release;
 		};
+		0A1C0000000000000000004D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Widgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.aturi212.fitness.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		0A1C0000000000000000004E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Widgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.aturi212.fitness.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -355,6 +520,15 @@
 			buildConfigurations = (
 				504EC3171FED79650016851F /* Debug */,
 				504EC3181FED79650016851F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0A1C0000000000000000004C /* Build configuration list for PBXNativeTarget "Widgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0A1C0000000000000000004D /* Debug */,
+				0A1C0000000000000000004E /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

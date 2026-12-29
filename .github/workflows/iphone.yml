@@ -64,13 +64,22 @@ jobs:
           ls -R "$DATOS/Documents"
           cat "$DATOS/Documents/diagnostico.json" | tee /tmp/diagnostico.json
           echo
-          jq -e '.supabase and .nativo and .seguro and .letra' /tmp/diagnostico.json
+          # El entreno en vivo: los dibujos de la tarjeta y la isla con otra app delante
+          cp "$DATOS"/Documents/v*.png /tmp/ || true
+          xcrun simctl launch "$ID" com.apple.Preferences > /dev/null; sleep 4
+          xcrun simctl io "$ID" screenshot /tmp/v5-isla.png
+          for f in /tmp/v*.png; do
+            sips -Z 740 -s format jpeg -s formatOptions 70 "$f" --out /tmp/v.jpg > /dev/null
+            echo "CAPTURA $(basename "$f") $(base64 -i /tmp/v.jpg | tr -d '\n')"
+          done
+          jq -e '.supabase and .nativo and .seguro and .letra and .entreno.ok' /tmp/diagnostico.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: captura
           path: |
             /tmp/captura.png
+            /tmp/v*.png
             /tmp/diagnostico.json
 
   testflight:

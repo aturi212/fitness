@@ -55,6 +55,8 @@
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Para hacer fotos de tus comidas y calcular sus calorías, y para tu foto de perfil.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

@@ -6211,7 +6211,11 @@
   // y al volver a abrir la app se ofrece recuperarlo.
   const DRAFT_KEY = 'fitness_session_draft_v1';
   function loadDraft() { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch { return null; } }
-  function clearDraft() { localStorage.removeItem(DRAFT_KEY); window.appSyncChanged?.(); }
+  function clearDraft() {
+    localStorage.removeItem(DRAFT_KEY);
+    window.nativoEntreno?.(null);   // guardado, abandonado o descartado: fuera de la pantalla bloqueada
+    window.appSyncChanged?.();
+  }
   // Además de lo apuntado (exercises, que es lo que se sube), el borrador lleva
   // `live`: todo lo necesario para RETOMAR el entreno tal cual estaba —
   // ejercicios (con los cambiados), cada casilla, marcas, notas, ejercicio en
@@ -6233,8 +6237,96 @@
         live: liveState(),
       }));
     } catch (e) { console.error('borrador', e); }
+    if (workoutStart) window.nativoEntreno?.(fotoEntreno());
     window.appSyncChanged?.();
   }
+
+  // ---------- El entreno en la pantalla bloqueada (app de iPhone) ----------
+  // La app manda la foto entera del entreno; bloqueado, la tarjeta avanza sola
+  // con ella (aquí el JS está dormido) y al volver se trae lo hecho. `toques`
+  // cuenta lo que se ha pulsado fuera: si no coincide, manda lo de fuera.
+  function fotoEntreno() {
+    const num = (el) => { const v = parseFloat(el?.value); return isNaN(v) ? null : v; };
+    const paneles = session.panels.map((p) => {
+      const ultimo = p.slots[p.slots.length - 1];
+      const porEjercicio = p.slots.map((slot) => {
+        const item = session.exercises[slot];
+        const card = trackerBody.querySelector(`.exercise-card[data-slot="${slot}"]`);
+        const tipo = card.dataset.log;
+        const base = { slot, nombre: getExercise(item.exerciseId).name, tipo, ultimo: slot === ultimo };
+        if (tipo === 'cardio') {
+          const ant = resumenAnterior(tipo, getLastSet(item.exerciseId, 0));
+          return [{ ...base, fila: 0, serie: 1, series: 1, cal: false, descanso: 0,
+            anterior: ant === '—' ? '' : ant, kg: null, reps: null, seg: null, conKg: false,
+            hecha: card.querySelector('.cardio-done button').classList.contains('checked') }];
+        }
+        const filas = [...card.querySelectorAll('tbody tr')];
+        const series = filas.filter((f) => !f.classList.contains('is-warm')).length;
+        // «Anterior» sale de la misma casilla que se ve en la app
+        return filas.map((tr, fila) => {
+          const cal = tr.classList.contains('is-warm');
+          const ant = tr.querySelector('.prev-val').textContent.trim();
+          const [aKg, aReps] = tipo === 'tiempo' ? [null, null] : ant.split('×').map((x) => parseFloat(x));
+          const campo = (n) => num(tr.querySelector(`[data-field="${n}"]`));
+          const kg = campo('kg') ?? (aKg || null);
+          return { ...base, fila, cal, series, serie: cal ? 0 : parseInt(tr.dataset.set, 10) + 1,
+            descanso: (cal ? Math.min(item.restSec || 0, 60) : item.restSec) || 0,
+            anterior: /\d/.test(ant) ? ant.replace('—', '').replace(/^\s*×/, '×').trim() : '',
+            kg, reps: campo('reps') ?? (aReps || null),
+            seg: tipo === 'tiempo' ? campo('seg') ?? (parseFloat(ant) || null) : null,
+            conKg: tipo !== 'tiempo' && (kg != null || getExercise(item.exerciseId).equipment !== 'bodyweight'),
+            hecha: tr.querySelector('.done button').classList.contains('checked') };
+        });
+      });
+      // En una superserie se alternan los ejercicios, serie a serie
+      const pasos = [];
+      for (let i = 0; porEjercicio.some((e) => i < e.length); i++) {
+        porEjercicio.forEach((e) => { if (e[i]) pasos.push(e[i]); });
+      }
+      return { pasos };
+    });
+    return { id: session.workoutId, toques: session.toques || 0, actual: deckIndex(), paneles,
+      fin: restInterval ? restEnd : null, total: restInterval ? restTotal : 0 };
+  }
+
+  // Lo que se hizo con el móvil bloqueado, a la pantalla. Solo añade: marca lo
+  // que allí se marcó y se coloca donde allí se quedó.
+  function traerEntreno(n) {
+    if (!n || !session || session.finished || n.id !== session.workoutId) return;
+    if (!document.getElementById('tracker').classList.contains('open')) return;
+    if (n.toques === (session.toques || 0)) return;
+    session.toques = n.toques;
+    n.paneles.forEach((p) => p.pasos.forEach((x) => {
+      if (!x.hecha) return;
+      const card = trackerBody.querySelector(`.exercise-card[data-slot="${x.slot}"]`);
+      const btn = card?.querySelectorAll('td.done button, .cardio-done button')[x.fila];
+      if (!btn || btn.classList.contains('checked')) return;
+      const fila = btn.closest('tr');
+      ['kg', 'reps', 'seg'].forEach((k) => {
+        const inp = fila?.querySelector(`[data-field="${k}"]`);
+        if (inp && x[k] != null) { inp.value = x[k]; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+      });
+      btn.classList.add('checked');
+      fila?.classList.add('completed');
+    }));
+    clearInterval(restInterval); restInterval = null;
+    document.getElementById('restTimer').classList.remove('show');
+    cancelarAutoAvance();
+    const vivo = n.fin && n.fin > Date.now() + 1000;
+    const panel = (i) => trackerBody.querySelectorAll('.tk-panel')[i];
+    // Descanso acabado con el ejercicio completo: toca el siguiente, como aquí
+    const pasa = !vivo && n.fin && panelCompleto(panel(n.actual)) && session.panels[n.actual + 1];
+    const idx = deckGoTo(pasa ? n.actual + 1 : n.actual, false);
+    deckLastSlot = session.panels[idx].slots[0];   // colocarse aquí no es un gesto suyo
+    updateTrackerPos(deckLastSlot);
+    if (vivo) {
+      if (panelCompleto(panel(idx))) prepararAutoAvance(panel(idx));
+      startRest(n.total, n.fin);
+    }
+    clearTimeout(draftTimer);
+    saveDraft();
+  }
+  window.appTraerEntreno = traerEntreno;
   function liveState() {
     const cards = [...trackerBody.querySelectorAll('.exercise-card')].map((card) => ({
       slot: parseInt(card.dataset.slot, 10),
@@ -6248,7 +6340,8 @@
       exercises: session.exercises,
       workoutStart, pausedMs, pausedAt,
       panel: deckIndex(),
-      restEnd: restInterval ? restEnd : null,
+      restEnd: restInterval ? restEnd : null, restTotal,
+      toques: session.toques || 0,
       cards,
     };
   }
@@ -6278,6 +6371,7 @@
       exercises: L.exercises,
       workoutId: d.workoutId,
       startedIso: d.dateIso,
+      toques: L.toques || 0,
     };
     renderTracker();
     (L.cards || []).forEach((c) => {
@@ -6320,7 +6414,7 @@
       updateTrackerPos(session.panels[panel]?.slots[0] ?? 0);
     });
     // Descanso que seguía corriendo
-    if (L.restEnd && L.restEnd > Date.now() + 1000) startRest(0, L.restEnd);
+    if (L.restEnd && L.restEnd > Date.now() + 1000) startRest(L.restTotal || 0, L.restEnd);
     renderSyncBar();
     saveDraft();
     return true;
@@ -6335,14 +6429,20 @@
   }
   // Al abrir la app: si hay un entreno a medias de menos de 12 h, lo primero
   // que se ofrece es seguir. Con la pantalla de acceso delante se espera.
-  function ofrecerRetomar() {
+  function ofrecerRetomar(fuera) {
     const d = loadDraft();
-    if (!draftResumable(d)) return;
+    if (!draftResumable(d)) { window.nativoEntreno?.(null); return; }
     if (document.getElementById('tracker').classList.contains('open')) return;
     if (document.getElementById('loginOverlay')?.classList.contains('open')) {
-      setTimeout(ofrecerRetomar, 1000);
+      setTimeout(() => ofrecerRetomar(), 1000);
       return;
     }
+    // Si ha seguido entrenando con el móvil bloqueado no hay nada que preguntar
+    if (window.nativoEntrenoLeer && fuera === undefined) {
+      window.nativoEntrenoLeer().catch(() => null).then((n) => ofrecerRetomar(n || null));
+      return;
+    }
+    if (fuera?.id === d.workoutId && fuera.toques > (d.live.toques || 0)) { resumeDraft(d); return; }
     const L = d.live;
     const total = L.exercises.length;
     const panel = (() => {   // mismo agrupado que buildPanels, sin tocar la sesión
@@ -6374,7 +6474,7 @@
     if (!confirm('¿Descartar el entreno a medias? No se puede deshacer.')) return;
     closeResumeModal(); clearDraft();
   });
-  window.appOfferResume = ofrecerRetomar;
+  window.appOfferResume = () => ofrecerRetomar();
 
   window.appLoadDraft = loadDraft;
   window.appClearDraft = clearDraft;
@@ -6395,6 +6495,7 @@
   // temporizadores se congelan) y, si la app se recargó, se ofrece seguir.
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
+    window.nativoEntrenoLeer?.().then(traerEntreno, () => {});
     if (restInterval) tickRest();
     if (workoutTimer && workoutStart) updateWorkoutTime();
     ofrecerRetomar();
@@ -6688,7 +6789,7 @@
   }
 
   // ============ Set tick + rest timer ============
-  let restInterval = null, restRemaining = 0, restEnd = 0;
+  let restInterval = null, restRemaining = 0, restEnd = 0, restTotal = 0;
   // Marcar una serie guarda EXACTAMENTE lo escrito. Nada de autorrelleno:
   // heredar el valor anterior obligaba a corregir casilla por casilla.
   // Si te equivocas, desmarcas, corriges y vuelves a marcar.
@@ -6802,6 +6903,7 @@
   // `hasta` (opcional) es para retomar un descanso que seguía corriendo.
   function startRest(sec, hasta) {
     restEnd = hasta || (Date.now() + sec * 1000);
+    restTotal = sec;
     restRemaining = Math.max(0, Math.ceil((restEnd - Date.now()) / 1000));
     updateRestUI();
     pintarSiguienteEnDescanso();
@@ -6832,6 +6934,7 @@
   };
   window.adjustRest = function(delta) {
     restEnd = Math.max(Date.now() + 5000, restEnd + delta * 1000);
+    restTotal = Math.max(5, restTotal + delta);
     tickRest();
     scheduleDraft();
   };
@@ -7291,7 +7394,7 @@
 
   // Al arrancar: si quedó un entreno a medias o algo sin subir, se ve enseguida.
   renderSyncBar();
-  setTimeout(ofrecerRetomar, 300);
+  setTimeout(() => ofrecerRetomar(), 300);
 
   // ¿Ese día cuenta como día de entreno? Lo usa Nutrición para elegir entre
   // los macros de entreno y los de descanso. Regla acordada con Adrián:

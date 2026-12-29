@@ -16,6 +16,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const ID = "io.github.aturi212.fitness";
+const ID_WIDGETS = `${ID}.widgets`; // pantalla bloqueada y widgets
 const ARCHIVO = "/tmp/ONIX.xcarchive";
 const { TEAM, KEY_ID, ISSUER, P8, NUMERO } = process.env;
 for (const [n, v] of Object.entries({ TEAM, KEY_ID, ISSUER, P8, NUMERO })) {
@@ -51,11 +52,12 @@ async function apple(metodo, ruta, data) {
 }
 
 const llavero = f("onix.keychain-db");
-let cert, perfil, llaverosAntes;
+let cert, llaverosAntes;
+const perfiles = [];
 
 async function limpiar() {
   let fallo = false;
-  for (const [ruta, x] of [["profiles", perfil], ["certificates", cert]]) {
+  for (const [ruta, x] of [...perfiles.map((p) => ["profiles", p]), ["certificates", cert]]) {
     if (!x) continue;
     try { await apple("DELETE", `${ruta}/${x.id}`); console.log(`Borrado en Apple: ${ruta}`); }
     catch (e) { fallo = true; console.log(`::error::Sin borrar (${ruta}/${x.id}): ${e.message}`); }
@@ -70,24 +72,39 @@ async function limpiar() {
 
 async function main() {
   const app = (await apple("GET", `apps?filter[bundleId]=${ID}`)).data.find((a) => a.attributes.bundleId === ID);
-  const bundle = (await apple("GET", `bundleIds?filter[identifier]=${ID}`)).data.find((b) => b.attributes.identifier === ID);
+  const buscar = async (id) => (await apple("GET", `bundleIds?filter[identifier]=${id}`)).data.find((b) => b.attributes.identifier === id);
+  const bundle = await buscar(ID);
   if (!app || !bundle) throw new Error("La app no está dada de alta en Apple");
+  // El de los widgets se da de alta la primera vez (OK de Adrián, 29-dic-2026)
+  let widgets = await buscar(ID_WIDGETS);
+  if (!widgets) {
+    widgets = (await apple("POST", "bundleIds", {
+      type: "bundleIds", attributes: { identifier: ID_WIDGETS, name: "ONIX widgets", platform: "IOS" },
+    })).data;
+    console.log(`Dado de alta en Apple: ${ID_WIDGETS}`);
+  }
 
-  // Certificado y perfil
+  // Certificado y perfiles
   run("openssl", ["req", "-new", "-newkey", "rsa:2048", "-nodes", "-keyout", f("llave.pem"), "-out", f("peticion.csr"), "-subj", "/CN=ONIX CI"], { stdio: "pipe" });
   cert = (await apple("POST", "certificates", {
     type: "certificates",
     attributes: { certificateType: "DISTRIBUTION", csrContent: run("cat", [f("peticion.csr")]) },
   })).data;
   writeFileSync(f("cert.cer"), Buffer.from(cert.attributes.certificateContent, "base64"));
-  perfil = (await apple("POST", "profiles", {
-    type: "profiles",
-    attributes: { name: `ONIX CI ${NUMERO} ${randomUUID().slice(0, 8)}`, profileType: "IOS_APP_STORE" },
-    relationships: {
-      bundleId: { data: { type: "bundleIds", id: bundle.id } },
-      certificates: { data: [{ type: "certificates", id: cert.id }] },
-    },
-  })).data;
+  const crearPerfil = async (b) => {
+    const p = (await apple("POST", "profiles", {
+      type: "profiles",
+      attributes: { name: `ONIX CI ${NUMERO} ${randomUUID().slice(0, 8)}`, profileType: "IOS_APP_STORE" },
+      relationships: {
+        bundleId: { data: { type: "bundleIds", id: b.id } },
+        certificates: { data: [{ type: "certificates", id: cert.id }] },
+      },
+    })).data;
+    perfiles.push(p);
+    return Buffer.from(p.attributes.profileContent, "base64");
+  };
+  const perfilApp = await crearPerfil(bundle);
+  const perfilWidgets = await crearPerfil(widgets);
 
   // Llavero temporal
   const pass = randomUUID();
@@ -106,16 +123,18 @@ async function main() {
   mkdirSync(f("Payload"));
   const APP = f("Payload/App.app");
   run("ditto", [`${ARCHIVO}/Products/Applications/App.app`, APP]);
-  writeFileSync(join(APP, "embedded.mobileprovision"), Buffer.from(perfil.attributes.profileContent, "base64"));
-  writeFileSync(f("permisos.plist"), `<?xml version="1.0" encoding="UTF-8"?>
+  const permisos = (id) => {
+    writeFileSync(f(`${id}.plist`), `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>application-identifier</key><string>${TEAM}.${ID}</string>
+<key>application-identifier</key><string>${TEAM}.${id}</string>
 <key>com.apple.developer.team-identifier</key><string>${TEAM}</string>
 <key>beta-reports-active</key><true/>
 <key>get-task-allow</key><false/>
 </dict></plist>
 `);
+    return ["--entitlements", f(`${id}.plist`), "--generate-entitlement-der"];
+  };
   const firmar = (ruta, extra = []) => {
     const id = run("plutil", ["-extract", "CFBundleIdentifier", "raw", join(ruta, "Info.plist")]).trim();
     writeFileSync(f("requisito.txt"), `designated => identifier "${id}" and anchor apple generic and certificate leaf[subject.OU] = "${TEAM}" and certificate 1[field.1.2.840.113635.100.6.2.1] /* exists */\n`);
@@ -126,7 +145,14 @@ async function main() {
     if (!n.endsWith(".framework")) throw new Error(`No sé firmar ${n}`);
     firmar(join(fw, n));
   }
-  firmar(APP, ["--entitlements", f("permisos.plist"), "--generate-entitlement-der"]);
+  const ext = join(APP, "PlugIns");
+  for (const n of readdirSync(ext)) {
+    if (n !== "Widgets.appex") throw new Error(`No sé firmar ${n}`);
+    writeFileSync(join(ext, n, "embedded.mobileprovision"), perfilWidgets);
+    firmar(join(ext, n), permisos(ID_WIDGETS));
+  }
+  writeFileSync(join(APP, "embedded.mobileprovision"), perfilApp);
+  firmar(APP, permisos(ID));
   run("codesign", ["--verify", "--deep", "--strict", APP], { stdio: "pipe" });
   console.log("Firma correcta");
 

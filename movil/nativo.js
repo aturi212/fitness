@@ -1,7 +1,7 @@
 // Lo que la app hace mejor dentro del iPhone que en Safari. Se carga antes que
 // el código de la web y se engancha a lo que esta ya usa, así index.html casi
 // no sabe si está en una app.
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Browser } from '@capacitor/browser';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
@@ -64,6 +64,25 @@ if (Capacitor.isNativePlatform()) {
   // Si iOS cerró la app a mitad de un descanso, el aviso ya no tiene dueño. Al
   // recuperar el entreno se vuelve a poner.
   enOrden(quitar);
+
+  // El entreno en la pantalla bloqueada (EntrenoPlugin.swift). Se manda cada
+  // cambio; si allí se ha pulsado algo que aquí no consta, lo devuelve y manda.
+  const Entreno = registerPlugin('Entreno');
+  let ultimaFoto = '';
+  window.nativoEntreno = (foto) => {
+    const json = foto ? JSON.stringify(foto) : '';
+    if (foto && json === ultimaFoto) return;
+    ultimaFoto = json;
+    if (!foto) { Entreno.quitar().catch(callar); return; }
+    Entreno.poner({ json }).then((r) => {
+      if (r.json) { ultimaFoto = ''; window.appTraerEntreno?.(JSON.parse(r.json)); }
+    }).catch(() => { ultimaFoto = ''; });
+  };
+  window.nativoEntrenoLeer = async () => {
+    const { json } = await Entreno.leer();
+    return json ? JSON.parse(json) : null;
+  };
+  Entreno.addListener('cambio', ({ json }) => { ultimaFoto = ''; window.appTraerEntreno?.(JSON.parse(json)); });
 
   // YouTube no deja incrustar sus vídeos en una app sin dirección web propia
   window.nativoVideo = (url) => { Browser.open({ url }).catch(callar); };

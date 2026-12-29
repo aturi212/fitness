@@ -49,6 +49,8 @@ cambiar('el service worker', "navigator.serviceWorker.register('./sw.js').catch(
 cambiar('el primer script', '<script src="./data/exercises.js"></script>',
   '<script src="./nativo.js"></script>\n<script src="./data/exercises.js"></script>');
 if (process.env.DIAGNOSTICO) {
+  cambiar('startSession', '  function startSession(routineId) {',
+    '  window.__empezar = (id) => startSession(id);\n  function startSession(routineId) {');
   await build({ ...paquete, format: 'iife', entryPoints: [join(aqui, 'diagnostico.js')], outfile: join(www, 'diagnostico.js') });
   cambiar('el cierre', '</body>', '<script src="./diagnostico.js"></script>\n</body>');
 }
