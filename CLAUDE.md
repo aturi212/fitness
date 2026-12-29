@@ -37,7 +37,7 @@ de sus reemplazos, falla a propósito.
 - **Apple Salud** (`SaludPlugin.swift`, `syncSalud()` en `index.html`): se lee al
   abrir la app y al volver a ella; guarda allí los entrenos. A la cuenta solo
   suben peso, pasos y horas de sueño (`daily_metrics`); el detalle de las noches
-  y lo demás se queda en el móvil. Lo puesto a mano manda sobre Salud. Un tipo de
+  y lo demás se queda en el móvil. Un peso puesto a mano manda sobre Salud. Un tipo de
   dato nuevo va en `pedir` y en `SALUD_FILAS`, y hay que volver a pedir permiso
   (`SALUD_KEY`, ahora `'2'`).
 - **Puntuación de sueño**: es nuestra (`puntosSueno`); Apple no deja leer la suya.

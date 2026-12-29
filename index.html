@@ -1432,7 +1432,9 @@
 
 
       <!-- Progresión: la de los entrenos o la física, una cada vez -->
+      <i class="tr-fill" aria-hidden="true"></i>
       <div class="seg seg-mini prog-tabs" id="progSwitch"></div>
+      <i class="tr-fill" aria-hidden="true"></i>
       <div id="statsCards">
 
 
@@ -1927,8 +1929,7 @@
         .nw-row.today .nw-day { color: var(--accent); }
         .nw-row.future { opacity: .4; }
         .nw-bar { flex: 1; display: flex; gap: 3px; height: 14px; }
-        .nw-no { font: 400 13px/14px var(--f-ui); color: var(--dim); }
-        .nw-seg { flex: 1; background: var(--bg-elev-2, #151514); border-radius: 4px; overflow: hidden; }
+        .nw-seg { flex: 1; background: var(--line-2); border-radius: 4px; overflow: hidden; }
         .nw-fill { height: 100%; border-radius: 4px; }
         .wm-legend { flex-direction: row; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
 
@@ -2216,21 +2217,16 @@
     </div>
   </div>
 
-  <!-- Apuntar pasos o sueño de un día -->
-  <div class="coach-sheet pop-sheet" id="logMetricSheet" aria-hidden="true">
+  <!-- Detalle de una noche y objetivo de pasos -->
+  <div class="coach-sheet pop-sheet" id="smSheet" aria-hidden="true">
     <div class="dock-back" data-close></div>
-    <div class="dock-sheet" role="dialog" aria-label="Apuntar">
+    <div class="dock-sheet" role="dialog" aria-labelledby="smTitulo">
       <div class="dock-head">
-        <span class="label" id="lmTitle">Apuntar</span>
+        <span class="label" id="smTitulo"></span>
         <span class="dock-hint"></span>
-        <button type="button" class="btn-icon" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        <button type="button" class="btn-icon" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
-      <div class="pop-body lm-body">
-        <label class="lm-row">Día <input type="date" id="lmDate"></label>
-        <label class="lm-row"><span id="lmLabel">Valor</span> <input type="number" id="lmValue" inputmode="decimal"></label>
-        <div class="ns-status" id="lmStatus"></div>
-        <button type="button" class="btn btn--primary" id="lmSave">Guardar</button>
-      </div>
+      <div class="pop-body" id="smCuerpo"></div>
     </div>
   </div>
 
@@ -8293,7 +8289,7 @@ function renderNutriWeekly() {
     const cls = 'nw-row' + (dateIso === today ? ' today' : '') + (dateIso > today ? ' future' : '');
     return `<div class="${cls}">
       <div class="nw-day">${name.slice(0, 1)}<small>${String(+fmt(dateIso).split(' ')[0]).padStart(2, '0')}</small></div>
-      <div class="nw-bar">${dayMeals.length || dateIso >= today ? segs : '<span class="nw-no">Sin registrar</span>'}</div>
+      <div class="nw-bar">${segs}</div>
       <span class="nw-kcal">${dayMeals.length ? Math.round(totals.kcal) : '—'}</span>
     </div>`;
   }).join('');
@@ -11733,14 +11729,10 @@ const nivelSueno = (p) => (p > 80 ? 'v' : p > 60 ? 'a' : 'r');   // los cortes d
 // </sueno>
 
 const SUENO_KEY = 'fitness_sueno_v1';           // detalle de cada noche, solo en este móvil
-const MANO_KEY = 'fitness_diarias_mano_v1';     // lo apuntado a mano: Salud no lo pisa
 const OBJ_PASOS_KEY = 'fitness_pasos_obj_v1';
 const SALUD_KEY = 'fitness_salud_v1';           // '1' = solo peso (versión 16); '2' = todo
 const SALUD_RES_KEY = 'fitness_salud_resumen_v1';
 const leerJson = (k, si) => { try { return JSON.parse(localStorage.getItem(k)) ?? si; } catch { return si; } };
-const marcarMano = (dia, campo) => {
-  localStorage.setItem(MANO_KEY, JSON.stringify([...new Set([...leerJson(MANO_KEY, []), `${dia}:${campo}`])].slice(-200)));
-};
 const objPasos = () => leerJson(OBJ_PASOS_KEY, 10000);
 const saludConectada = () => !!window.nativoSalud && localStorage.getItem(SALUD_KEY) === '2';
 
@@ -11782,42 +11774,79 @@ function pintarDiarias() {
   };
   const letras = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
   const boton = (d, i, sel, dentro, di) => `<button type="button" class="sm-dia${d.iso === sel ? ' sel' : ''}" data-sm-dia="${d.iso}" aria-label="${letras[i]}: ${di}"${d.iso > hoy ? ' disabled' : ''}>${dentro}<small>${d.letra}</small></button>`;
-  const pie = (campo, sel, izq) => `<div class="sm-pie">${izq}${window.nativoSalud && !saludConectada()
-    ? '<button type="button" class="sec-link" data-sm-salud>Conectar Apple Salud</button>'
-    : `<button type="button" class="sec-link" data-sm-log="${campo}" data-dia="${sel}">Apuntar a mano</button>`}</div>`;
-
+  // Sin Salud no hay de dónde sacarlos: en el iPhone se ofrece conectar
+  const sinSalud = saludConectada() ? '' : window.nativoSalud
+    ? '<button type="button" class="sm-pildora" data-sm-salud>Conectar Apple Salud</button>'
+    : '<p class="sm-nota">Llega de Apple Salud, con la app de iPhone.</p>';
   // Sueño
   const noches = Object.fromEntries(dias.map((d) => [d.iso, nocheDe(d.iso)]));
   const sN = elegido((k) => noches[k]), n = noches[sN], niv = n && nivelSueno(n.p);
-  const conSueno = Object.values(noches).filter(Boolean);
   $('sleepBody').innerHTML = `<div class="sm-top"><span class="sm-num ${niv || ''}">${n ? n.p : '–'}</span>
       <span class="sm-est ${niv || ''}">${n ? SUENO_TXT[niv][0] : 'Sin datos'}</span>${nav}</div>
     <div class="sm-sem">${dias.map((d, i) => { const x = noches[d.iso];
       return boton(d, i, sN, `<span class="sm-pt ${x ? nivelSueno(x.p) : ''}">${x ? x.p : '–'}</span>`, x ? `${x.p} puntos` : 'sin datos'); }).join('')}</div>
-    <p class="sm-txt">${n ? `${horasTxt(n.h)}${n.inicio ? ` · de ${horaDe(n.inicio)} a ${horaDe(n.fin)}` : ''}${n.veces ? ` · ${n.veces} ${n.veces === 1 ? 'interrupción' : 'interrupciones'}` : ''}<br>${SUENO_TXT[niv][1]}`
-      : 'Todavía no hay sueño de este día.'}</p>
-    ${pie('sleep_h', sN, conSueno.length ? `<span>Media <b>${horasTxt(conSueno.reduce((a, x) => a + x.h, 0) / conSueno.length)}</b></span>` : '')}`;
+    ${sinSalud ? `<div class="sm-pie">${sinSalud}</div>` : ''}`;
 
   // Pasos
   const obj = objPasos(), pasos = (k) => datos.find((x) => x.date === k)?.steps ?? null;
   const sP = elegido((k) => pasos(k) != null), v = pasos(sP);
-  const cumplidos = dias.filter((d) => pasos(d.iso) >= obj).length;
   const VUELTA = 2 * Math.PI * 17;
   $('stepsBody').innerHTML = `<div class="sm-top"><span class="sm-num">${v != null ? miles(v) : '–'}<small>${v != null ? 'pasos' : ''}</small></span>${nav}</div>
     <div class="sm-sem">${dias.map((d, i) => { const x = pasos(d.iso), q = Math.min(1, (x || 0) / obj);
       return boton(d, i, sP, `<span class="sm-aro${q >= 1 ? ' v' : ''}"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17"/>${q > 0 ? `<circle class="lleno" cx="20" cy="20" r="17" stroke-dasharray="${(q * VUELTA).toFixed(1)} ${VUELTA.toFixed(1)}"/>` : ''}</svg></span>`,
         x != null ? `${miles(x)} pasos` : 'sin datos'); }).join('')}</div>
-    <p class="sm-txt">${v == null ? 'Todavía no hay pasos de este día.' : v >= obj ? 'Objetivo cumplido.' : `Te faltan ${miles(obj - v)} para tu objetivo.`}${cumplidos ? `<br>${cumplidos} ${cumplidos === 1 ? 'día cumplido' : 'días cumplidos'} esta semana.`.replace('esta semana', smAtras ? 'esa semana' : 'esta semana') : ''}</p>
-    ${pie('steps', sP, `<button type="button" class="sm-obj" data-sm-obj="-1000" aria-label="Bajar el objetivo">−</button><span>Objetivo <b>${miles(obj)}</b></span><button type="button" class="sm-obj" data-sm-obj="1000" aria-label="Subir el objetivo">+</button>`)}`;
+    <div class="sm-pie">${sinSalud && window.nativoSalud ? sinSalud : `<button type="button" class="sm-pildora" data-sm-obj>Objetivo<b>${miles(obj)}</b></button>`}</div>`;
+}
+const smSheet = $('smSheet');
+smSheet.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => cerrarHoja(smSheet)));
+function abrirNoche(iso) {
+  const n = nocheDe(iso);
+  if (!n) return;
+  const niv = nivelSueno(n.p);
+  const media = semanaSm().map((d) => nocheDe(d.iso)).filter(Boolean);
+  const filas = [
+    ['Dormido', horasTxt(n.h)],
+    n.inicio && ['Te dormiste', horaDe(n.inicio)],
+    n.fin && ['Te despertaste', horaDe(n.fin)],
+    n.despierto != null && ['Despierto', `${n.despierto} min`],
+    n.veces != null && ['Interrupciones', n.veces],
+    ['Media de la semana', horasTxt(media.reduce((a, x) => a + x.h, 0) / media.length)],
+  ].filter(Boolean);
+  const [a, m, d] = iso.split('-').map(Number);
+  $('smTitulo').textContent = new Date(a, m - 1, d).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('smCuerpo').innerHTML = `<div class="sm-det"><div class="sm-top"><span class="sm-num ${niv}">${n.p}</span><span class="sm-est ${niv}">${SUENO_TXT[niv][0]}</span></div>
+      <p>${SUENO_TXT[niv][1]}</p></div>
+    <div class="sa-lista">${filas.map(([t, v]) => `<div class="sa-fila"><span>${t}</span><b>${v}</b></div>`).join('')}</div>`;
+  abrirHoja(smSheet);
+}
+function abrirObjetivo() {
+  $('smTitulo').textContent = 'Objetivo de pasos';
+  $('smCuerpo').innerHTML = `<form id="objForm"><div class="sm-objs"><button type="button" data-paso="-500" aria-label="Quitar 500">−</button>
+      <input id="objValor" inputmode="numeric" aria-label="Pasos al día" value="${miles(objPasos())}">
+      <button type="button" data-paso="500" aria-label="Sumar 500">+</button></div>
+    <button type="submit" class="btn btn--primary">Guardar</button></form>`;
+  const campo = $('objValor');
+  const valor = () => Math.max(1000, Math.min(50000, Number(campo.value.replace(/\D/g, '')) || objPasos()));
+  $('objForm').addEventListener('click', (e) => {
+    const p = Number(e.target.closest('[data-paso]')?.dataset.paso);
+    if (p) campo.value = miles(Math.max(1000, Math.min(50000, valor() + p)));
+  });
+  $('objForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    localStorage.setItem(OBJ_PASOS_KEY, String(valor()));
+    campo.blur();
+    pintarDiarias();
+    cerrarHoja(smSheet);
+  });
+  abrirHoja(smSheet);
 }
 ['sleepBody', 'stepsBody'].forEach((id) => $(id).addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  const { smSem, smDia: dia, smObj, smLog } = b.dataset;
+  const { smSem, smDia: dia } = b.dataset;
   if (smSem) { smAtras = Math.max(0, Math.min(SM_MAX, smAtras + Number(smSem))); smDia = null; }
-  else if (dia) smDia = dia;
-  else if (smObj) localStorage.setItem(OBJ_PASOS_KEY, String(Math.max(1000, Math.min(50000, objPasos() + Number(smObj)))));
-  else if (smLog) { apuntarDia(smLog, b.dataset.dia); return; }
+  else if (dia) { smDia = dia; if (id === 'sleepBody') abrirNoche(dia); }
+  else if ('smObj' in b.dataset) { abrirObjetivo(); return; }
   else if ('smSalud' in b.dataset) { conectarSalud(); return; }
   pintarDiarias();
 }));
@@ -11853,9 +11882,8 @@ async function leerSalud() {
   await window.appPesoSalud(30);
   const noches = nochesDe(tramos);
   localStorage.setItem(SUENO_KEY, JSON.stringify(noches));
-  const lista = loadDiarias(), mano = new Set(leerJson(MANO_KEY, [])), cambian = new Set();
+  const lista = loadDiarias(), cambian = new Set();
   const poner = (date, campo, v) => {
-    if (mano.has(`${date}:${campo}`)) return;
     let f = lista.find((x) => x.date === date);
     if (!f) lista.push(f = { date, steps: null, sleep_h: null });
     if (f[campo] == null || Number(f[campo]) !== v) { f[campo] = v; cambian.add(f); }
@@ -11893,38 +11921,7 @@ function pintarSalud() {
   $('saludBtn').addEventListener('click', () => (si ? syncSalud() : conectarSalud()));
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { syncSalud(); pintarDiarias(); } });
-// Apuntar el dato de un día
-const logMetricSheet = $('logMetricSheet');
-let lmCampo = 'steps';
-function apuntarDia(campo, dia) {
-  lmCampo = campo;
-  const pasos = lmCampo === 'steps';
-  $('lmTitle').textContent = pasos ? 'Pasos' : 'Sueño';
-  $('lmLabel').textContent = pasos ? 'Pasos' : 'Horas dormidas';
-  $('lmValue').step = pasos ? '1' : '0.25';
-  $('lmValue').placeholder = pasos ? '8500' : '7,5';
-  $('lmValue').value = '';
-  $('lmDate').value = dia;
-  $('lmDate').max = isoDia(new Date());
-  $('lmStatus').textContent = diariasActivas ? '' : 'Todavía no se puede guardar: falta activar la base de datos.';
-  abrirHoja(logMetricSheet);
-}
-logMetricSheet.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => cerrarHoja(logMetricSheet)));
-$('lmSave').addEventListener('click', async () => {
-  const v = Number(String($('lmValue').value).replace(',', '.'));
-  if (!Number.isFinite(v) || v < 0) { $('lmStatus').textContent = 'Escribe un número.'; return; }
-  const fila = { date: $('lmDate').value || isoDia(new Date()), [lmCampo]: lmCampo === 'steps' ? Math.round(v) : v };
-  const btn = $('lmSave'); btn.disabled = true;
-  try {
-    const { error } = await sb.from('daily_metrics').upsert(fila, { onConflict: 'user_id,date' });
-    if (error) throw error;
-    marcarMano(fila.date, lmCampo);   // lo puesto a mano manda sobre Salud
-    await pullDailyMetrics();
-    cerrarHoja(logMetricSheet);
-  } catch (err) {
-    $('lmStatus').textContent = 'No se ha podido guardar: ' + String(err?.message || err);
-  } finally { btn.disabled = false; }
-});
+
 pintarDiarias();
 calSheet.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => cerrarHoja(calSheet)));
 
@@ -12138,13 +12135,14 @@ boot(false);
   #statsCards { display: grid; }
   #statsCards > [data-sec] { grid-area: 1 / 1; min-width: 0; margin: 0; }
   #statsCards > [data-sec][hidden] { display: block !important; visibility: hidden; }
+  #statsCards > .sm-card[hidden] { display: flex !important; }
   #statsCards > [data-sec][hidden] .prog-info { display: none; }
   /* El selector ya dice qué progresión es: fuera el título repetido de la tarjeta */
   #statsCards [data-sec] > .prog-head > .label { display: none; }
   .sec-link { margin-left: auto; padding: 6px 2px; color: var(--text); font: 600 13px/1 var(--f-ui); background: none; border: 0; }
   .prog-head .sec-link { margin-left: auto; }
   #statsCards > [data-sec="carrera"][hidden] { display: none !important; }   /* es la más alta: no marca el hueco */
-  .prog-tabs { margin: 14px 0 12px !important; }
+  .prog-tabs { margin: 0 !important; }
   .prog-tabs .seg-btn { flex: 1 1 auto !important; height: 36px; padding: 0 6px !important; }
   /* Sueño y pasos */
   .sm-top { display: flex; align-items: flex-end; gap: 12px; }
@@ -12155,12 +12153,12 @@ boot(false);
   .sm-nav button { width: 34px; height: 34px; display: grid; place-items: center; color: var(--text); }
   .sm-nav button[disabled] { opacity: .25; }
   .sm-nav svg { width: 15px; height: 15px; }
-  .sm-sem { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 18px 0 14px; }
-  .sm-dia { display: grid; justify-items: center; gap: 8px; padding: 0; color: var(--text); }
+  .sm-sem { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .sm-dia { display: grid; grid-template-rows: 1fr auto; align-items: center; justify-items: center; gap: 8px; padding: 0; color: var(--text); }
   .sm-dia small { font: 700 10.5px/1 var(--f-mono); color: var(--dim); }
   .sm-dia.sel small { color: var(--text); }
   .sm-dia[disabled] { opacity: .35; }
-  .sm-pt { width: 100%; height: 52px; display: grid; place-items: center; border-radius: 12px; border: 1.5px solid transparent; background: var(--s3);
+  .sm-pt { width: 100%; height: 100%; min-height: 64px; display: grid; place-items: center; border-radius: 12px; border: 1.5px solid transparent; background: var(--s3);
     font: 800 15px/1 var(--f-mono); color: var(--dim); }
   .sm-dia.sel .sm-pt { border-color: currentColor; }
   .sm-pt.v { background: rgba(127,176,105,.16); color: var(--verde); }
@@ -12173,14 +12171,19 @@ boot(false);
   .sm-aro .lleno { stroke: var(--text); stroke-linecap: round; }
   .sm-aro.v .lleno { stroke: var(--verde); }
   .sm-dia.sel .sm-aro::after { content: ''; position: absolute; inset: 41%; border-radius: 50%; background: var(--text); }
-  .sm-txt { margin: 0; min-height: 38px; font-size: 13.5px; line-height: 1.4; color: var(--muted); }
-  .sm-pie { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font: 500 13.5px/1 var(--f-ui); color: var(--muted); }
-  .sm-pie b { font: 700 14px/1 var(--f-mono); color: var(--text); }
-  .sm-pie .sec-link { min-height: 36px; }
-  .sm-obj { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line-3); color: var(--text); font: 500 18px/1 var(--f-ui); }
-  .lm-body { display: flex; flex-direction: column; gap: 12px; }
-  .lm-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--dim); }
-  .lm-row input { width: 170px; background: var(--s3); border: 1px solid var(--line); color: var(--text); border-radius: 12px; padding: 11px 13px; font: 400 16px/1.2 var(--f-ui); }
+  .sm-card { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+  .sm-pie { display: flex; justify-content: center; }
+  .sm-pildora { min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--line-3); color: var(--muted); font: 500 14px/1 var(--f-ui); }
+  .sm-pildora b { margin-left: 6px; font: 700 14px/1 var(--f-mono); color: var(--text); }
+  .sm-nota { margin: 0; text-align: center; font-size: 13.5px; line-height: 1.4; color: var(--dim); }
+  .sm-det { margin: 0 0 14px; }
+  .sm-det .sm-top { margin-bottom: 8px; }
+  .sm-det p { margin: 0 0 8px; font-size: 14.5px; line-height: 1.45; color: var(--muted); }
+  .sm-objs { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 6px 0 20px; }
+  .sm-objs button { width: 56px; height: 56px; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--line-3); color: var(--text); font: 400 26px/1 var(--f-ui); }
+  .sm-objs input { flex: 1; min-width: 0; width: 100%; border: 0; background: none; text-align: center; color: var(--text); font: 800 40px/1.1 var(--f-mono); letter-spacing: -.03em; }
+  .sm-objs input:focus { outline: none; }
+  #smCuerpo .btn { width: 100%; }
   #calSheetSlot .cal-card-head .label { visibility: hidden; }
 
   /* ═══ Ronda 5 (Adrián, 9-nov) ═══ */
@@ -12241,7 +12244,10 @@ boot(false);
   [data-screen="trainer"].active > * { flex-shrink: 0; }
   .tr-fill { display: block; flex: 1 1 0; max-height: 28px; }
   /* v59: arriba más compacto (título → Progresión → gráfica) */
-  [data-screen="trainer"] #trainerTitle { margin-bottom: 8px; }
+  [data-screen="trainer"] #trainerTitle { margin-bottom: 0; }
+  /* El mismo hueco entre todos los bloques: 16 px y lo que sobre, a partes iguales */
+  [data-screen="trainer"] .tr-fill { min-height: 16px; }
+  [data-screen="trainer"] .tr-tiles, [data-screen="trainer"] .tr-row { margin-top: 0; }
   #progChart, #bodyChart { height: 132px; }
   .tt-ico { width: 22px; height: 22px; margin-bottom: 10px; color: var(--hot-text); }
   .tt-n { font: 600 16px/1.2 var(--f-ui); }
@@ -12721,17 +12727,14 @@ boot(false);
   mini.setAttribute('aria-hidden', 'true');
   document.body.appendChild(mini);
   const tituloDe = (scr) => scr && (scr.dataset.screen === 'home' ? $('#homeTitle', scr) : $('.scr-title', scr));
-  let base = new WeakMap();
   function titulos() {
     const scr = $('.screen.active');
     const t = tituloDe(scr);
     $$('.screen:not(.active) .scr-title, .screen:not(.active) #homeTitle').forEach((x) => { x.style.transform = ''; x.style.opacity = ''; });
     if (!t) return;
-    if (!base.has(t)) { t.style.transform = ''; base.set(t, getComputedStyle(t).transform); }
-    const b = base.get(t);
     const y = Math.max(0, window.scrollY);
     const k = Math.min(1, y / 150);
-    t.style.transform = `translate3d(0, ${(y * 0.35).toFixed(1)}px, 0) scale(${(1 - 0.16 * k).toFixed(3)}) ${b === 'none' ? '' : b}`;
+    t.style.transform = `translate3d(0, ${(y * 0.35).toFixed(1)}px, 0) scale(${(1 - 0.16 * k).toFixed(3)})`;
     t.style.opacity = String(1 - 0.85 * k);
     // Home ya tiene su cabecera compacta; Entreno y Nutri usan esta
     const usarMini = scr.dataset.screen !== 'home' && y > 110;
