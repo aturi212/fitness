@@ -52,8 +52,12 @@ async function entreno() {
   await espera(1500);
   r.appTrasSeguir = app();
   window.nativoEntreno(null);
-  await espera(1000);
-  r.quitado = await probar({});
+  // iOS la da por quitada a su ritmo: en un simulador atascado tarda más de un segundo
+  for (let i = 0; i < 10; i++) {
+    await espera(1000);
+    r.quitado = await probar({});
+    if (!r.quitado.vivas) break;
+  }
   // Otro, que se queda puesto para la captura de la isla
   window.__empezar('prueba');
   await espera(6000);
