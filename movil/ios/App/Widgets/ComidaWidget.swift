@@ -9,7 +9,7 @@ struct Momento: TimelineEntry {
 
 struct Horario: TimelineProvider {
     private static let ejemplo = VistaDia(
-        dia: .init(estado: "toca", nombre: "Torso", corto: "6 ejercicios", largo: "6 ejercicios · 18 series"),
+        dia: .init(estado: "toca", nombre: "Torso", corto: "A las 18:30", largo: "A las 18:30"),
         comida: [0.62, 0.45, 0.38, 0.5], sueno: 84, pasos: 6420, objetivo: 10000)
 
     func placeholder(in context: Context) -> Momento { Momento(date: Date(), v: Self.ejemplo) }
@@ -57,7 +57,7 @@ struct ComidaVista: View {
                 Rueda(comida: v.comida).padding(12)
             }
         }
-        .containerBackground(for: .widget) { Color.fondo }
+        .containerBackground(for: .widget) { FondoComida() }
         .widgetURL(URL(string: "io.github.aturi212.fitness://comida"))
         .accessibilityLabel("Apuntar comida")
     }

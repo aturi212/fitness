@@ -59,7 +59,7 @@ async function entreno() {
     r.quitado = await probar({});
     if (!r.quitado.vivas) break;
   }
-  r.widgets = await probar({ widgets: JSON.stringify({ ...window.appFotoWidgets(), comida: [0.62, 0.45, 0.38, 0.5], sueno: 84, pasos: 6420 }) });
+  r.widgets = await probar({ widgets: JSON.stringify({ ...window.appFotoWidgets(), dias: { [window.appFotoWidgets().fecha]: { estado: 'toca', nombre: 'Torso', corto: 'A las 18:30', largo: 'A las 18:30' } }, comida: [0.62, 0.45, 0.38, 0.5], sueno: 84, pasos: 6420 }) });
   // Otro, que se queda puesto para la captura de la isla
   window.__empezar('prueba');
   await espera(6000);

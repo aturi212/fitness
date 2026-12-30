@@ -2216,6 +2216,7 @@
           <span class="tag">AHORA</span>
           <span class="vals" id="progTicker"></span>
         </div>
+        <div id="mpSemana" hidden></div>
         <div class="mp-sub"><span class="label">Bloques</span><span class="data-sm" id="planCount"></span></div>
         <div id="planBlocks"></div>
       </div>
@@ -4794,7 +4795,47 @@
   }
 
   // ===== §8.8 · Chat › Programa: el plan macro como línea de tiempo =====
+  // La semana base, con la hora de cada entreno (goals.horas, por día: { 1: '18:30' })
+  const horaDe = (dow) => (window.ROUTINES.goals || {}).horas?.[dow] || '';
+  function renderSemana() {
+    const el = document.getElementById('mpSemana');
+    const dias = [1, 2, 3, 4, 5, 6, 0].map((d) => [d, window.ROUTINES.routines[window.ROUTINES.weeklySchedule?.[d]]]);
+    el.hidden = !dias.some(([, r]) => r);
+    if (el.hidden || el.contains(document.activeElement)) return;   // no quitarle la rueda de la hora de las manos
+    el.innerHTML = '<div class="mp-sub"><span class="label">Semana</span></div>' + dias.map(([d, r]) => `<div class="mp-dia${r ? '' : ' off'}">
+      <span>${['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'][d]}</span><b>${r ? escG(r.name) : 'Descanso'}</b>
+      ${r ? `<label class="mp-hora${horaDe(d) ? ' on' : ''}"><i>${horaDe(d) || 'Hora'}</i><input type="time" data-dia="${d}" value="${escG(horaDe(d))}" aria-label="Hora del entreno"></label>` : ''}</div>`).join('') + '<p class="auth-err" id="mpHoraErr"></p>';
+  }
+  let horaAntes = null, horaCola = Promise.resolve();
+  document.getElementById('mpSemana').addEventListener('change', (e) => {
+    const dow = e.target.dataset.dia;
+    if (dow == null) return;
+    const hora = e.target.value;
+    // El iPhone avisa a cada giro de la rueda: se guarda al parar. Otro día, otra cuenta.
+    if (horaAntes?.dow !== dow) horaAntes = { dow, h: horaDe(dow), t: 0 };
+    const cambio = horaAntes;
+    document.getElementById('mpHoraErr').textContent = '';
+    const poner = (h) => {
+      const horas = { ...(window.ROUTINES.goals || {}).horas };
+      if (h) horas[dow] = h; else delete horas[dow];
+      window.ROUTINES.goals = { ...window.ROUTINES.goals, horas };
+      const caja = e.target.closest('.mp-hora');
+      caja.classList.toggle('on', !!h);
+      caja.querySelector('i').textContent = h || 'Hora';
+      e.target.value = h;
+      window.appWidgets?.();
+    };
+    poner(hora);
+    clearTimeout(cambio.t);
+    cambio.t = setTimeout(async () => {
+      if (horaAntes === cambio) horaAntes = null;
+      horaCola = horaCola.then(() => window.cloudHora?.(dow, hora));   // de una en una: cada una lee y escribe el plan
+      if (!(await horaCola)) { poner(cambio.h); document.getElementById('mpHoraErr').textContent = 'No se ha podido guardar. Revisa la conexión.'; }
+    }, 700);
+  });
+
   function renderProgramTab() {
+    renderSemana();
     const planBlocks = document.getElementById('planBlocks');
     if (!planBlocks) return;
     const macro = window.ROUTINES.plan;
@@ -7580,9 +7621,9 @@
     }
     if (hecho) return { estado: 'hecho', nombre: window.ROUTINES.routines[hecho.routineId]?.name || r?.name || 'Entreno', corto: luego, largo: luego };
     if (!r) return { estado: 'descanso', nombre: 'Descanso', corto: luego, largo: luego };
-    const n = r.exercises.length, series = r.exercises.reduce((a, e) => a + (e.sets || 0), 0);
-    const corto = `${n} ejercicio${n === 1 ? '' : 's'}`;
-    return { estado: 'toca', nombre: r.name, corto, largo: `${corto} · ${series} series` };
+    const hora = horaDe(d.getDay());   // sin hora puesta, el widget enseña solo el nombre
+    const texto = hora ? `A las ${hora}` : '';
+    return { estado: 'toca', nombre: r.name, corto: texto, largo: texto };
   };
 
   // ¿Ese día cuenta como día de entreno? Lo usa Nutrición para elegir entre
@@ -7672,6 +7713,18 @@ async function pushExNoteNow(item) {
   });
   if (error) throw error;
 }
+// La hora de un día se guarda en los objetivos del plan. Se leen justo antes: el
+// Coach también escribe ahí y no hay que pisarle lo suyo.
+window.cloudHora = async (dow, hora) => {
+  try {
+    const { data: p, error } = await sb.from('plan').select('id, goals').eq('status', 'active').limit(1).maybeSingle();
+    if (error || !p) return false;
+    const horas = { ...(p.goals || {}).horas };
+    if (hora) horas[dow] = hora; else delete horas[dow];
+    const { error: e2 } = await sb.from('plan').update({ goals: { ...p.goals, horas } }).eq('id', p.id);
+    return !e2;
+  } catch { return false; }
+};
 window.cloudPushExNote = (item) => {
   pushExNoteNow(item).catch(() => window.fitnessEnqueue(item));
 };
@@ -11997,6 +12050,7 @@ window.appFotoWidgets = () => {
     comida: NUTRI_MACROS.map((m) => Math.min(1, Math.round((totales[m.k] || 0) / (metas[m.k] || 1) * 100) / 100)),
     sueno: nocheDe(fecha)?.p ?? null, pasos: loadDiarias().find((x) => x.date === fecha)?.steps ?? null };
 };
+window.appWidgets = pintarWidgets;
 function pintarWidgets() {
   if (!window.nativoWidgets) return;
   clearTimeout(pintarWidgets.t);   // sin variable aparte: se llama antes de llegar aquí
@@ -12434,6 +12488,16 @@ boot(false);
   .mp-sheet #progPane .prog-ticker { display: none; }
   .mp-sub { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; }
   .mp-sub .data-sm { margin-left: auto; }
+  #mpSemana { margin-bottom: 24px; }
+  .mp-dia { display: flex; align-items: center; gap: 14px; min-height: 48px; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .mp-dia > span { width: 32px; color: var(--dim); font-size: 13px; }
+  .mp-dia > b { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mp-dia.off > b { color: var(--dim); font-weight: 400; }
+  .mp-hora { position: relative; padding: 7px 14px; border-radius: 99px; background: var(--s3); color: var(--dim); font-size: 14px; }
+  .mp-hora i { font-style: normal; }
+  .mp-hora.on { color: var(--text); }
+  .mp-hora input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; }
+  .mp-hora input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; }
   .mp-sheet #planBlocks { margin-bottom: 26px; }
   .mp-sheet .seg { margin-bottom: 14px !important; }
   .seg-mini .seg-btn, .seg .seg-btn { border-radius: 999px; }

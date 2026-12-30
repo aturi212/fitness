@@ -118,7 +118,7 @@ class EntrenoPlugin: CAPPlugin, CAPBridgedPlugin {
             // Los widgets de inicio, dibujados con lo que manda la web
             if let json = call.getString("widgets"), let f = try? JSONDecoder().decode(FotoWidgets.self, from: Data(json.utf8)) {
                 let v = f.ver(f.fecha)
-                Self.imagen(Rueda(comida: v.comida).padding(12).frame(width: 170, height: 170), "v6-comida")
+                Self.imagen(Rueda(comida: v.comida).padding(12).frame(width: 170, height: 170).background(FondoComida()), "v6-comida")
                 Self.imagen(EntrenoHoy(v: v).padding(15).frame(width: 170, height: 170), "v7-entreno")
                 Self.imagen(GeneralVista(v: v).frame(width: 364, height: 170), "v8-general")
                 datos["widgets"] = v.dia?.estado ?? "sin día"

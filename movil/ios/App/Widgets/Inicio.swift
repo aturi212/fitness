@@ -11,7 +11,7 @@ struct FotoWidgets: Codable, Equatable {
     struct Dia: Codable, Equatable {
         var estado: String      // toca · descanso · hecho
         var nombre: String
-        var corto: String       // «6 ejercicios», «Mañana, pierna»
+        var corto: String       // «A las 18:30», «Mañana: Pierna» o nada
         var largo: String       // lo mismo, para el ancho
     }
     var dias: [String: Dia]     // de hoy a dentro de una semana
@@ -112,13 +112,16 @@ struct Aro: View {
     let q: Double
     let color: Color
     let grosor: CGFloat
+    var claro: Color?       // hacia dónde se aclara el trazo
     var fondo = Color(red: 38 / 255, green: 36 / 255, blue: 33 / 255)
     var body: some View {
         ZStack {
             Circle().stroke(fondo, lineWidth: grosor)
             if q > 0 {
                 Circle().trim(from: 0, to: min(1, q))
-                    .stroke(color, style: StrokeStyle(lineWidth: grosor, lineCap: .round))
+                    // El degradado va antes del giro: arriba en color, abajo claro
+                    .stroke(LinearGradient(colors: [color, claro ?? color], startPoint: .topTrailing, endPoint: .bottomLeading),
+                            style: StrokeStyle(lineWidth: grosor, lineCap: .round))
                     .rotationEffect(.degrees(-90))
             }
         }
@@ -129,19 +132,25 @@ struct Aro: View {
 /// La rueda de Tu dieta, con el «+» en el centro
 struct Rueda: View {
     let comida: [Double]
-    private static let colores = [Color.rojo, Color(red: 242 / 255, green: 178 / 255, blue: 60 / 255),
-                                  Color(red: 94 / 255, green: 155 / 255, blue: 232 / 255),
-                                  Color(red: 53 / 255, green: 194 / 255, blue: 176 / 255)]
+    private static func rgb(_ h: Int) -> Color {
+        Color(red: Double(h >> 16 & 255) / 255, green: Double(h >> 8 & 255) / 255, blue: Double(h & 255) / 255)
+    }
+    private static let colores = [Color.rojo, rgb(0xF2B23C), rgb(0x5E9BE8), rgb(0x35C2B0)]
+    private static let claros = [rgb(0xE8473F), rgb(0xFFC860), rgb(0x86B8F7), rgb(0x5FE0CF)]
     var body: some View {
         GeometryReader { g in
-            let l = min(g.size.width, g.size.height), u = l / 156
+            let l = min(g.size.width, g.size.height), u = l / 157
             ZStack {
                 ForEach(0..<4, id: \.self) { i in
-                    Aro(q: comida.indices.contains(i) ? comida[i] : 0, color: Self.colores[i], grosor: 8 * u)
+                    Aro(q: comida.indices.contains(i) ? comida[i] : 0, color: Self.colores[i], grosor: 9 * u,
+                        claro: Self.claros[i], fondo: Self.colores[i].opacity(0.17))
                         .padding(CGFloat(i) * 12 * u)
                 }
-                Circle().fill(Color.hueso).frame(width: 54 * u, height: 54 * u)
-                Image(systemName: "plus").font(.system(size: 27 * u, weight: .bold)).foregroundStyle(Color.fondo)
+                Circle()
+                    .fill(RadialGradient(colors: [Self.rgb(0xE23A33), Self.rgb(0xB01A16)],
+                                         center: UnitPoint(x: 0.38, y: 0.28), startRadius: 0, endRadius: 46 * u))
+                    .frame(width: 54 * u, height: 54 * u)
+                Image(systemName: "plus").font(.system(size: 25 * u, weight: .bold)).foregroundStyle(.white)
             }
             .frame(width: l, height: l)
             .position(x: g.size.width / 2, y: g.size.height / 2)
@@ -149,6 +158,17 @@ struct Rueda: View {
         .aspectRatio(1, contentMode: .fit)
         .accessibilityElement()
         .accessibilityLabel("Apuntar comida")
+    }
+}
+
+/// Un resplandor cálido detrás de la rueda, casi negro
+struct FondoComida: View {
+    var body: some View {
+        ZStack {
+            Color.fondo
+            RadialGradient(colors: [Color(red: 35 / 255, green: 26 / 255, blue: 23 / 255), .fondo],
+                           center: .center, startRadius: 0, endRadius: 105)
+        }
     }
 }
 
@@ -190,7 +210,7 @@ struct EntrenoHoy: View {
             Spacer(minLength: 4)
             Text((v.dia?.nombre ?? "Hoy").uppercased()).font(.titular(ancho ? 37 : 33)).foregroundStyle(Color.hueso)
                 .lineLimit(2).minimumScaleFactor(0.5).lineSpacing(-4)
-            if let d = v.dia {
+            if let d = v.dia, !d.corto.isEmpty {
                 Text(ancho ? d.largo : d.corto).font(.texto(12)).foregroundStyle(Color.gris)
                     .lineLimit(1).minimumScaleFactor(0.75).padding(.top, 5)
             }
