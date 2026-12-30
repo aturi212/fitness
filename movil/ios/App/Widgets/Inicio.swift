@@ -179,7 +179,9 @@ struct SuenoPasos: View {
         return p > 80 ? .verde : p > 60 ? .ambar : .malo
     }
     private var pasos: String {
-        v.pasos.map { Int($0).formatted(.number.grouping(.always).locale(Locale(identifier: "es"))) } ?? "–"
+        // A mano: en español iOS no pone el punto hasta los 10.000
+        guard let n = v.pasos.map({ Int($0) }) else { return "–" }
+        return n < 1000 ? "\(n)" : "\(n / 1000)." + String(format: "%03d", n % 1000)
     }
     var body: some View {
         let q = (v.pasos ?? 0) / v.objetivo
