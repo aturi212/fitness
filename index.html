@@ -553,33 +553,6 @@
   .notes-input { width: 100%; margin-top: 10px; padding: 10px; background: var(--bg-elev-2); border: 1px solid var(--line); color: var(--text); border-radius: 10px; font-size: 13px; resize: none; }
   .notes-input:focus { outline: none; border-color: var(--accent); }
 
-  /* Ficha técnica del ejercicio (tabla exercise_guides): plegada por defecto */
-  .ex-guia { margin-top: 14px; border: 1px solid var(--line); border-radius: var(--r-4); background: var(--bg-elev-2); }
-  .ex-guia > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px;
-                       padding: 11px 13px; font: 600 9.5px/1 var(--f-mono); letter-spacing: .16em;
-                       text-transform: uppercase; color: var(--muted); }
-  .ex-guia > summary::-webkit-details-marker { display: none; }
-  .ex-guia > summary .rule { flex: 1; height: 1px; background: var(--line); }
-  .ex-guia > summary::after { content: '+'; font: 500 14px/1 var(--f-mono); color: var(--faint); }
-  .ex-guia[open] > summary::after { content: '−'; }
-  .guia { padding: 0 13px 13px; font-size: 13px; line-height: 1.5; color: var(--text); }
-  .guia-musc { margin: 0 0 10px; color: var(--muted); }
-  .guia-musc b { color: var(--text); font-weight: 600; }
-  .guia h4 { margin: 12px 0 5px; font: 600 9px/1 var(--f-mono); letter-spacing: .22em; text-transform: uppercase; color: var(--faint); }
-  .guia p { margin: 0; }
-  .guia ul { margin: 0; padding-left: 16px; }
-  .guia li { margin: 2px 0; }
-  .guia-fase { margin: 2px 0; }
-  .guia-fase b { font-weight: 600; }
-  .guia-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-  .guia-link { padding: 7px 10px; border-radius: var(--r-3); background: var(--s3); border: 1px solid var(--line-2);
-               color: var(--text); font: 500 11.5px/1.2 var(--f-ui); text-align: left; }
-  .guia-link span { display: block; font: 600 8.5px/1 var(--f-mono); letter-spacing: .16em; text-transform: uppercase;
-                    color: var(--faint); margin-bottom: 4px; }
-  .guia-aviso { margin-top: 12px; padding: 9px 11px; border-radius: var(--r-3); background: var(--hot-soft);
-                border: 1px solid var(--hot-line); color: var(--text); font-size: 12.5px; }
-  .guia-modal-body { overflow-y: auto; margin: 0 -2px; }
-  .guia-modal-body .guia { padding: 0 2px 4px; }
 
   .rest-timer {
     position: fixed; left: 18px; right: 18px; bottom: 24px;
@@ -2107,6 +2080,7 @@
       <div class="chat-input chat-locked" id="chatLocked" style="display:none">
         <button type="button" id="chatStartPlan">CREAR MI PLAN</button>
       </div>
+      <input type="file" id="comoFoto" accept="image/*" hidden>
       <form class="chat-input" id="chatForm">
         <textarea id="chatText" rows="1" placeholder="Pide un cambio…" autocomplete="off" enterkeyhint="send"></textarea>
         <button type="button" id="vozNo" class="voz-si" aria-label="Descartar lo dicho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -3146,22 +3120,6 @@
     </div>
   </div>
 
-  <!-- Ficha técnica de otro ejercicio (los enlaces «Más fácil», «Más difícil», «Sin material») -->
-  <div class="vid-modal" id="guideModal" aria-hidden="true">
-    <div class="vid-back" id="guideBack"></div>
-    <div class="vid-box" role="dialog" aria-modal="true" aria-labelledby="guideName">
-      <div class="vid-head">
-        <span class="label-sm">Técnica</span>
-        <span class="vid-name" id="guideName">—</span>
-        <button type="button" class="btn-icon" id="guideClose" aria-label="Cerrar la ficha">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <div class="guia-modal-body" id="guideBody"></div>
-      <button type="button" class="vid-out" id="guideVideo" hidden>▶ Ver vídeo</button>
-    </div>
-  </div>
-
   <!-- =========== SWAP BOTTOM SHEET =========== -->
   <div class="sheet-backdrop" id="sheetBackdrop"></div>
   <div class="sheet" id="swapSheet">
@@ -3827,9 +3785,6 @@
     goals: {}, plan: { name: '', blocks: [] }, currentPlan: null,
     weeklySchedule: {}, routines: {},
   });
-  // Fichas técnicas (exercise_guides): comunes a todos, caché aparte
-  try { window.EXERCISE_GUIDES = JSON.parse(localStorage.getItem('fitness_exercise_guides_v1') || '{}') || {}; }
-  catch { window.EXERCISE_GUIDES = {}; }
   try {
     const pc = JSON.parse(localStorage.getItem('fitness_program_cache_v1') || 'null');
     if (pc && pc.exercises && pc.routines) {
@@ -5922,6 +5877,7 @@
     document.getElementById('tracker').classList.add('open');
     // Mientras dure el entreno la conversación con el coach no se archiva sola
     window.coachChatHold?.(true);
+    window.comoPreparar?.(session.exercises.map((e) => e.exerciseId));
     document.getElementById('tkCoachDot').hidden = !window.coachChatTieneHilo?.();
     renderSyncBar();
     pausedMs = 0; pausedAt = null; workoutStart = null;
@@ -6045,7 +6001,7 @@
             <p class="coach-note ${notaBase ? '' : 'vacia'}">${notaBase || 'Tu coach no ha dejado ninguna nota en este ejercicio.'}</p>
           </div>
         </div>
-        ${guiaPlegable(item.exerciseId)}
+        ${comoBoton(item.exerciseId)}
       </div>`;
   }
 
@@ -6314,6 +6270,7 @@
   }
 
   document.getElementById('tkCoach').addEventListener('click', coachDockOpen);
+  window.abrirCoachEntreno = coachDockOpen;
   document.getElementById('coachDockClose').addEventListener('click', coachDockClose);
   document.getElementById('coachDockBack').addEventListener('click', coachDockClose);
 
@@ -6603,6 +6560,7 @@
     cancelarCuentaAtras();
     document.getElementById('tracker').classList.add('open');
     window.coachChatHold?.(true);
+    window.comoPreparar?.(session.exercises.map((e) => e.exerciseId));
     document.getElementById('tkCoachDot').hidden = !window.coachChatTieneHilo?.();
     // Crono
     const fuera = Date.now() - Date.parse(d.savedAt);
@@ -7173,8 +7131,9 @@
   const videoAviso = document.getElementById('videoAviso');
   let videoTimer = null, videoResponde = false;
 
-  window.openVideo = function(exId) {
-    const ex = getExercise(exId);
+  window.openVideo = (exId) => { const ex = getExercise(exId); window.verVideo(ex.videoUrl, ex.name); };
+  window.verVideo = function(url, nombre) {
+    const ex = { videoUrl: url, name: nombre };
     if (!ex.videoUrl) return;
     if (window.nativoVideo) return window.nativoVideo(ex.videoUrl);
     const id = youtubeId(ex.videoUrl);
@@ -7212,66 +7171,15 @@
     videoModal.classList.add('on');
   };
 
-  // ============ Ficha técnica (exercise_guides) ============
-  // Viene de la nube con el programa (window.EXERCISE_GUIDES). Sin ficha, nada.
+  // ============ Cómo se hace ============
   const escG = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const guiaDe = (exId) => (window.EXERCISE_GUIDES || {})[exId] || null;
-  const nombreDe = (exId) => (window.EXERCISES || []).find(e => e.id === exId)?.name || guiaDe(exId)?.nombre || exId;
-  function guiaHtml(g) {
-    const sec = (g.musculos_secundarios || []).filter(Boolean);
-    const fases = (g.fases || []).map(f => `<p class="guia-fase"><b>${escG(f.fase)}</b> · ${escG(f.cue)}</p>`).join('');
-    const errores = (g.errores || []).slice(0, 3).map(e => `<li>${escG(e)}</li>`).join('');
-    const enlaces = [['mas_facil', 'Más fácil'], ['mas_dificil', 'Más difícil'], ['sin_material', 'Sin material']]
-      .filter(([k]) => g[k])
-      .map(([k, lbl]) => `<button type="button" class="guia-link" onclick="openGuide('${escG(g[k])}')"><span>${lbl}</span>${escG(nombreDe(g[k]))}</button>`)
-      .join('');
-    return `<div class="guia">
-      <p class="guia-musc"><b>${escG(g.musculo_principal)}</b>${sec.length ? ' · ' + sec.map(escG).join(', ') : ''}</p>
-      ${g.preparacion ? `<h4>Preparación</h4><p>${escG(g.preparacion)}</p>` : ''}
-      ${fases ? `<h4>Fases</h4>${fases}` : ''}
-      ${g.respiracion ? `<h4>Respiración</h4><p>${escG(g.respiracion)}</p>` : ''}
-      ${errores ? `<h4>Errores típicos</h4><ul>${errores}</ul>` : ''}
-      ${enlaces ? `<div class="guia-links">${enlaces}</div>` : ''}
-      ${g.seguridad ? `<div class="guia-aviso">⚠ ${escG(g.seguridad)}</div>` : ''}
-    </div>`;
-  }
-  // Técnica, al final de la tarjeta: el vídeo (si hay) y la ficha, plegados
-  function guiaPlegable(exId) {
-    const g = guiaDe(exId);
-    const video = getExercise(exId).videoUrl;
-    if (!g && !video) return '';
-    const btn = video ? `<button type="button" class="tk-chip tk-chip--video guia-video" onclick="openVideo('${exId}')">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>VER VÍDEO</button>` : '';
-    return `<details class="ex-guia"><summary>Técnica <span class="rule"></span></summary>${btn}${g ? guiaHtml(g) : ''}</details>`;
-  }
-  const guideModal = document.getElementById('guideModal');
-  window.openGuide = function(exId) {
-    const g = guiaDe(exId);
-    if (!g) return;
+  // Al final de la tarjeta: el Coach enseña cómo se hace, en su chat
+  function comoBoton(exId) {
     const ex = getExercise(exId);
-    document.getElementById('guideName').textContent = nombreDe(exId);
-    const body = document.getElementById('guideBody');
-    body.innerHTML = guiaHtml(g);
-    body.scrollTop = 0;
-    const vid = document.getElementById('guideVideo');
-    vid.hidden = !ex.videoUrl;
-    vid.onclick = () => { closeGuide(); openVideo(exId); };
-    guideModal.classList.add('open');
-    guideModal.setAttribute('aria-hidden', 'false');
-    void guideModal.offsetWidth;
-    guideModal.classList.add('on');
-  };
-  function closeGuide() {
-    if (!guideModal.classList.contains('open')) return;
-    guideModal.classList.remove('on');
-    setTimeout(() => {
-      guideModal.classList.remove('open');
-      guideModal.setAttribute('aria-hidden', 'true');
-    }, 200);
+    if (ex.logType === 'cardio') return '';
+    return `<button type="button" class="como-btn" onclick="comoSeHace('${escG(exId)}')">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Cómo se hace</button>`;
   }
-  document.getElementById('guideClose').addEventListener('click', closeGuide);
-  document.getElementById('guideBack').addEventListener('click', closeGuide);
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeGuide(); });
 
   window.addEventListener('message', (e) => {
     if (!/^https:\/\/(www\.)?youtube(-nocookie)?\.com$/.test(e.origin)) return;
@@ -7458,7 +7366,7 @@
       const ex = getExercise(session.exercises[i].exerciseId);
       const de = varios ? ` · ${nombres[k]}` : '';
       html += opcion('swap', 'swap', `Cambiar ejercicio${varios ? de : ''}`, 'Por otro de los tuyos', `data-slot="${i}"`);
-      if (ex.videoUrl) html += opcion('video', 'video', `Ver vídeo${varios ? de : ''}`, 'Cómo se hace', `data-slot="${i}"`);
+      if (ex.logType !== 'cardio') html += opcion('video', 'video', `Cómo se hace${varios ? de : ''}`, 'Te lo enseña el Coach', `data-slot="${i}"`);
     });
     html += opcion('notes', 'note', 'Notas', 'Escribir las tuyas o leer las del coach', `data-slot="${panel.slots[0]}"`);
     const sig = session.panels[idx + 1];
@@ -7486,7 +7394,7 @@
     closeTkMenu();
     switch (b.dataset.acc) {
       case 'swap': openSwap(slot); break;
-      case 'video': openVideo(session.exercises[slot].exerciseId); break;
+      case 'video': comoSeHace(session.exercises[slot].exerciseId); break;
       case 'next': cancelarAutoAvance(); deckGoTo(deckIndex() + 1); break;
       case 'notes': {
         const card = trackerBody.querySelector(`.exercise-card[data-slot="${slot}"]`);
@@ -7841,20 +7749,13 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) flus
 
 // ---------- Bajada: programa (catálogo + rutinas + plan + overrides) ----------
 async function pullProgram() {
-  const [ex, ro, rex, plan, ovr, gu] = await Promise.all([
+  const [ex, ro, rex, plan, ovr] = await Promise.all([
     sb.from('exercises').select('*').order('id'),
     sb.from('routines').select('*').eq('archived', false),
     sb.from('routine_exercises').select('*').order('position'),
     sb.from('plan').select('*').eq('status', 'active').limit(1).maybeSingle(),
     sb.from('week_overrides').select('*'),
-    sb.from('exercise_guides').select('exercise_id, guide'),
   ]);
-  // Fichas técnicas: si fallan, se queda la caché y el resto sigue igual
-  if (!gu.error && gu.data?.length) {
-    const guias = Object.fromEntries(gu.data.map(g => [g.exercise_id, g.guide]));
-    window.EXERCISE_GUIDES = guias;
-    try { localStorage.setItem('fitness_exercise_guides_v1', JSON.stringify(guias)); } catch {}
-  }
   if (ex.error || ro.error || rex.error || plan.error || ovr.error) return false;
   if (!ex.data?.length || !ro.data?.length) return false; // nunca pisar con vacío
 
@@ -10185,6 +10086,7 @@ window.addEventListener('hashchange', readInviteFromHash);
 // el siguiente usuario vería entrenos, comidas y notas que no son suyos: la
 // nube está bien separada por RLS, pero el móvil no sabe de quién es lo que
 // tiene guardado. Se limpia al cerrar sesión y al detectar otro user_id.
+localStorage.removeItem('fitness_exercise_guides_v1'); // las fichas ya solo las usa el Coach
 const USER_KEY = 'fitness_user_id';
 function wipeLocalData() {
   Object.keys(localStorage)
@@ -11516,7 +11418,8 @@ function renderChat() {
   }
   chatHistory.forEach((m) => {
     if (m.oculto) return;
-    chatBubble(m.role === 'user' ? 'user' : 'bot', m.content);
+    const globo = chatBubble(m.role === 'user' ? 'user' : 'bot', m.content);
+    if (m.como) pintarComo(globo, m);
     (m.actions || []).forEach((a) => {
       const c = document.createElement('div');
       c.className = 'chat-action';
@@ -11530,6 +11433,9 @@ renderChat();
 
 async function sendChat(text, opciones = {}) {
   if (!text || chatSend.disabled) return;
+  // El Coach acaba de preguntar qué ejercicio es: esto es la respuesta
+  const ultimo = chatHistory.at(-1);
+  if (ultimo?.como?.duda && !opciones.oculto) return comoResolver(ultimo.como, text, { pista: text });
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { showLogin(); return; }
   if (!(await permisoIA())) {
@@ -11659,6 +11565,122 @@ async function sendChat(text, opciones = {}) {
     scheduleChatArchive();
   }
 }
+
+// ---------- «Cómo se hace» (Adrián, 30-dic) ----------
+// El botón de un ejercicio abre el chat con la respuesta ya puesta: vídeo y
+// explicación. La función `chat` la busca una vez y la recuerda; aquí se guarda
+// otra copia para que salga al momento y sin red. Al empezar un entreno se
+// preparan las de sus ejercicios.
+const COMO_KEY = 'fitness_como_v1';
+const comoTodas = () => { try { return JSON.parse(localStorage.getItem(COMO_KEY)) || {}; } catch { return {}; } };
+const comoNombre = (id) => (window.EXERCISES || []).find((e) => e.id === id)?.name || '';
+const comoGuardada = (id) => { const c = comoTodas()[id]; return c && c.nombre === comoNombre(id) ? c : null; };
+async function pedirComo(id, extra = {}) {
+  const { data: { session } } = await sb.auth.getSession();
+  const r = await fetch(`${SB_URL}/functions/v1/chat`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${session?.access_token || ''}`, apikey: SB_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ejercicio: { id, nombre: comoNombre(id), ...extra } }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (j.limit) return j;
+  if (!r.ok || !j.texto) throw new Error(j.error || `Error ${r.status}`);
+  const c = { nombre: comoNombre(id), estado: j.estado, texto: j.texto, video: j.video || null };
+  localStorage.setItem(COMO_KEY, JSON.stringify({ ...comoTodas(), [id]: c }));
+  return c;
+}
+let comoCola = null;
+const comoEnVuelo = {};   // si se toca el botón mientras se prepara, se espera a esa
+window.comoPreparar = async (ids) => {
+  if (comoCola || faltaPermisoIA()) return;
+  comoCola = [...new Set(ids)].filter((id) => comoNombre(id) && !comoGuardada(id)
+    && (window.EXERCISES.find((e) => e.id === id).logType !== 'cardio'));
+  try {
+    for (const id of comoCola) {
+      if ((await (comoEnVuelo[id] = pedirComo(id))).limit) break;
+    }
+  } catch { /* sin red o sin servidor: se pedirá al tocar el botón */ }
+  finally { comoCola = null; Object.keys(comoEnVuelo).forEach((k) => delete comoEnVuelo[k]); }
+};
+const comoMensaje = (id, c) => ({ role: 'assistant', content: c.texto, como: { id, video: c.video, duda: c.estado === 'duda' } });
+window.comoSeHace = async (id) => {
+  // En pleno entreno el chat se abre encima de él
+  if ($('tracker').classList.contains('open')) window.abrirCoachEntreno(); else await abrirCoach();
+  if (chatSend.disabled) return;   // el Coach está contestando otra cosa
+  const pregunta = `¿Cómo se hace ${comoNombre(id)}?`;
+  const c = comoGuardada(id);
+  if (!c) return comoResolver({ id }, pregunta);
+  chatLastTs = Date.now();
+  // Si es lo último que hay en el chat, no se repite
+  if (chatHistory.at(-1)?.como?.id !== id) chatHistory.push({ role: 'user', content: pregunta }, comoMensaje(id, c));
+  renderChat();
+  chatAlFondo();
+  saveLive('coach', chatHistory, chatLastTs);
+  scheduleChatArchive();
+};
+async function comoResolver({ id }, dicho, extra) {
+  if (chatSend.disabled || !(await permisoIA())) return;
+  chatLastTs = Date.now();
+  chatHistory.push({ role: 'user', content: dicho });
+  renderChat();
+  const estado = chatBubble('bot typing', 'Buscando el mejor vídeo…');
+  chatAlFondo();
+  chatSend.disabled = true;
+  try {
+    const c = await ((!extra && comoEnVuelo[id]) || pedirComo(id, extra));
+    if (c.limit) { chatHistory.pop(); renderChat(); showAiLimit({ ...c.limit, feature: 'coach' }); return; }
+    chatHistory.push(comoMensaje(id, c));
+    renderChat();
+    chatAlFondo();
+    window.nativoVibra?.('boton');
+  } catch (e) {
+    console.warn('Cómo se hace:', e?.message || e);
+    chatHistory.pop();
+    renderChat();
+    chatBubble('user', dicho);
+    chatBubble('bot', 'No he podido buscarlo ahora. Revisa la conexión y vuelve a tocar «Cómo se hace».');
+    chatAlFondo();
+  } finally {
+    estado.remove();
+    chatSend.disabled = false;
+    saveLive('coach', chatHistory, chatLastTs);
+    scheduleChatArchive();
+  }
+}
+const YT_ID = /(?:watch\?v=|shorts\/)([\w-]{6,20})/;
+function pintarComo(globo, m) {
+  const { id, video, duda } = m.como, ultimo = m === chatHistory.at(-1);
+  const boton = (texto, alTocar) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'como-mas'; b.textContent = texto;
+    b.addEventListener('click', alTocar);
+    globo.append(b);
+  };
+  const yt = YT_ID.exec(video?.url || '')?.[1];
+  if (yt) {
+    const v = document.createElement('button');
+    v.type = 'button'; v.className = 'como-video';
+    v.setAttribute('aria-label', `Ver el vídeo: ${video.titulo}`);
+    v.innerHTML = `<img alt=""><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></i>`;
+    v.querySelector('img').src = `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`;
+    v.addEventListener('click', () => window.verVideo(video.url, comoNombre(id)));
+    globo.prepend(v);
+  }
+  if (!ultimo) return;
+  if (duda) boton('Enviar una foto', () => { comoFotoDe = id; $('comoFoto').click(); });
+  else if (yt) boton('Otro vídeo', () => {
+    const vistos = chatHistory.filter((x) => x.como?.id === id && x.como.video).map((x) => x.como.video.url);
+    comoResolver({ id }, 'Enséñame otro vídeo', { evitar: vistos });
+  });
+}
+let comoFotoDe = null;
+$('comoFoto').addEventListener('change', async (e) => {
+  const f = e.target.files?.[0];
+  e.target.value = '';
+  if (!f || !comoFotoDe) return;
+  try { await comoResolver({ id: comoFotoDe }, 'Te mando una foto', { foto: await fileToBase64Jpeg(f, 1000) }); }
+  catch (err) { chatBubble('bot', String(err?.message || err)); }
+});
 
 // Durante un entreno la conversación no se archiva sola: se queda entera hasta
 // que se termina, aunque el panel del coach se cierre con la X.
@@ -12618,9 +12640,17 @@ boot(false);
   .ex-notes-head .ex-notes-tabs button { flex: none; padding: 6px 12px; border: 0; border-radius: 999px; background: none; font-size: 9px; }
   .ex-notes-head .ex-notes-tabs button.on { background: var(--white); color: var(--white-ink); }
   .ex-notes [data-pane="coach"] .coach-note { margin-top: 10px; }
-  /* Técnica al final; el vídeo, dentro */
-  .ex-guia { margin-top: 18px; }
-  .ex-guia .guia-video { margin: 4px 14px 6px; }
+  .como-btn { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; height: 50px; margin-top: 22px;
+    border-radius: 99px; border: 1px solid var(--line-3); background: transparent; color: var(--text); font-size: 15px; font-weight: 600; }
+  .como-btn svg { width: 16px; height: 16px; color: var(--hot-text); }
+  .como-video { position: relative; display: block; width: 100%; aspect-ratio: 16/9; margin: 2px 0 12px; padding: 0; border: 0;
+    border-radius: 14px; overflow: hidden; background: var(--s3); }
+  .como-video img { width: 100%; height: 100%; object-fit: cover; }
+  .como-video i { position: absolute; inset: 0; margin: auto; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--hot-solid); color: #fff; }
+  .como-video svg { width: 28px; height: 28px; }
+  .como-mas { display: block; margin-top: 12px; padding: 9px 16px; border-radius: 99px; border: 1px solid var(--line-3);
+    background: transparent; color: var(--text); font-size: 13.5px; }
 
   /* Reparto del alto (11-nov, captura de Adrián en GYM A): sobraba un hueco
      grande entre «Técnica» y el descanso. Con mesura: título algo mayor,
@@ -12638,7 +12668,6 @@ boot(false);
   .tracker table.sets input { height: 48px; }
   .tracker table.sets td.done button { width: 40px; height: 40px; }
   .ex-notes { margin-top: 28px; }
-  .ex-guia { margin-top: 22px; }
 
   /* ═══ Recetas ═══ */
   .n-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

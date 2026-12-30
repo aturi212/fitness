@@ -10,6 +10,7 @@ export const LIMITS = {
   perMinute: 15,       // peticiones de IA por usuario y minuto
   coachPerDay: 40,     // mensajes al Coach por usuario y día
   nutritionistPerDay: 20, // mensajes al nutricionista por usuario y día
+  exercisePerDay: 30,  // «Cómo se hace» que haya que buscar (lo recordado no cuenta)
   globalPerDay: 500,   // llamadas a la API por día entre TODOS (cortafuegos)
 };
 // Comidas con IA al día según el plan. Desde la app v3 cuenta lo que se
@@ -37,7 +38,7 @@ export const RATE_MSG = 'Vas muy rápido: espera un minuto y seguimos 💪';
 export type Fn = 'chat' | 'nutrition';
 // draft = análisis de comida con IA que aún no se ha guardado (no gasta cupo);
 // meal  = marca sin tokens al GUARDAR una comida analizada (gasta cupo).
-export type Kind = 'coach' | 'coach_round' | 'photo' | 'text' | 'nutritionist' | 'coach_search' | 'draft' | 'meal';
+export type Kind = 'coach' | 'coach_round' | 'photo' | 'text' | 'nutritionist' | 'coach_search' | 'draft' | 'meal' | 'exercise';
 // day = tope del día (del usuario o el global); minute = demasiadas seguidas
 export type Tope = { reason: 'day' | 'minute'; feature: Kind; msg: string; limit?: number; plan?: string };
 // Cupo de comidas con IA de hoy (null = sin cupo: exento o no se pudo contar)
@@ -107,6 +108,7 @@ export async function checkLimits(userId: string, kind: Kind): Promise<Tope | nu
     // Análisis sin guardar: cortafuegos para que no sea barra libre
     if (kind === 'draft' && q && (c.draft ?? 0) >= q.limit * DRAFTS_X) return { ...dia, limit: q.limit, plan: q.plan };
   }
+  if (kind === 'exercise' && (c.exercise ?? 0) >= LIMITS.exercisePerDay) return dia;
   if (kind === 'nutritionist' && c.nutritionist >= LIMITS.nutritionistPerDay) return dia;
   return null;
 }

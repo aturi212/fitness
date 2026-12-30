@@ -33,6 +33,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { checkLimits, logUsage, logSearches } from '../_shared/ai_usage.ts';
 import { faltaPermisoIA, PERMISO_MSG } from '../_shared/permiso_ia.ts';
+import { mirarVideo, resolver, type Respuesta } from './ejercicio.ts';
 import { TOOLS_CACHEADAS, SYSTEM_BASE, GUION_PRIMERA, ronda } from './coach.ts';
 
 const ANTHROPIC_KEY = Deno.env.get('ANTHROPIC_API_KEY') ?? '';
@@ -44,6 +45,8 @@ const MODEL = Deno.env.get('CHAT_MODEL') ?? 'claude-sonnet-5-5';
 // antes de casi cada respuesta; en la prueba de humo `medium` resolvió igual
 // los tres casos con ~20-35 % menos salida. Otros modelos: lo de la API.
 const EFFORT = Deno.env.get('CHAT_EFFORT') ?? (MODEL.startsWith('claude-sonnet-5') ? 'medium' : undefined);
+// «Cómo se hace» (./ejercicio.ts): llamada suelta, sin el contexto del Coach
+const EXERCISE_MODEL = Deno.env.get('EXERCISE_MODEL') ?? 'claude-sonnet-5-5';
 const MAX_TOOL_ROUNDS = 12;
 // Alto a propósito: en la primera sesión escribe varios entrenos de una tacada
 // y con 2048 se quedaba a medias una llamada a herramienta.
@@ -946,6 +949,56 @@ async function textoSituacion(sb: any, plan: any, est: any, hoy: string): Promis
 }
 
 
+// ---------- «Cómo se hace» ----------
+// Lo recordado se da tal cual (si el vídeo sigue en YouTube: se mira cada
+// semana). Lo que no, se busca y se guarda. Se lee el ejercicio con la sesión
+// del usuario: RLS decide cuáles existen para él.
+const SEMANA = 7 * 86400000;
+async function comoSeHace(sb: any, userId: string, e: any): Promise<Respuesta | { limit: unknown } | { error: string }> {
+  const id = String(e?.id ?? ''), pista = String(e?.pista ?? ''), foto = typeof e?.foto === 'string' ? e.foto : '';
+  if (foto.length > 3_000_000) return { error: 'La foto pesa demasiado.' };
+  const evitar = (Array.isArray(e?.evitar) ? e.evitar : []).slice(0, 10).map(String);
+  const { data: ex } = await sb.from('exercises').select('id, name, muscle_group, created_by').eq('id', id).maybeSingle();
+  // Recién creado y aún sin subir: vale el nombre que manda la app, sin guardarlo
+  const nombre = String(ex?.name ?? e?.nombre ?? '').trim();
+  if (!nombre) return { error: 'Falta el ejercicio.' };
+
+  const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+  if (ex && !pista && !foto && !evitar.length) {
+    const { data: ya } = await admin.from('exercise_answers').select('*').eq('exercise_id', id).maybeSingle();
+    if (ya && ya.nombre === nombre) {
+      const viejo = ya.video_url && Date.now() - Date.parse(ya.revisado) > SEMANA;
+      const v = viejo ? await mirarVideo(ya.video_url) : null;
+      if (v?.vivo) await admin.from('exercise_answers').update({ revisado: new Date().toISOString() }).eq('exercise_id', id);
+      if (!viejo || v?.vivo !== false) {
+        return { estado: 'ok', texto: ya.texto, video: ya.video_url ? { url: ya.video_url, titulo: ya.video_titulo ?? '' } : null };
+      }
+    }
+  }
+
+  const tope = await checkLimits(userId, 'exercise');
+  if (tope) return { limit: { reason: tope.reason, feature: tope.feature } };
+  const { data: g } = ex ? await sb.from('exercise_guides').select('guide').eq('exercise_id', id).maybeSingle() : { data: null };
+  const r = await resolver({ nombre, grupo: ex?.muscle_group, guia: g?.guide, pista, foto, evitar }, {
+    key: ANTHROPIC_KEY, model: EXERCISE_MODEL,
+    gasto: async (usage) => {
+      await logUsage(userId, 'chat', 'exercise', usage, EXERCISE_MODEL);
+      const n = Number(usage?.server_tool_use?.web_search_requests) || 0;
+      if (n) await logSearches(userId, n, EXERCISE_MODEL);
+    },
+  });
+  // Del catálogo común solo se recuerda la respuesta limpia: la pista de una
+  // persona no decide lo que ven las demás. En los suyos, siempre lo último.
+  const suyo = ex?.created_by === userId;
+  if (ex && r.estado === 'ok' && r.video && (suyo || (!pista && !foto && !evitar.length))) {
+    const { error } = await admin.from('exercise_answers').upsert({
+      exercise_id: id, nombre, texto: r.texto, video_url: r.video.url, video_titulo: r.video.titulo, revisado: new Date().toISOString(),
+    });
+    if (error) console.error('exercise_answers', error.message);
+  }
+  return r;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   const json = (body: unknown, status = 200) =>
@@ -964,7 +1017,8 @@ Deno.serve(async (req) => {
     if (!user) return json({ error: 'No autenticado' }, 401);
     if (await faltaPermisoIA(sb, user.id)) return json({ error: PERMISO_MSG, consent: true }, 403);
 
-    const { messages: clientMessages } = await req.json();
+    const { messages: clientMessages, ejercicio } = await req.json();
+    if (ejercicio) return json(await comoSeHace(sb, user.id, ejercicio));
     if (!Array.isArray(clientMessages) || !clientMessages.length) {
       return json({ error: 'messages vacío' }, 400);
     }

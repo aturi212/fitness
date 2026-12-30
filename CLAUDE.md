@@ -133,10 +133,11 @@ supabase secrets list --project-ref rffzgrpoffosqfkqutqq
   sustituirlo por un insert directo: se perdían entrenos sin red.
 - **Macros dobles**: `goals.nutrition` puede venir como `{ training, rest }` o
   plano (formato antiguo). El formato plano tiene que seguir funcionando.
-- **Fichas técnicas**: tabla `exercise_guides` (una por ejercicio, `guide`
-  jsonb). La app las baja con el programa y las cachea aparte
-  (`fitness_exercise_guides_v1`); el Coach las lee con `get_exercise_guide`.
-  Sin ficha, la app no pinta nada.
+- **«Cómo se hace»**: el botón de un ejercicio abre el chat del Coach con vídeo y explicación (`comoSeHace` en
+  `index.html`, `chat/ejercicio.ts` en la función). Se busca una vez y se recuerda en `exercise_answers` (solo la
+  toca la función) y en el móvil (`fitness_como_v1`). Modelo: `EXERCISE_MODEL` (sin poner: `claude-sonnet-5-5`).
+- **Fichas técnicas**: tabla `exercise_guides` (una por ejercicio, `guide` jsonb). La app ya no las enseña: las leen
+  el Coach (`get_exercise_guide`) y «Cómo se hace».
 - **Tablas nuevas con datos de usuario**: `user_id` con `on delete cascade` a
   `auth.users` (si no, el borrado de cuenta falla o deja restos) y una línea en
   `EXP_TABLAS` de `index.html` (si no, no salen en «Descargar mis datos»).
