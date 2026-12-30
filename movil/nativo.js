@@ -79,7 +79,14 @@ if (Capacitor.isNativePlatform()) {
   };
   Entreno.addListener('cambio', ({ json }) => { ultimaFoto = ''; window.appTraerEntreno?.(JSON.parse(json)); });
 
-  // El widget de comida
+  // Los widgets de inicio (Inicio.swift): la foto del día, solo si ha cambiado
+  let ultimosWidgets = null;
+  window.nativoWidgets = (foto) => {
+    const json = foto ? JSON.stringify(foto) : '';
+    if (json === ultimosWidgets) return;
+    ultimosWidgets = json;
+    Entreno.widgets({ json }).catch((e) => { ultimosWidgets = null; console.log(`widgets: ${e?.message}`); });
+  };
   Entreno.addListener('abrir', ({ que }) => {
     const ir = () => window.appAbrir?.(que);
     if (document.readyState === 'complete') ir(); else window.addEventListener('load', ir, { once: true });

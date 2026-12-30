@@ -2,6 +2,7 @@
 import Capacitor
 import ActivityKit
 import SwiftUI
+import WidgetKit
 
 class PuenteViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
@@ -20,15 +21,24 @@ class EntrenoPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "quitar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "leer", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "avisar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "widgets", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "probar", returnType: CAPPluginReturnPromise),
     ]
 
     override func load() {
-        // El widget de comida abre `io.github.aturi212.fitness://comida`
+        // Los widgets abren `io.github.aturi212.fitness://comida` o `://hoy`
         NotificationCenter.default.addObserver(forName: .capacitorOpenURL, object: nil, queue: .main) { [weak self] n in
             guard let url = (n.object as? [String: Any])?["url"] as? URL, url.scheme == "io.github.aturi212.fitness" else { return }
             self?.notifyListeners("abrir", data: ["que": url.host ?? ""], retainUntilConsumed: true)
         }
+        // Y el botón de entrenar llega por aquí, antes o después de cargar esto
+        let recoger: @MainActor () -> Void = { [weak self] in
+            guard let que = AbrirDesdeWidget.pendiente else { return }
+            AbrirDesdeWidget.pendiente = nil
+            self?.notifyListeners("abrir", data: ["que": que], retainUntilConsumed: true)
+        }
+        NotificationCenter.default.addObserver(forName: AbrirDesdeWidget.aviso, object: nil, queue: .main) { _ in Task { @MainActor in recoger() } }
+        Task { @MainActor in recoger() }
         guard #available(iOS 17.0, *) else { return }
         NotificationCenter.default.addObserver(forName: EntrenoVivo.cambio, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in
@@ -71,6 +81,16 @@ class EntrenoPlugin: CAPPlugin, CAPBridgedPlugin {
         enOrden { call.resolve(Self.json(EntrenoVivo.leer()).map { ["json": $0] } ?? [:]) }
     }
 
+    /// La foto para los widgets de inicio; vacía al salir de la cuenta
+    @objc func widgets(_ call: CAPPluginCall) {
+        let json = call.getString("json") ?? ""
+        if json.isEmpty { Compartido.borrar() }
+        else if (try? JSONDecoder().decode(FotoWidgets.self, from: Data(json.utf8))) == nil { call.reject("Foto ilegible"); return }
+        let r = json.isEmpty ? errSecSuccess : Compartido.guardar(Data(json.utf8))
+        WidgetCenter.shared.reloadAllTimelines()
+        if r == errSecSuccess { call.resolve() } else { call.reject("Llavero: \(r)") }
+    }
+
     /// Fin del descanso; sin `fin`, lo quita
     @objc func avisar(_ call: CAPPluginCall) {
         AvisoDescanso.poner(call.getDouble("fin"), cartel: call.getBool("cartel") ?? false)
@@ -95,6 +115,14 @@ class EntrenoPlugin: CAPPlugin, CAPBridgedPlugin {
             }
             var datos: [String: Any] = ["vivas": Activity<EntrenoAttributes>.activities.count]
             if let imagen, let e = EntrenoVivo.leer() { datos["alto"] = Self.dibujar(e, imagen, caducada) }
+            // Los widgets de inicio, dibujados con lo que manda la web
+            if let json = call.getString("widgets"), let f = try? JSONDecoder().decode(FotoWidgets.self, from: Data(json.utf8)) {
+                let v = f.ver(f.fecha)
+                Self.imagen(Rueda(comida: v.comida).padding(12).frame(width: 170, height: 170), "v6-comida")
+                Self.imagen(EntrenoHoy(v: v).padding(15).frame(width: 170, height: 170), "v7-entreno")
+                Self.imagen(GeneralVista(v: v).frame(width: 364, height: 170), "v8-general")
+                datos["widgets"] = v.dia?.estado ?? "sin día"
+            }
             call.resolve(datos)
         }
         #else
@@ -109,8 +137,13 @@ class EntrenoPlugin: CAPPlugin, CAPBridgedPlugin {
         for l in ["ONIXTitular", "ONIXDato", "ONIXTexto"] {
             if let u = ext?.appendingPathComponent("\(l).ttf") { CTFontManagerRegisterFontsForURL(u as CFURL, .process, nil) }
         }
-        let r = ImageRenderer(content: EntrenoVista(e: e.estado, caducada: caducada)
-            .padding(.horizontal, 16).padding(.vertical, 11).frame(width: 371).background(Color.fondo))
+        return imagen(EntrenoVista(e: e.estado, caducada: caducada)
+            .padding(.horizontal, 16).padding(.vertical, 11).frame(width: 371), nombre)
+    }
+    @available(iOS 17.0, *)
+    @discardableResult
+    @MainActor private static func imagen(_ v: some View, _ nombre: String) -> Double {
+        let r = ImageRenderer(content: v.background(Color.fondo))
         r.scale = 2
         guard let img = r.uiImage else { return 0 }
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]

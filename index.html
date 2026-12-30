@@ -3691,8 +3691,8 @@
       <input type="checkbox" class="sw" data-pref="vivo">
     </label>
     <div class="rec-card">
-      <b>Apuntar comida</b>
-      <p>Mantén pulsada la pantalla de inicio, toca Editar › Añadir widget y busca ONIX. Abre la app lista para apuntar.</p>
+      <b>En la pantalla de inicio</b>
+      <p>Comida, entreno de hoy y los dos juntos. Mantén pulsada la pantalla de inicio, toca Editar › Añadir widget y busca ONIX.</p>
     </div>
   </div>
   <div id="pdAvisosPane" style="display:none">
@@ -7564,6 +7564,27 @@
   renderSyncBar();
   setTimeout(() => ofrecerRetomar(), 300);
 
+  // Lo que toca un día, en corto: para los widgets del iPhone
+  window.appEntrenoDe = (iso) => {
+    const rutinaEl = (d) => {
+      const id = getEffectiveSchedule(getWeekRange(d).start)[d.getDay()];
+      return id && id !== 'rest' ? window.ROUTINES.routines[id] : null;
+    };
+    const d = new Date(`${iso}T12:00`);
+    const r = rutinaEl(d), hecho = getAllWorkouts().find((w) => w.date === iso);
+    let luego = '';
+    for (let i = 1; i < 7 && !luego; i++) {
+      const s = new Date(d); s.setDate(d.getDate() + i);
+      const n = rutinaEl(s)?.name;
+      if (n) luego = `${i === 1 ? 'Mañana' : `El ${s.toLocaleDateString('es-ES', { weekday: 'long' })}`}: ${n}`;
+    }
+    if (hecho) return { estado: 'hecho', nombre: window.ROUTINES.routines[hecho.routineId]?.name || r?.name || 'Entreno', corto: luego, largo: luego };
+    if (!r) return { estado: 'descanso', nombre: 'Descanso', corto: luego, largo: luego };
+    const n = r.exercises.length, series = r.exercises.reduce((a, e) => a + (e.sets || 0), 0);
+    const corto = `${n} ejercicio${n === 1 ? '' : 's'}`;
+    return { estado: 'toca', nombre: r.name, corto, largo: `${corto} · ${series} series` };
+  };
+
   // ¿Ese día cuenta como día de entreno? Lo usa Nutrición para elegir entre
   // los macros de entreno y los de descanso. Regla acordada con Adrián:
   //  · si hay sesión registrada ese día → ENTRENO (aunque estuviera de descanso)
@@ -8348,6 +8369,7 @@ $('nwNext').addEventListener('click', () => {
 function renderNutrition() {
   renderNutriDaily();
   renderNutriWeekly();
+  pintarWidgets();
 }
 
 // --- Alta de comidas: texto / dictado (teclado iOS) / foto ---
@@ -9642,11 +9664,18 @@ $('mealAddBtn').addEventListener('click', openNutriSheet);
 ['nsBackdrop', 'nutriSheet', 'maSheet', 'editSheet'].forEach((id) => { const el = $(id); if (el) document.body.appendChild(el); });
 $('homeMealBtn').addEventListener('click', () => { nutriDay = nutriIso(); renderNutriDaily(); openNutriSheet(); });
 $('nsBackdrop').addEventListener('click', closeSheets);
-// Desde el widget del iPhone. A mitad de un entreno o sin entrar, solo se abre.
+// Desde los widgets del iPhone. A mitad de un entreno o sin entrar, solo se abre.
 window.appAbrir = (que) => {
-  if (que !== 'comida' || $('tracker').classList.contains('open') || $('loginOverlay')?.classList.contains('open')) return;
-  document.querySelector('nav.bottom [data-go="nutrition"]').click();
-  $('homeMealBtn').click();
+  if ($('tracker').classList.contains('open') || $('loginOverlay')?.classList.contains('open')) return;
+  if (que === 'comida') {
+    document.querySelector('nav.bottom [data-go="nutrition"]').click();
+    $('homeMealBtn').click();
+    return;
+  }
+  document.querySelector('nav.bottom [data-go="home"]').click();
+  // Con un entreno a medias por recuperar o ya hecho, no se empieza otro
+  if (que === 'entrenar' && !localStorage.getItem('fitness_session_draft_v1')
+    && window.appEntrenoDe(nutriIso()).estado !== 'hecho') $('homeCta').click();
 };
 $('nsSend').addEventListener('click', () => nsSubmit(null));
 $('nsPhoto').addEventListener('click', () => $('nsFile').click());
@@ -9996,7 +10025,7 @@ document.querySelectorAll('#nutriTabs .seg-btn').forEach((btn) => {
 document.querySelector('[data-go="nutrition"]')?.addEventListener('click', renderNutrition);
 // Enganche al re-render global de la app
 const _rerenderPreNutri = window.appRerender;
-window.appRerender = () => { _rerenderPreNutri?.(); renderNutrition(); };
+window.appRerender = () => { _rerenderPreNutri?.(); renderNutrition(); pintarWidgets(); };
 renderNutrition();
 
 // ---------- Acceso: entrar, crear cuenta, bienvenida ----------
@@ -10429,6 +10458,7 @@ $('permSeguir').addEventListener('click', () => guardarYSeguir($('permSeguir'),
 $('permNo').addEventListener('click', () => abrirPermisos('no'));
 $('permVolver').addEventListener('click', () => abrirPermisos('salud'));
 async function salirDelTodo() {
+  window.nativoWidgets?.(null);
   await sb.auth.signOut({ scope: 'local' }); // solo aquí: en los otros móviles sigue abierta
   wipeLocalData();
   location.reload();
@@ -10818,6 +10848,7 @@ $('ldRestart').addEventListener('click', async () => {
 
 $('ldLogout').addEventListener('click', async () => {
   if (!confirm('¿Cerrar sesión?\n\nSe borrarán los datos guardados en este móvil. Siguen a salvo en la nube y vuelven al entrar.')) return;
+  window.nativoWidgets?.(null);
   await sb.auth.signOut({ scope: 'local' }); // solo aquí: en los otros móviles sigue abierta
   wipeLocalData();
   location.reload();
@@ -11043,6 +11074,7 @@ $('delGo').addEventListener('click', async () => {
       : 'No se ha podido borrar. Comprueba la conexión e inténtalo otra vez.';
     return;
   }
+  window.nativoWidgets?.(null);
   await sb.auth.signOut({ scope: 'local' }); // el usuario ya no existe: solo queda cerrar aquí
   wipeLocalData();
   alert('Tu cuenta y tus datos se han borrado.');
@@ -11951,6 +11983,24 @@ function pintarDiarias() {
     return [`<span class="sm-aro${q >= 1 ? ' v' : ''}"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17"/>${q > 0 ? `<circle class="lleno" cx="20" cy="20" r="17" stroke-dasharray="${(q * VUELTA).toFixed(1)} ${VUELTA.toFixed(1)}"/>` : ''}</svg></span>`,
       x != null ? `${miles(x)} pasos` : 'sin datos'];
   }, sinSalud);
+  pintarWidgets();
+}
+// Los widgets de inicio del iPhone: el día de hoy y lo que toca los siguientes
+window.appFotoWidgets = () => {
+  const hoy = new Date(), fecha = isoDia(hoy), dias = {};
+  for (let i = 0; i < 8; i++) {
+    const d = new Date(hoy); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + i);
+    dias[isoDia(d)] = window.appEntrenoDe(isoDia(d));
+  }
+  const totales = nutriTotals(mealsOf(fecha)), metas = nutriTargets(fecha);
+  return { dias, fecha, objetivo: objPasos(),
+    comida: NUTRI_MACROS.map((m) => Math.min(1, Math.round((totales[m.k] || 0) / (metas[m.k] || 1) * 100) / 100)),
+    sueno: nocheDe(fecha)?.p ?? null, pasos: loadDiarias().find((x) => x.date === fecha)?.steps ?? null };
+};
+function pintarWidgets() {
+  if (!window.nativoWidgets) return;
+  clearTimeout(pintarWidgets.t);   // sin variable aparte: se llama antes de llegar aquí
+  pintarWidgets.t = setTimeout(() => window.nativoWidgets(window.appFotoWidgets()), 600);
 }
 // Si se deja en otra semana, a los segundos de no tocarla vuelve sola a la actual
 const SM_VUELTA = 5000;

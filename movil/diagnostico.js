@@ -59,12 +59,13 @@ async function entreno() {
     r.quitado = await probar({});
     if (!r.quitado.vivas) break;
   }
+  r.widgets = await probar({ widgets: JSON.stringify({ ...window.appFotoWidgets(), comida: [0.62, 0.45, 0.38, 0.5], sueno: 84, pasos: 6420 }) });
   // Otro, que se queda puesto para la captura de la isla
   window.__empezar('prueba');
   await espera(6000);
   await probar({ boton: 'serie' });
   r.otro = await probar({});
-  r.ok = r.serie.vivas === 1 && r.quitado.vivas === 0 && r.otro.vivas === 1
+  r.ok = !!r.widgets.widgets && r.serie.vivas === 1 && r.quitado.vivas === 0 && r.otro.vivas === 1
     && r.appTrasSerie.hechas === 1 && r.appTrasSerie.kg === '82.5' && r.appTrasSerie.descansa
     && r.appTrasSeguir.hechas === 2 && r.appTrasSeguir.pos === 'EJ 2 DE 2' && !r.appTrasSeguir.descansa
     && [r.serie, r.descanso, r.ultima, r.completo].every((x) => x.alto > 60 && x.alto <= 160);

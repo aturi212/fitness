@@ -7,6 +7,8 @@ struct ONIXWidgets: WidgetBundle {
     var body: some Widget {
         EntrenoEnVivo()
         ComidaWidget()
+        EntrenoWidget()
+        GeneralWidget()
     }
 }
 

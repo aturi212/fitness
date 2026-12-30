@@ -46,8 +46,11 @@ de sus reemplazos, falla a propósito.
 - **Hablarle al Coach** (`VozPlugin.swift`, bloque «Hablarle al Coach» de `index.html`): reconocimiento de voz del
   iPhone, en el móvil si el español está descargado y, si no, por Apple. Sin coste y sin guardar audio. En la web
   usa el del navegador. `vozSuma` junta las frases cuando iOS empieza de cero tras una pausa.
-- **Widget de comida** (`ComidaWidget.swift`): abre
-  `io.github.aturi212.fitness://comida`, que acaba en `window.appAbrir`.
+- **Widgets de inicio** (`Inicio.swift`, dibujo y datos; `ComidaWidget.swift`, los tres): comida, entreno de hoy y
+  general. `appFotoWidgets()` manda el día y lo que toca los siete siguientes; se guarda en el llavero que comparten
+  la app y la extensión (`keychain-access-groups`), sin App Group. Los pasos los lee el widget de Salud. Abren
+  `io.github.aturi212.fitness://comida` o `://hoy`, y el botón va por `EntrenarIntent`: todo acaba en `appAbrir`.
+- **Fin del descanso** (`AvisoDescanso`, en `Entreno.swift`): sin texto y con un sonido mudo, para que solo vibre.
 - Compila en GitHub (`.github/workflows/iphone.yml`): cada cambio se abre en un
   iPhone simulado; a TestFlight solo sube si el commit lleva `[testflight]`.
 - El identificador `io.github.aturi212.fitness` no se puede cambiar ya. No lleva

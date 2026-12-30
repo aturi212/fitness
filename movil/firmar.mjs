@@ -94,13 +94,15 @@ async function main() {
   }
 
   // Apple Salud, activado en el identificador de la app (mismo OK)
-  const tiene = (await apple("GET", `bundleIds/${bundle.id}/bundleIdCapabilities`)).data;
-  if (!tiene.some((c) => c.attributes.capabilityType === "HEALTHKIT")) {
+  // y en el de los widgets, que leen los pasos
+  for (const b of [bundle, widgets]) {
+    const tiene = (await apple("GET", `bundleIds/${b.id}/bundleIdCapabilities`)).data;
+    if (tiene.some((c) => c.attributes.capabilityType === "HEALTHKIT")) continue;
     await apple("POST", "bundleIdCapabilities", {
       type: "bundleIdCapabilities", attributes: { capabilityType: "HEALTHKIT" },
-      relationships: { bundleId: { data: { type: "bundleIds", id: bundle.id } } },
+      relationships: { bundleId: { data: { type: "bundleIds", id: b.id } } },
     });
-    console.log("Activado en Apple: Salud");
+    console.log(`Activado en Apple: Salud (${b.attributes.identifier})`);
   }
 
   // Certificado y perfiles
@@ -154,6 +156,10 @@ async function main() {
 `);
     return ["--entitlements", f(`${id}.plist`), "--generate-entitlement-der"];
   };
+  // Salud, y el llavero por el que la app pasa los datos a los widgets
+  const COMUNES = `
+<key>com.apple.developer.healthkit</key><true/>
+<key>keychain-access-groups</key><array><string>${TEAM}.${ID}.compartido</string></array>`;
   const firmar = (ruta, extra = []) => {
     const id = run("plutil", ["-extract", "CFBundleIdentifier", "raw", join(ruta, "Info.plist")]).trim();
     writeFileSync(f("requisito.txt"), `designated => identifier "${id}" and anchor apple generic and certificate leaf[subject.OU] = "${TEAM}" and certificate 1[field.1.2.840.113635.100.6.2.1] /* exists */\n`);
@@ -168,10 +174,10 @@ async function main() {
   for (const n of readdirSync(ext)) {
     if (n !== "Widgets.appex") throw new Error(`No sé firmar ${n}`);
     writeFileSync(join(ext, n, "embedded.mobileprovision"), perfilWidgets);
-    firmar(join(ext, n), permisos(ID_WIDGETS));
+    firmar(join(ext, n), permisos(ID_WIDGETS, COMUNES));
   }
   writeFileSync(join(APP, "embedded.mobileprovision"), perfilApp);
-  firmar(APP, permisos(ID, "\n<key>com.apple.developer.healthkit</key><true/>"));
+  firmar(APP, permisos(ID, COMUNES));
   run("codesign", ["--verify", "--deep", "--strict", APP], { stdio: "pipe" });
   console.log("Firma correcta");
 
