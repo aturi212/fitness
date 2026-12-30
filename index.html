@@ -7334,12 +7334,13 @@
       renderSwap();
     }));
 
-    // List — tus ejercicios (el catálogo ya solo contiene los que usas),
-    // con nº de sesiones, menú ⋯ para renombrar y opción de crear uno nuevo
+    // List — solo tus ejercicios: los de tus rutinas (los pone el Coach), los que
+    // ya has hecho y los que has creado. Los demás del catálogo no se ofrecen.
     const hist = loadHistory();
-    const list = swapFilter === 'group'
-      ? window.EXERCISES.filter(e => e.group === currentEx.group)
-      : window.EXERCISES;
+    const tuyos = new Set([slot.exerciseId, slot.originalId,
+      ...Object.values(window.ROUTINES.routines).flatMap(r => r.exercises.map(x => x.exerciseId)),
+      ...Object.keys(hist).filter(id => hist[id]?.length)]);
+    const list = window.EXERCISES.filter(e => (e.mio || tuyos.has(e.id)) && (swapFilter !== 'group' || e.group === currentEx.group));
     document.getElementById('swapList').innerHTML =
       list.map((e, i) => {
         const n = (hist[e.id] || []).length;
@@ -7420,7 +7421,7 @@
     // Siempre con sufijo: el id puede tenerlo un ejercicio privado de otro
     // usuario, que aquí no se ve, y la subida fallaría una y otra vez
     const id = `${base}-${Math.random().toString(36).slice(2, 8).padEnd(6, '0')}`;
-    const ex = { id, name, group: group || 'core', pattern: null, equipment: 'other' };
+    const ex = { id, name, group: group || 'core', pattern: null, equipment: 'other', mio: true };
     window.EXERCISES.push(ex);
     window.refreshCatalog?.();
     saveCatalogCache();
@@ -7456,7 +7457,7 @@
     panel.slots.forEach((i, k) => {
       const ex = getExercise(session.exercises[i].exerciseId);
       const de = varios ? ` · ${nombres[k]}` : '';
-      html += opcion('swap', 'swap', `Cambiar ejercicio${varios ? de : ''}`, 'Por otro de tu catálogo', `data-slot="${i}"`);
+      html += opcion('swap', 'swap', `Cambiar ejercicio${varios ? de : ''}`, 'Por otro de los tuyos', `data-slot="${i}"`);
       if (ex.videoUrl) html += opcion('video', 'video', `Ver vídeo${varios ? de : ''}`, 'Cómo se hace', `data-slot="${i}"`);
     });
     html += opcion('notes', 'note', 'Notas', 'Escribir las tuyas o leer las del coach', `data-slot="${panel.slots[0]}"`);
@@ -7857,10 +7858,12 @@ async function pullProgram() {
   if (ex.error || ro.error || rex.error || plan.error || ovr.error) return false;
   if (!ex.data?.length || !ro.data?.length) return false; // nunca pisar con vacío
 
+  const yo = (await sb.auth.getSession()).data.session?.user?.id;
   const exercises = ex.data.map(e => ({
     id: e.id, name: e.name, group: e.muscle_group, pattern: e.pattern, equipment: e.equipment,
     logType: e.log_type || 'fuerza',
     videoUrl: e.video_url || null,
+    mio: !!yo && e.created_by === yo,
   }));
   const routines = {};
   ro.data.forEach(r => {
