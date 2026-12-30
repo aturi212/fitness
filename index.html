@@ -3702,8 +3702,13 @@
     </div>
     <label class="rec-card pref">
       <span><b>Fin del descanso</b>
-      <small>Te avisa cuando toca la siguiente serie, con el móvil bloqueado o en otra app.</small></span>
+      <small>Vibra cuando toca la siguiente serie, con el móvil bloqueado o en otra app.</small></span>
       <input type="checkbox" class="sw" data-pref="descanso">
+    </label>
+    <label class="rec-card pref">
+      <span><b>Con cartel</b>
+      <small>Además lo enseña en pantalla, hasta la siguiente serie.</small></span>
+      <input type="checkbox" class="sw" data-pref="cartel">
     </label>
     <p class="drawer-hint">Más adelante podrás elegir aquí más avisos.</p>
   </div>
@@ -6361,7 +6366,7 @@
   window.appPref = (cual, valor) => {
     let p = {};
     try { p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'); } catch { /* de fábrica */ }
-    if (valor === undefined) return p[cual] !== false;
+    if (valor === undefined) return cual === 'cartel' ? p[cual] === true : p[cual] !== false;
     p[cual] = valor;
     localStorage.setItem(PREFS_KEY, JSON.stringify(p));
     if (cual === 'vivo' && !valor) window.nativoEntreno?.(null);
@@ -6446,7 +6451,7 @@
     });
     return { id: session.workoutId, toques: session.toques || 0, actual: deckIndex(), paneles,
       fin: restInterval ? restEnd : null, total: restInterval ? restTotal : 0,
-      avisar: window.appPref('descanso') };
+      avisar: window.appPref('descanso'), cartel: window.appPref('cartel') };
   }
 
   // Lo que se hizo con el móvil bloqueado, a la pantalla. Solo añade: marca lo
@@ -7072,7 +7077,7 @@
     document.getElementById('restTimer').classList.add('show');
     clearInterval(restInterval);
     restInterval = setInterval(tickRest, 250);
-    if (window.appPref('descanso')) window.nativoDescanso?.(restEnd); // app de iPhone: aviso con el móvil bloqueado
+    if (window.appPref('descanso')) window.nativoDescanso?.(restEnd, window.appPref('cartel')); // app de iPhone: aviso con el móvil bloqueado
     scheduleDraft();
   }
   function tickRest() {
@@ -7098,6 +7103,7 @@
     restEnd = Math.max(Date.now() + 5000, restEnd + delta * 1000);
     restTotal = Math.max(5, restTotal + delta);
     tickRest();
+    if (restInterval && window.appPref('descanso')) window.nativoDescanso?.(restEnd, window.appPref('cartel'));
     scheduleDraft();
   };
   function updateRestUI() {

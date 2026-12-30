@@ -19,6 +19,7 @@ class EntrenoPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "poner", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "quitar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "leer", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "avisar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "probar", returnType: CAPPluginReturnPromise),
     ]
 
@@ -68,6 +69,12 @@ class EntrenoPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func leer(_ call: CAPPluginCall) {
         guard #available(iOS 17.0, *) else { call.resolve(); return }
         enOrden { call.resolve(Self.json(EntrenoVivo.leer()).map { ["json": $0] } ?? [:]) }
+    }
+
+    /// Fin del descanso; sin `fin`, lo quita
+    @objc func avisar(_ call: CAPPluginCall) {
+        AvisoDescanso.poner(call.getDouble("fin"), cartel: call.getBool("cartel") ?? false)
+        call.resolve()
     }
 
     /// Solo en la prueba del simulador: pulsa un botón como si se tocara la

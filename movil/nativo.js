@@ -44,30 +44,25 @@ if (Capacitor.isNativePlatform()) {
     if (cual) setTimeout(() => { if (Date.now() - ultima > 100) window.nativoVibra(cual); }, 0);
   }, true);
 
-  // Fin del descanso con el móvil bloqueado o en otra app. Con la app delante
-  // iOS no lo enseña (presentationOptions vacío): ahí ya está el contador.
-  const DESCANSO = 1;
+  // Fin del descanso con el móvil bloqueado o en otra app: solo vibra, salvo que
+  // en Ajustes se pida con cartel (AvisoDescanso, en Entreno.swift). Con la app
+  // delante iOS no lo enseña (presentationOptions vacío): ahí ya está el contador.
+  const Entreno = registerPlugin('Entreno');
   let turno = Promise.resolve(); // en orden: un aviso viejo no pisa al nuevo
   const enOrden = (f) => { turno = turno.then(f).catch(callar); };
-  const quitar = () => LocalNotifications.cancel({ notifications: [{ id: DESCANSO }] });
-  window.nativoDescanso = (fin) => enOrden(async () => {
-    await quitar();
+  window.nativoDescanso = (fin, cartel) => enOrden(async () => {
+    await Entreno.avisar({});
     if (!fin || fin <= Date.now()) return;
     let { display } = await LocalNotifications.checkPermissions();
     if (display.startsWith('prompt')) ({ display } = await LocalNotifications.requestPermissions());
-    if (display !== 'granted' || fin <= Date.now()) return;
-    await LocalNotifications.schedule({ notifications: [{
-      id: DESCANSO, title: 'Descanso terminado', body: 'Vamos a por la siguiente serie.',
-      sound: 'default', schedule: { at: new Date(fin) },
-    }] });
+    if (display === 'granted') await Entreno.avisar({ fin, cartel: !!cartel });
   });
   // Si iOS cerró la app a mitad de un descanso, el aviso ya no tiene dueño. Al
   // recuperar el entreno se vuelve a poner.
-  enOrden(quitar);
+  window.nativoDescanso(0);
 
   // El entreno en la pantalla bloqueada (EntrenoPlugin.swift). Se manda cada
   // cambio; si allí se ha pulsado algo que aquí no consta, lo devuelve y manda.
-  const Entreno = registerPlugin('Entreno');
   let ultimaFoto = '';
   window.nativoEntreno = (foto) => {
     const json = foto ? JSON.stringify(foto) : '';

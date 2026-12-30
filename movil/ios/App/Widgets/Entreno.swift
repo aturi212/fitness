@@ -35,6 +35,7 @@ struct Entreno: Codable, Equatable {
     var fin: Double?            // fin del descanso, en milisegundos como en JS
     var total: Double
     var avisar: Bool?           // ajuste «Fin del descanso»
+    var cartel: Bool?           // ajuste «Con cartel»
 
     var panel: Panel? { paneles.indices.contains(actual) ? paneles[actual] : nil }
     /// Hecho cuando no queda ninguna de trabajo; el calentamiento no obliga.
@@ -178,7 +179,9 @@ enum EntrenoVivo {
         hacer(&e)
         e.toques += 1
         guardar(e)
-        if e.fin != finAntes { avisar(e.avisar == false ? nil : e.fin) }
+        // Cambie o no la hora, un aviso ya entregado sobra: se está mirando la tarjeta
+        if e.fin != finAntes { AvisoDescanso.poner(e.avisar == false ? nil : e.fin, cartel: e.cartel == true) }
+        else { UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ["1"]) }
         NotificationCenter.default.post(name: cambio, object: nil)
         await pintar(e)
     }
@@ -206,20 +209,28 @@ enum EntrenoVivo {
             print("Entreno en vivo: \(error)")
         }
     }
+}
 
-    /// El aviso de fin de descanso. Mismo identificador que en nativo.js (1),
-    /// para que haya uno solo lo ponga quien lo ponga.
-    private static func avisar(_ fin: Double?) {
+/// El aviso de fin de descanso con el móvil bloqueado. Hay uno solo, y no se queda
+/// guardado: se quita en cuanto se toca la tarjeta, se abre la app o empieza otro.
+enum AvisoDescanso {
+    private static let id = "1"
+    static func poner(_ fin: Double?, cartel: Bool) {
         let centro = UNUserNotificationCenter.current()
-        centro.removePendingNotificationRequests(withIdentifiers: ["1"])
+        centro.removePendingNotificationRequests(withIdentifiers: [id])
+        centro.removeDeliveredNotifications(withIdentifiers: [id])
         guard let fin else { return }
         let faltan = fin / 1000 - Date().timeIntervalSince1970
         guard faltan > 0 else { return }
         let c = UNMutableNotificationContent()
-        c.title = "Descanso terminado"
-        c.body = "Vamos a por la siguiente serie."
-        c.sound = .default
-        centro.add(UNNotificationRequest(identifier: "1", content: c,
+        // Sin texto, iOS no enseña cartel ni guarda nada. El sonido es un silencio:
+        // con él el móvil vibra y no corta la música.
+        if cartel {
+            c.title = "Descanso terminado"
+            c.body = "Vamos a por la siguiente serie."
+        }
+        c.sound = UNNotificationSound(named: UNNotificationSoundName("silencio.wav"))
+        centro.add(UNNotificationRequest(identifier: id, content: c,
             trigger: UNTimeIntervalNotificationTrigger(timeInterval: faltan, repeats: false)))
     }
 }
