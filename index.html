@@ -3822,9 +3822,7 @@
   // Supabase y los cachea. Se aplican ANTES de construir la UI para que
   // la app pinte lo último conocido aunque no haya red.
   //
-  // Si NO hay caché, la app arranca VACÍA a propósito. El plan de data/
-  // routines.js es el de una persona concreta: enseñárselo a quien acaba de
-  // registrarse sería enseñarle entrenos, objetivos y macros que no son suyos.
+  // Si NO hay caché, la app arranca VACÍA a propósito: nada de planes de ejemplo.
   // El catálogo de ejercicios sí se mantiene: es genérico y común a todos.
   window.PROGRAMA_VACIO = () => ({
     goals: {}, plan: { name: '', blocks: [] }, currentPlan: null,
