@@ -1,5 +1,6 @@
 // Apple Salud: lee lo que miden el Apple Watch y el iPhone, y guarda los entrenos.
 import Capacitor
+import CoreLocation
 import HealthKit
 
 @objc(SaludPlugin)
@@ -11,6 +12,8 @@ class SaludPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "peso", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "dias", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "entreno", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "salidas", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "salida", returnType: CAPPluginReturnPromise),
     ]
     private let salud = HKHealthStore()
     private let masa = HKQuantityType(.bodyMass)
@@ -35,8 +38,8 @@ class SaludPlugin: CAPPlugin, CAPBridgedPlugin {
     /// aceptado: si no, simplemente no llegan datos.
     @objc func pedir(_ call: CAPPluginCall) {
         guard HKHealthStore.isHealthDataAvailable() else { call.reject("Este iPhone no tiene Salud"); return }
-        var leer: Set<HKObjectType> = [sueno]
-        for id in [.stepCount, .activeEnergyBurned, .appleExerciseTime] + ultimos.map({ $0.1 }) { leer.insert(HKQuantityType(id)) }
+        var leer: Set<HKObjectType> = [sueno, HKObjectType.workoutType(), HKSeriesType.workoutRoute()]
+        for id in [.stepCount, .activeEnergyBurned, .appleExerciseTime, .heartRate, .distanceWalkingRunning] + ultimos.map({ $0.1 }) { leer.insert(HKQuantityType(id)) }
         Task {
             do {
                 try await salud.requestAuthorization(toShare: [HKObjectType.workoutType()], read: leer)
@@ -106,6 +109,103 @@ class SaludPlugin: CAPPlugin, CAPBridgedPlugin {
                     "pasos": pasos.map { ["date": dia.string(from: $0.0), "n": $0.1] as [String: Any] },
                     "tramos": tramos, "resumen": resumen, "reloj": reloj,
                 ])
+            } catch { call.reject(error.localizedDescription) }
+        }
+    }
+
+    // ---- Correr y andar: lo que graba el reloj ----
+    private static let distancia = HKQuantityType(.distanceWalkingRunning)
+    private static let latidos = HKUnit.count().unitDivided(by: .minute())
+
+    /// Carreras y caminatas desde hace `dias`, sin las que guardó ONIX.
+    @objc func salidas(_ call: CAPPluginCall) {
+        let desde = Calendar.current.date(byAdding: .day, value: -(call.getInt("dias") ?? 60), to: Date())
+        let fechas = HKQuery.predicateForSamples(withStart: desde, end: nil)
+        let tipos = NSCompoundPredicate(orPredicateWithSubpredicates: [
+            HKQuery.predicateForWorkouts(with: .running), HKQuery.predicateForWorkouts(with: .walking)])
+        Task {
+            do {
+                let entrenos = try await HKSampleQueryDescriptor(
+                    predicates: [.workout(NSCompoundPredicate(andPredicateWithSubpredicates: [fechas, tipos]))],
+                    sortDescriptors: [SortDescriptor(\.startDate)]).result(for: salud)
+                let rutas = try await HKSampleQueryDescriptor(
+                    predicates: [.workoutRoute(fechas)], sortDescriptors: [SortDescriptor(\.startDate)]).result(for: salud)
+                let lista: [[String: Any]] = entrenos.compactMap { w in
+                    let fuente = w.sourceRevision.source
+                    if fuente.bundleIdentifier.hasPrefix("io.github.aturi212.fitness") { return nil }
+                    let metros = w.statistics(for: Self.distancia)?.sumQuantity()?.doubleValue(for: .meter())
+                        ?? w.totalDistance?.doubleValue(for: .meter())
+                    var s: [String: Any] = [
+                        "id": w.uuid.uuidString.lowercased(),
+                        "tipo": w.workoutActivityType == .running ? "correr" : "andar",
+                        "dentro": w.metadata?[HKMetadataKeyIndoorWorkout] as? Bool ?? false,
+                        "inicio": w.startDate.timeIntervalSince1970 * 1000, "fin": w.endDate.timeIntervalSince1970 * 1000,
+                        "seg": w.duration.rounded(), "m": (metros ?? 0).rounded(),
+                        "ruta": rutas.contains { $0.sourceRevision.source == fuente && $0.startDate < w.endDate && $0.endDate > w.startDate },
+                        "fuente": w.sourceRevision.productType?.hasPrefix("Watch") == true ? "Apple Watch" : fuente.name,
+                    ]
+                    if let v = w.statistics(for: HKQuantityType(.heartRate))?.averageQuantity() { s["pulso"] = v.doubleValue(for: Self.latidos).rounded() }
+                    if let v = w.statistics(for: HKQuantityType(.activeEnergyBurned))?.sumQuantity() { s["kcal"] = v.doubleValue(for: .kilocalorie()).rounded() }
+                    return s
+                }
+                call.resolve(["salidas": lista])
+            } catch { call.reject(error.localizedDescription) }
+        }
+    }
+
+    /// Segundos en marcha desde que empezó, sin contar las pausas
+    private static func reloj(_ w: HKWorkout) -> (Date) -> Double {
+        var pausas: [(Date, Date)] = []
+        var abierta: Date?
+        for e in w.workoutEvents ?? [] {
+            switch e.type {
+            case .pause, .motionPaused: if abierta == nil { abierta = e.dateInterval.start }
+            case .resume, .motionResumed: if let a = abierta { pausas.append((a, e.dateInterval.start)); abierta = nil }
+            default: break
+            }
+        }
+        if let a = abierta { pausas.append((a, w.endDate)) }
+        return { d in
+            let parado = pausas.reduce(0.0) { $0 + max(0, min(d, $1.1).timeIntervalSince($1.0)) }
+            return max(0, d.timeIntervalSince(w.startDate) - parado)
+        }
+    }
+    private static func entresacar<T>(_ v: [T], _ n: Int) -> [T] {
+        guard v.count > n else { return v }
+        return (0..<n).map { v[$0 * (v.count - 1) / (n - 1)] }
+    }
+
+    /// El detalle de una: recorrido, pulso y metros acumulados, cada uno con su segundo.
+    /// Se lee al abrirla y no se guarda en ningún sitio.
+    @objc func salida(_ call: CAPPluginCall) {
+        guard let id = call.getString("id").flatMap(UUID.init(uuidString:)) else { call.reject("Falta el id"); return }
+        Task {
+            do {
+                guard let w = try await HKSampleQueryDescriptor(
+                    predicates: [.workout(HKQuery.predicateForObject(with: id))], sortDescriptors: [], limit: 1).result(for: salud).first
+                else { call.reject("Ya no está en Salud"); return }
+                let seg = Self.reloj(w), suyo = HKQuery.predicateForObjects(from: w)
+
+                var puntos: [[Double]] = []
+                for r in try await HKSampleQueryDescriptor(
+                    predicates: [.workoutRoute(suyo)], sortDescriptors: [SortDescriptor(\.startDate)]).result(for: salud) {
+                    for try await p in HKWorkoutRouteQueryDescriptor(r).results(for: salud) where p.horizontalAccuracy >= 0 && p.horizontalAccuracy < 50 {
+                        puntos.append([p.coordinate.latitude, p.coordinate.longitude, seg(p.timestamp).rounded()])
+                    }
+                }
+                // Dentro del entreno el reloj junta las muestras: esto las vuelve a separar
+                var pulso: [[Double]] = []
+                for try await e in HKQuantitySeriesSampleQueryDescriptor(
+                    predicate: .quantitySample(type: HKQuantityType(.heartRate), predicate: suyo), options: .orderByQuantitySampleStartDate).results(for: salud) {
+                    pulso.append([seg(e.dateInterval.start).rounded(), e.quantity.doubleValue(for: Self.latidos).rounded()])
+                }
+                var metros: [[Double]] = [], suma = 0.0
+                for try await e in HKQuantitySeriesSampleQueryDescriptor(
+                    predicate: .quantitySample(type: Self.distancia, predicate: suyo), options: .orderByQuantitySampleStartDate).results(for: salud) {
+                    suma += e.quantity.doubleValue(for: .meter())
+                    metros.append([(seg(e.dateInterval.end) * 10).rounded() / 10, (suma * 10).rounded() / 10])
+                }
+                call.resolve(["recorrido": Self.entresacar(puntos, 700), "pulso": Self.entresacar(pulso, 180), "metros": Self.entresacar(metros, 3000)])
             } catch { call.reject(error.localizedDescription) }
         }
     }

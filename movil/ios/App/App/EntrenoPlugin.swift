@@ -9,6 +9,7 @@ class PuenteViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(EntrenoPlugin())
         bridge?.registerPluginInstance(SaludPlugin())
         bridge?.registerPluginInstance(VozPlugin())
+        bridge?.registerPluginInstance(CuentaPlugin())
     }
 }
 

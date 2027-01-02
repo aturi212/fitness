@@ -8,6 +8,7 @@
 // ============================================================
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { borrarCuenta } from './borrar.ts';
+import { retirarApple } from './apple.ts';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -36,6 +37,12 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     if (body?.confirm !== 'BORRAR') return json({ error: 'Falta la confirmación' }, 400);
 
+    // El código lo manda la app si la cuenta entra con Apple, y caduca en cinco
+    // minutos. Si Apple falla, la cuenta se borra igual: se apunta en el log.
+    if (typeof body.apple === 'string' && body.apple) {
+      const [team, kid, p8] = ['APPLE_TEAM_ID', 'APPLE_SIGNIN_KEY_ID', 'APPLE_SIGNIN_P8'].map((n) => Deno.env.get(n) ?? '');
+      await retirarApple(body.apple, { team, kid, p8 }).catch((e) => console.error('delete-account', e.message));
+    }
     await borrarCuenta(admin, user.id);
     return json({ ok: true });
   } catch (e) {

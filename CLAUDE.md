@@ -40,6 +40,14 @@ de sus reemplazos, falla a propósito.
   y lo demás se queda en el móvil. Un peso puesto a mano manda sobre Salud. Un tipo de
   dato nuevo va en `pedir` y en `SALUD_FILAS`, y hay que volver a pedir permiso
   (`SALUD_KEY`, ahora `'2'`).
+- **Correr y andar** (`salidas`/`salida` en `SaludPlugin.swift`, `traerSalidas` en `index.html`): lo que graba el reloj
+  (correr y andar, calle y cinta) entra solo al abrir. Una carrera se sube como un entreno con una serie (metros,
+  segundos, pulso medio) y cierra el plan si ese día tocaba; un paseo se queda en el móvil y no cuenta. El recorrido y
+  el pulso se leen de Salud al abrir la salida: ni se guardan ni se suben. Diseño y reglas: proyecto, `app/correr/v2`.
+- **Entrar con Apple o Google** (`CuentaPlugin.swift`, `pintarSocial` en `index.html`): los botones solo salen si el
+  proveedor está encendido en Supabase (y, para Google, con `GOOGLE_CLIENTE` puesto). Antes de encenderlos: confirmación
+  de correo activada, «manual linking» activado, y los secrets `APPLE_TEAM_ID`, `APPLE_SIGNIN_KEY_ID` y `APPLE_SIGNIN_P8`
+  con `delete-account` desplegada (retira el permiso de Apple al borrar la cuenta).
 - **Puntuación de sueño**: es nuestra (`puntosSueno`); Apple no deja leer la suya.
 - **Tu progreso** (pestaña Entreno): plan, rutinas, calendario y las secciones de `SECCIONES`. El orden va en
   `profiles.stats_order`, con un guion delante de lo oculto (`-pasos`).

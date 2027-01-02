@@ -60,3 +60,20 @@ test('de sus ejercicios solo caen los que no usa nadie más', async () => {
   await borrarCuenta(f, 'u1');
   assert.deepEqual(f.pasos, ['usuario:u1', 'ejercicio:mio']);
 });
+
+test('con Apple: canjea el código, retira el permiso y firma como pide', async () => {
+  const { retirarApple } = await import('../supabase/functions/delete-account/apple.ts');
+  const { privateKey, publicKey } = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const p8 = `-----BEGIN PRIVATE KEY-----\n${Buffer.from(await crypto.subtle.exportKey('pkcs8', privateKey)).toString('base64')}\n-----END PRIVATE KEY-----`;
+  const pedidos = [];
+  const pedir = async (url, { body }) => { pedidos.push([url.split('/').pop(), Object.fromEntries(body)]); return Response.json({ refresh_token: 'rt' }); };
+  await retirarApple('codigo', { team: 'T', kid: 'K', p8 }, pedir);
+  assert.deepEqual(pedidos.map((p) => p[0]), ['token', 'revoke']);
+  assert.equal(pedidos[0][1].code, 'codigo');
+  assert.equal(pedidos[1][1].token, 'rt');
+  const [c, d, f] = pedidos[1][1].client_secret.split('.');
+  assert.deepEqual(JSON.parse(Buffer.from(c, 'base64url')), { alg: 'ES256', kid: 'K' });
+  assert.equal(JSON.parse(Buffer.from(d, 'base64url')).iss, 'T');
+  assert.ok(await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, publicKey, Buffer.from(f, 'base64url'), Buffer.from(`${c}.${d}`)));
+  await assert.rejects(retirarApple('malo', { team: 'T', kid: 'K', p8 }, async () => Response.json({ error: 'invalid_grant' }, { status: 400 })), /invalid_grant/);
+});

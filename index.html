@@ -1048,7 +1048,59 @@
   .cal-day { aspect-ratio: 1; background: none; border: none; display: grid; place-items: center; }
   .cal-num { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%;
              font: 500 13px/1 var(--f-mono); font-variant-numeric: tabular-nums; color: var(--ghost-2); border: 1.5px solid transparent; }
-  .cal-day.trained .cal-num { border-color: rgba(200,35,30,.85); color: var(--hot-text); }
+  .cal-day { position: relative; aspect-ratio: 1 / 1.08; padding-bottom: 9px; cursor: pointer; }
+  .cal-marcas { position: absolute; bottom: 0; left: 0; right: 0; display: flex; gap: 3px; justify-content: center; }
+  .cal-marcas u { width: 6px; height: 6px; border-radius: 2px; background: var(--text); }
+  .cal-marcas u.correr { background: var(--hot-solid); }
+  .cal-marcas u.andar { background: none; border: 1.5px solid var(--text); border-radius: 50%; }
+  .cal-day.sel .cal-num { border-color: var(--text); color: var(--text); }
+  .cal-lista:empty { display: none; }
+  .cal-lista { margin-top: 14px; border-top: 1px solid var(--line); }
+  .sal-fila { width: 100%; display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); text-align: left; color: var(--text); }
+  .sal-fila:last-child { border-bottom: 0; }
+  .sal-fila .ico { width: 44px; height: 44px; border-radius: 10px; background: var(--s3); display: grid; place-items: center; flex-shrink: 0; }
+  .sal-fila .ico svg { width: 22px; }
+  .sal-fila.correr .ico { color: var(--hot-text); }
+  .sal-fila b { display: block; font: 600 16px/1.2 var(--f-ui); }
+  .sal-fila small { font: 500 13px/1.3 var(--f-ui); color: var(--dim); }
+  .sal-fila .n { margin-left: auto; font: 800 20px/1 var(--f-mono); letter-spacing: -.03em; white-space: nowrap; }
+  .sal-fila .n small { font: 600 12px/1 var(--f-ui); letter-spacing: 0; }
+  #homeSalidas .sal-fila { background: var(--s1); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-top: 10px; }
+  .ws-cell.andado .tick { background: none; border: 1.5px solid var(--text); border-radius: 50%; }
+  .ws-cell.today.andado .tick { background: none; }
+
+  /* Una salida terminada (maqueta v2: pantallas 3, 4 y 5) */
+  .sal-veil { position: fixed; inset: 0; z-index: 190; display: none; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--bg); color: var(--text);
+              padding: calc(env(safe-area-inset-top) + 8px) var(--gutter) calc(env(safe-area-inset-bottom) + 32px); }
+  .sal-veil.open { display: block; animation: m-sal 260ms var(--ease); }
+  @keyframes m-sal { from { opacity: 0; transform: translateY(14px); } }
+  .sal-veil::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 330px; pointer-events: none;
+              background: radial-gradient(75% 60% at 72% -8%,rgba(200,35,30,.62),rgba(165,28,24,.3) 36%,rgba(60,10,8,.12) 62%,transparent 80%); }
+  .sal-veil > * { position: relative; max-width: var(--maxw); margin-left: auto; margin-right: auto; }
+  .sal-cab { display: flex; align-items: center; justify-content: space-between; }
+  .sal-chip { height: 32px; padding: 0 13px; border-radius: 99px; border: 1px solid var(--line-3); background: rgba(11,11,10,.5); display: flex; align-items: center; gap: 7px; font: 600 13px/1 var(--f-ui); color: var(--muted); }
+  .sal-chip svg { width: 15px; }
+  .sal-dia { font: 600 13.5px/1 var(--f-ui); color: var(--muted); margin-top: 18px; }
+  .sal-veil h1 { font: 900 46px/.9 var(--f-display); text-transform: uppercase; margin: 9px 0 0; overflow-wrap: anywhere; }
+  .sal-mapa { margin: 18px 0 16px; }
+  .sal-mapa svg { display: block; width: 100%; height: auto; }
+  .sal-big { font: 800 66px/.9 var(--f-mono); letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+  .sal-big.xl { font-size: 104px; margin-top: 34px; }
+  .sal-big small { font: 700 19px/1 var(--f-ui); letter-spacing: 0; color: var(--dim); margin-left: 7px; }
+  .sal-tri { display: grid; grid-template-columns: repeat(3,1fr); margin-top: 18px; font: 500 13px/1 var(--f-ui); color: var(--dim); }
+  .sal-tri b { display: block; font: 800 21px/1 var(--f-mono); letter-spacing: -.03em; color: var(--text); margin-bottom: 6px; }
+  .sal-sec { font: 900 21px/1 var(--f-display); text-transform: uppercase; margin: 28px 0 11px; display: flex; align-items: baseline; }
+  .sal-sec span { margin-left: auto; font: 700 13px/1 var(--f-mono); color: var(--dim); text-transform: none; }
+  .sal-sec span b { color: var(--text); }
+  .sal-caja { background: var(--s1); border: 1px solid var(--line); border-radius: 16px; padding: 18px 14px 12px; }
+  .sal-caja svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .sal-km { display: grid; grid-template-columns: 34px 1fr 48px; align-items: center; gap: 10px; height: 26px; font: 700 13px/1 var(--f-mono); color: var(--dim); }
+  .sal-km i { display: block; height: 14px; border-radius: 4px; background: var(--hot-solid); }
+  .sal-km b { color: var(--text); text-align: right; }
+  .sal-plan { display: flex; align-items: center; justify-content: center; gap: 9px; margin-top: 24px; font: 600 14.5px/1 var(--f-ui); color: var(--muted); }
+  .sal-plan svg { width: 19px; color: #7FB069; }
+  .sal-barra { height: 8px; border-radius: 9px; background: var(--line); margin-top: 15px; overflow: hidden; }
+  .sal-barra i { display: block; height: 8px; border-radius: 9px; background: var(--text); }
   .cal-day.today .cal-num { background: var(--hot-solid); border-color: transparent; color: var(--hot-ink); font-weight: 700; }
   .cal-day.out-month { visibility: hidden; }
 
@@ -1369,6 +1421,7 @@
           </button>
         </div>
         <div class="wstrip" id="weekStrip"></div>
+        <div id="homeSalidas"></div>
       </div>
 
 
@@ -2290,6 +2343,7 @@
           </div>
           <div class="cal-grid cal-dows"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
           <div class="cal-grid" id="calGrid"></div>
+          <div class="cal-lista" id="calLista"></div>
         </div>
         <div id="calYearView" style="display:none">
           <div class="yg-title">2026</div>
@@ -2542,6 +2596,14 @@
     .btn-ghost { width: 100%; background: var(--s2); border: 1px solid var(--line); color: var(--text);
                  border-radius: var(--r-5); padding: 14px; font-size: 14.5px; }
     .btn-ghost:active { transform: scale(.98); }
+    .social { display: flex; flex-direction: column; gap: 10px; }
+    .social button { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px;
+                     background: #000; border: 1px solid var(--line-3); border-radius: var(--r-5); color: #fff; font-size: 16px; font-weight: 600; }
+    .social button:active { transform: scale(.98); }
+    .social button[disabled] { opacity: .42; }
+    .social svg { width: 18px; height: 18px; }
+    .social-o { display: flex; align-items: center; gap: 12px; margin: 10px 0 8px; font-size: 12.5px; color: var(--muted); }
+    .social-o::before, .social-o::after { content: ''; flex: 1; height: 1px; background: var(--line); }
     .auth-alt { margin-top: 18px; text-align: center; font-size: 13px; color: var(--muted); }
     .auth-alt button { color: var(--text); font-weight: 600; text-decoration: underline;
                        text-underline-offset: 3px; padding: 6px; }
@@ -3239,6 +3301,7 @@
         <h1 class="auth-title"><span class="title-out">TU</span> CUENTA</h1>
         <p class="auth-sub">Entra para sincronizar tus entrenos, tu nutrición y tu coach.</p>
       </div>
+      <div class="social" data-social="in"></div>
       <label class="auth-field">
         <span class="label">Email</span>
         <input id="loginEmail" type="email" required autocomplete="username" inputmode="email" placeholder="tu@email.com">
@@ -3267,6 +3330,7 @@
         <h1 class="auth-title"><span class="title-out">CREAR</span> CUENTA</h1>
         <p class="auth-sub" id="suPruebas">ONIX está en pruebas. Necesitas un código de invitación.</p>
       </div>
+      <div class="social" data-social="up" style="display:none"></div>
       <label class="auth-field" id="suCodeCampo">
         <span class="label">Código de invitación</span>
         <input id="suCode" type="text" required autocapitalize="characters" autocomplete="off"
@@ -3290,6 +3354,14 @@
       <button type="submit" class="btn-primary">CREAR CUENTA</button>
       <div class="auth-err" id="suErr"></div>
       <div class="auth-alt">¿Ya tienes cuenta? <button type="button" id="goLogin">Entrar</button></div>
+    </form>
+    <!-- ---- Ha entrado con Apple o Google y no había cuenta ---- -->
+    <form id="nuevaForm" style="display:none">
+      <h1 class="auth-title"><span class="title-out">CUENTA</span> NUEVA</h1>
+      <p class="auth-sub">No hay ninguna cuenta con <span id="nuevaMail"></span>.</p>
+      <button type="submit" class="btn-primary">EMPEZAR DE CERO</button>
+      <button type="button" class="btn-ghost" id="nuevaNo" style="margin-top:10px">Ya tenía cuenta con otro correo</button>
+      <div class="auth-err" id="nuevaErr"></div>
     </form>
     <!-- ---- He olvidado la contraseña: pedir el enlace ---- -->
     <form id="recoverForm" data-mode="reset" style="display:none">
@@ -3641,6 +3713,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg>
         <span>Apple Salud y Apple Watch</span><svg class="di-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
+      <div id="yoConectar" style="display:contents"></div>
       <button type="button" class="drawer-item" id="pdData">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.5c0 4.4-2.9 7.9-7 9.5-4.1-1.6-7-5.1-7-9.5V6z"/></svg>
         <span>Descargar o borrar mis datos</span><svg class="di-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
@@ -3650,6 +3723,7 @@
         <span>Cerrar sesión</span>
       </button>
     </div>
+    <p class="acc-msg" id="yoConectarMsg" role="status"></p>
     <div class="drawer-foot" id="ldEmail"></div>
   </div>
 
@@ -3764,6 +3838,9 @@
     </div>
   </div>
 </aside>
+
+<!-- Una salida a correr o a andar, traída de Apple Salud -->
+<div class="sal-veil" id="salidaVeil" role="dialog" aria-label="Salida"></div>
 
 <!-- ============ FOTO DE PERFIL ============ -->
 <div class="hsheet" id="photoSheet">
@@ -4285,6 +4362,9 @@
     const sched = getEffectiveSchedule(wsWeekStart);
     const doneDates = new Set(getAllWorkouts().map((w) => w.date).filter(Boolean));
     const today = wsIso(new Date());
+    const sal = Object.values(window.appSalidas?.() || {});
+    const andados = new Set(sal.filter((s) => s.tipo === 'andar').map((s) => s.date));
+    document.getElementById('homeSalidas').innerHTML = sal.filter((s) => s.date === today).map((s) => filaHecho({ s, tipo: s.tipo })).join('');
     strip.innerHTML = WS_DOWS.map((dow, i) => {
       const dateIso = wsAddDays(wsWeekStart, i);
       const rid = sched[dow];
@@ -4297,6 +4377,7 @@
       else if (planned) cls += ' plan';               // tick #5E1512
       else cls += ' empty';                           // libre, tick #2A2926
       if (dateIso === today) cls += ' today';         // bloque --hot
+      if (!done && andados.has(dateIso)) cls += ' andado';   // paseo: se ve, pero no cierra el plan
       // §8.1: hoy en bloque naranja con «HOY»; el resto, tag + tick de estado
       const isToday = dateIso === today;
       const tag = isToday ? 'HOY' : (r ? (r.tag || rid.slice(0, 3).toUpperCase()) : '');
@@ -5189,8 +5270,10 @@
     const kmSemana = semanas[7].km;
     pill.textContent = `${fmtKm(kmSemana)} km esta semana`;
     pill.style.display = '';
+    const sal = Object.values(window.appSalidas?.() || {}).filter((s) => s.tipo === 'correr');
+    const laDe = (r) => sal.find((s) => s.date === r.date && Math.abs(s.m / 1000 - r.km) < 0.002)?.id;
     const filas = todas.slice(-5).reverse().map((r) => `
-      <div class="run-row"><span>${fmtD(r.date)}</span><span>${fmtKm(r.km)} km</span>
+      <div class="run-row"${laDe(r) ? ` data-salida="${laDe(r)}" role="button"` : ''}><span>${fmtD(r.date)}</span><span>${fmtKm(r.km)} km</span>
       <span>${r.sec ? Math.round(r.sec / 60) + ' min' : '—'}</span><span>${r.sec ? fmtRitmo(r.sec / r.km) : '—'}</span>
       <span>${r.hr ?? '—'}</span></div>`).join('');
     body.innerHTML = `
@@ -5451,7 +5534,7 @@
     document.getElementById('calTitle').textContent =
       calMonth.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
     const byDate = {};
-    getAllWorkouts().forEach((w) => { if (w.date) byDate[w.date] = w.routineId; });
+    diasHechos().forEach(({ date, tipo }) => { (byDate[date] ||= new Set()).add(tipo); });
     const todayIso = localIso();
     const firstDow = (new Date(y, m, 1).getDay() + 6) % 7; // lunes = 0
     const daysIn = new Date(y, m + 1, 0).getDate();
@@ -5459,11 +5542,54 @@
     for (let i = 0; i < firstDow; i++) cells.push('<div class="cal-day out-month"></div>');
     for (let d = 1; d <= daysIn; d++) {
       const dIso = localIso(new Date(y, m, d));
-      const trained = !!byDate[dIso];
-      cells.push(`<div class="cal-day ${dIso === todayIso ? 'today' : ''} ${trained ? 'trained' : ''}"><span class="cal-num">${d}</span></div>`);
+      const marcas = ['fuerza', 'correr', 'andar'].filter((t) => byDate[dIso]?.has(t));
+      cells.push(`<div class="cal-day ${dIso === todayIso ? 'today' : ''} ${marcas.length ? 'trained' : ''} ${dIso === calSel ? 'sel' : ''}" data-cal="${dIso}"><span class="cal-num">${d}</span><span class="cal-marcas">${marcas.map((t) => `<u class="${t}"></u>`).join('')}</span></div>`);
     }
     grid.innerHTML = cells.join('');
+    const lista = document.getElementById('calLista');
+    lista.innerHTML = calSel?.startsWith(localIso(calMonth).slice(0, 7)) ? diasHechos().filter((x) => x.date === calSel).map(filaHecho).join('') : '';
   }
+  // Todo lo hecho, con su tipo: fuerza, correr o andar. Lo que viene del reloj
+  // trae su salida; andar solo está aquí, no es un entreno del plan.
+  let calSel = null;
+  function diasHechos() {
+    const sal = Object.values(window.appSalidas?.() || {});
+    const wids = new Set(sal.map((s) => s.date + (s.rutina || '')));
+    return [
+      ...getAllWorkouts().map((w) => ({ date: w.date, w, tipo: esCarrera(w) ? 'correr' : 'fuerza' }))
+        // Las carreras del reloj ya salen por su salida
+        .filter((x) => x.date && !(x.tipo === 'correr' && wids.has(x.date + (x.w.routineId || '')))),
+      ...sal.map((s) => ({ date: s.date, s, tipo: s.tipo })),
+    ];
+  }
+  const esCarrera = (w) => w.exerciseIds.size > 0 && [...w.exerciseIds].every((id) => RUN_EX.includes(id));
+  const ICO_HECHO = {
+    fuerza: '<path d="M6.5 6.5v11M17.500 6.500v11M3 9.500v5M21 9.500v5M6.500 12h11"/>',
+    correr: '<circle cx="14" cy="4" r="1.400"/><path d="M4 17l5 1 .75-1.500M15 21v-4l-4-3 1-6M7 12V9l5-1 3 3 3 1"/>',
+    andar: '<circle cx="12.500" cy="4" r="1.400"/><path d="M8 20.500l2.500-5.500M15.500 20.500L14 15.500l-3-2.500 1-5-3.500 1.800L7.500 13M12 8l2 3 3 1.200"/>',
+  };
+  function filaHecho({ s, w, tipo }) {
+    const ico = `<span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICO_HECHO[tipo]}</svg></span>`;
+    if (!s) return `<div class="sal-fila ${tipo}">${ico}<span><b>${escG(window.ROUTINES.routines[w.routineId]?.name || (tipo === 'correr' ? 'Carrera' : 'Entreno'))}</b></span>${w.totalSets && tipo === 'fuerza' ? `<span class="n">${w.totalSets} <small>series</small></span>` : ''}</div>`;
+    const km = s.m >= 100 && !(s.dentro || s.tipo === 'andar');
+    return `<button type="button" class="sal-fila ${tipo}" data-salida="${escG(s.id)}">${ico}<span><b>${escG(window.appSalidaNombre(s))}</b><small>${escG(s.fuente)}</small></span><span class="n">${km ? `${(s.m / 1000).toFixed(1).replace('.', ',')} <small>km</small>` : `${Math.round(s.seg / 60)} <small>min</small>`}</span></button>`;
+  }
+  document.getElementById('calGrid').addEventListener('click', (e) => {
+    const c = e.target.closest('[data-cal]');
+    if (!c) return;
+    calSel = calSel === c.dataset.cal ? null : c.dataset.cal;
+    renderCalendar();
+  });
+  // Lo que pide el plan de correr ese día: la rutina, su ejercicio y su objetivo
+  window.appCarreraPlan = (iso) => {
+    const [y, m, d] = iso.split('-').map(Number);
+    const rid = getEffectiveSchedule(wsMondayOf(iso))[new Date(y, m - 1, d).getDay()];
+    const ex = window.ROUTINES.routines[rid]?.exercises || [];
+    const it = ex.find((x) => RUN_EX.includes(x.exerciseId));
+    if (!it || ex.some((x) => !RUN_EX.includes(x.exerciseId) && tipoRegistro(x.exerciseId) === 'fuerza' && !esCalentamiento(x))) return null;
+    const num = (rx) => { const r = rx.exec(it.repsTarget || ''); return r ? parseFloat(r[1].replace(',', '.')) : null; };
+    return { rid, ex: it.exerciseId, km: num(/([\d.,]+)\s*km/i), min: num(/(\d+)\s*min/i) };
+  };
 
   // ===== Progresión física: peso, IMC y % de grasa =====
   // El peso vive en body_weight; IMC y grasa se leen de la nota de cada día
@@ -7861,11 +7987,13 @@ async function pullHistory() {
   let hist;
   try { hist = JSON.parse(localStorage.getItem('fitness_history_v1') || '{}'); } catch { hist = {}; }
   let added = 0;
+  const deSalud = new Set(Object.values(window.appSalidas()).map((s) => s.wid));
   w.data.forEach(wk => {
     const byEx = {};
     (setsByWorkout[wk.id] || []).forEach(r => { (byEx[r.exercise_id] ||= []).push(r); });
     Object.entries(byEx).forEach(([exId, rs]) => {
       const rec = {
+        wid: wk.id,
         date: wk.date + 'T12:00:00.000Z',
         routineId: wk.routine_id,
         // Todo lo que sepa la fila, no solo kilos y reps: si no, al bajar de
@@ -7883,9 +8011,14 @@ async function pullHistory() {
       };
       const list = (hist[exId] ||= []);
       const sig = JSON.stringify(rec.sets.map(t => [t.kg, t.reps]));
-      const dup = list.some(x => (x.date || '').slice(0, 10) === wk.date &&
+      // Ya bajado, o el mismo apuntado aquí (que aún no sabe su id). Dos salidas
+      // del mismo día no tienen kilos ni reps: las distingue el id.
+      const suyo = list.find(x => x.wid === wk.id) || list.find(x => !x.wid && (x.date || '').slice(0, 10) === wk.date &&
         JSON.stringify((x.sets || []).map(t => [t.kg, t.reps])) === sig);
-      if (!dup) { list.push(rec); added++; }
+      if (!suyo) { list.push(rec); added++; return; }
+      if (!suyo.wid) { suyo.wid = wk.id; added++; }
+      // Una carrera apuntada a mano que luego ha llegado del reloj
+      if (deSalud.has(wk.id) && JSON.stringify(suyo.sets) !== JSON.stringify(rec.sets)) { Object.assign(suyo, rec); added++; }
     });
   });
   if (added) {
@@ -10047,14 +10180,14 @@ renderNutrition();
 // ---------- Acceso: entrar, crear cuenta, bienvenida ----------
 const authVeil = $('loginOverlay');
 const onbVeil = $('onbOverlay');
-const showLogin = () => { authVeil.classList.add('open'); };
+const showLogin = () => { authVeil.classList.add('open'); pintarSocial(); };
 const hideLogin = () => { authVeil.classList.remove('open'); };
 // Cuatro pantallas en el mismo velo: entrar, crear cuenta, pedir el enlace de
 // recuperación y escribir la contraseña nueva.
-const AUTH_FORMS = { in: 'loginForm', up: 'signupForm', reset: 'recoverForm', newpass: 'newPassForm' };
+const AUTH_FORMS = { in: 'loginForm', up: 'signupForm', reset: 'recoverForm', newpass: 'newPassForm', nueva: 'nuevaForm' };
 const authMode = (mode) => {
   Object.entries(AUTH_FORMS).forEach(([k, id]) => { $(id).style.display = k === mode ? '' : 'none'; });
-  ['loginErr', 'suErr', 'rcErr', 'npErr'].forEach((id) => {
+  ['loginErr', 'suErr', 'rcErr', 'npErr', 'nuevaErr'].forEach((id) => {
     const e = $(id);
     if (e) { e.textContent = ''; e.style.color = ''; }
   });
@@ -10068,6 +10201,7 @@ async function mirarRegistro() {
   registroAbierto = data === true;
   ['suPruebas', 'suCodeCampo'].forEach((id) => { $(id).style.display = registroAbierto ? 'none' : ''; });
   $('suCode').required = !registroAbierto;
+  pintarSocial();
 }
 $('goLogin').addEventListener('click', () => authMode('in'));
 $('goLoginDesdeRc').addEventListener('click', () => authMode('in'));
@@ -10210,10 +10344,140 @@ $('loginForm').addEventListener('submit', async (e) => {
       : 'No se pudo entrar: ' + error.message;
     return;
   }
+  // Venía de «ya tenía cuenta con otro correo»: su Apple o Google se queda en esta
+  if (porConectar) await sb.auth.linkIdentity(porConectar).catch(() => {});
+  porConectar = null;
+  entrarYa(data.user);
+});
+function entrarYa(user) {
   localStorage.removeItem(SKIP_KEY);
-  checkUserSwitch(data.user.id);
+  localStorage.removeItem(NUEVA_KEY);
+  checkUserSwitch(user.id);
   hideLogin();
   boot(true);
+}
+
+// ---- Entrar con Apple o con Google (solo en la app de iPhone) ----
+// Los botones salen cuando el servidor dice que están encendidos. Si el correo
+// coincide, Supabase entra en la cuenta de siempre; si no, se pregunta antes de
+// dejar a nadie en una cuenta vacía.
+const GOOGLE_CLIENTE = ''; // identificador de iOS en Google Cloud: es público
+const NUEVA_KEY = 'onix_cuenta_nueva';
+const SOCIAL = {
+  apple: { nombre: 'Apple', svg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>' },
+  google: { nombre: 'Google', svg: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>' },
+};
+let socialActivos = null, porConectar = null;
+async function mirarSocial() {
+  if (!window.nativoCuenta) return [];
+  if (!socialActivos) {
+    try {
+      const r = await fetch(`${SB_URL}/auth/v1/settings`, { headers: { apikey: SB_KEY } });
+      const { external } = await r.json();
+      socialActivos = Object.keys(SOCIAL).filter((p) => external?.[p] && (p !== 'google' || GOOGLE_CLIENTE));
+    } catch { return []; }   // sin red: se vuelve a mirar la próxima vez
+  }
+  return socialActivos;
+}
+async function pintarSocial() {
+  const hay = await mirarSocial();
+  document.querySelectorAll('[data-social]').forEach((c) => {
+    // Con el registro cerrado, una cuenta nueva necesita código: solo por correo
+    const si = hay.length && (c.dataset.social === 'in' || registroAbierto);
+    c.style.display = si ? '' : 'none';
+    c.innerHTML = si ? hay.map((p) => `<button type="button" data-con="${p}">${SOCIAL[p].svg}Continuar con ${SOCIAL[p].nombre}</button>`).join('')
+      + '<div class="social-o">o con tu correo</div>' : '';
+  });
+}
+// Abre Apple o Google. null = ha cerrado la ventana.
+async function pedirCuenta(p) {
+  try {
+    const r = await (p === 'apple' ? window.nativoCuenta.apple() : window.nativoCuenta.google({ cliente: GOOGLE_CLIENTE }));
+    return { ...r, credencial: { provider: p, token: r.token, nonce: r.nonce, ...(r.acceso ? { access_token: r.acceso } : {}) } };
+  } catch (e) {
+    if (e?.code === 'cancelado') return null;
+    throw e;
+  }
+}
+authVeil.addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-con]');
+  if (!btn) return;
+  const alta = btn.parentElement.dataset.social === 'up';
+  const err = $(alta ? 'suErr' : 'loginErr');
+  const botones = btn.parentElement.querySelectorAll('button');
+  err.textContent = '';
+  botones.forEach((b) => { b.disabled = true; });
+  try {
+    const r = await pedirCuenta(btn.dataset.con);
+    if (!r) return;
+    const { data, error } = await sb.auth.signInWithIdToken(r.credencial);
+    if (error) {
+      // El alta la para la base de datos mientras haga falta invitación
+      err.textContent = /database error/i.test(error.message) && !registroAbierto
+        ? 'No hay ninguna cuenta con ese correo. Entra con el tuyo, o crea una con tu código de invitación.'
+        : 'No se pudo entrar: ' + error.message;
+      return;
+    }
+    const { user } = data;
+    if (Date.parse(user.last_sign_in_at) - Date.parse(user.created_at) > 10000) { entrarYa(user); return; }
+    const nombre = r.nombre || user.user_metadata?.given_name || (user.user_metadata?.full_name || '').split(' ')[0];
+    if (nombre) await sb.from('profiles').upsert({ user_id: user.id, display_name: nombre });
+    if (alta) { entrarYa(user); return; }
+    porConectar = r.credencial;
+    preguntarNueva(user);
+  } catch (e2) {
+    err.textContent = 'No se pudo entrar: ' + (e2?.message || e2);
+  } finally {
+    botones.forEach((b) => { b.disabled = false; });
+  }
+});
+// Hasta que conteste no se toca nada del móvil: puede haber entrenos sin subir
+// de su cuenta de siempre. La marca aguanta si cierra la app a medias.
+function preguntarNueva(user) {
+  localStorage.setItem(NUEVA_KEY, user.id);
+  $('nuevaMail').textContent = /@privaterelay\.appleid\.com$/i.test(user.email || '') ? 'ese correo oculto' : user.email;
+  authMode('nueva');
+  showLogin();
+}
+$('nuevaForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const { data: { session } } = await sb.auth.getSession();
+  porConectar = null;
+  if (session) entrarYa(session.user); else authMode('in');
+});
+$('nuevaNo').addEventListener('click', async () => {
+  const btn = $('nuevaNo');
+  btn.disabled = true;
+  // Se quita la vacía, recién hecha, para poder conectar este acceso a la buena
+  const { data, error } = await sb.functions.invoke('delete-account', { body: { confirm: 'BORRAR' } });
+  btn.disabled = false;
+  if (error || !data?.ok) { $('nuevaErr').textContent = 'No se ha podido. Comprueba la conexión e inténtalo otra vez.'; return; }
+  await sb.auth.signOut({ scope: 'local' });
+  localStorage.removeItem(NUEVA_KEY);
+  authMode('in');
+});
+// En Ajustes: sumar Apple o Google a la cuenta en la que ya se está
+async function pintarConectar() {
+  const hay = await mirarSocial();
+  const { data } = hay.length ? await sb.auth.getUserIdentities() : {};
+  const tiene = new Set(data?.identities?.map((i) => i.provider));
+  $('yoConectar').innerHTML = data ? hay.map((p) => `<button type="button" class="drawer-item" data-sumar="${p}"${tiene.has(p) ? ' disabled' : ''}>${SOCIAL[p].svg}<span>${tiene.has(p) ? `${SOCIAL[p].nombre}, conectado` : `Entrar también con ${SOCIAL[p].nombre}`}</span></button>`).join('') : '';
+  $('yoConectarMsg').textContent = '';
+}
+$('yoConectar').addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-sumar]');
+  if (!btn) return;
+  btn.disabled = true;
+  let fallo = '';
+  try {
+    const r = await pedirCuenta(btn.dataset.sumar);
+    if (r) {
+      const { error } = await sb.auth.linkIdentity(r.credencial);
+      if (error) fallo = error.code === 'identity_already_exists' ? 'Ya está conectado a otra cuenta de ONIX.' : 'No se ha podido conectar: ' + error.message;
+    }
+  } catch (e2) { fallo = 'No se ha podido conectar: ' + (e2?.message || e2); }
+  await pintarConectar();
+  $('yoConectarMsg').textContent = fallo;
 });
 
 $('signupForm').addEventListener('submit', async (e) => {
@@ -10893,7 +11157,7 @@ const panelOrden = () => verPanel('pdOrderPane');
 $('profAcct')?.addEventListener('click', () => { panelAjustes(); abrirCajon(profDrawer); });
 $('pdCerrar').addEventListener('click', cerrarCajones);
 $('pdPhoto').addEventListener('click', () => { if (window.__profile?.avatar_url) abrirHojaFoto(); else avatarInput.click(); });
-$('profHead').addEventListener('click', () => { pintarYo(); verPanel('pdYoPane'); });
+$('profHead').addEventListener('click', () => { pintarYo(); pintarConectar(); verPanel('pdYoPane'); });
 $('pdYoBack').addEventListener('click', panelAjustes);
 $('ldSalud').hidden = !window.nativoSalud;
 $('ldSalud').addEventListener('click', () => { pintarSalud(); verPanel('pdSaludPane'); });
@@ -11098,7 +11362,20 @@ $('delGo').addEventListener('click', async () => {
   const btn = $('delGo'); const msg = $('delMsg');
   msg.textContent = '';
   btn.disabled = true; btn.textContent = 'BORRANDO…';
-  const { data, error } = await sb.functions.invoke('delete-account', { body: { confirm: 'BORRAR' } });
+  // Si entra con Apple, hay que retirarle el permiso (lo exige Apple) y para eso
+  // pide un código recién dado. Si Apple no puede, se borra igual.
+  let apple;
+  const { data: ids } = window.nativoCuenta ? await sb.auth.getUserIdentities() : {};
+  if (ids?.identities?.some((i) => i.provider === 'apple')) {
+    const r = await pedirCuenta('apple').catch(() => ({}));
+    if (!r) {
+      btn.disabled = false; btn.textContent = 'BORRAR MI CUENTA';
+      msg.textContent = 'Falta confirmarlo con Apple.';
+      return;
+    }
+    apple = r.codigo;
+  }
+  const { data, error } = await sb.functions.invoke('delete-account', { body: { confirm: 'BORRAR', ...(apple ? { apple } : {}) } });
   if (error || !data?.ok) {
     btn.disabled = false; btn.textContent = 'BORRAR MI CUENTA';
     msg.textContent = error?.context?.status === 401
@@ -12418,6 +12695,235 @@ function abrirObjetivo(iso) {
 // ----- Apple Salud: lo que mide el Apple Watch (y el iPhone) -----
 // Se lee al abrir la app y cada vez que vuelve a primer plano. A la cuenta solo
 // van peso, pasos y horas de sueño; lo demás se queda en el móvil.
+// ---------- Correr y andar: lo que graba el reloj ----------
+// Las carreras entran como un entreno más (una serie con metros, segundos y
+// pulso medio). Los paseos se quedan en el móvil: no cuentan para el plan. El
+// recorrido y el detalle del pulso se leen de Salud al abrir la salida y no se
+// guardan ni se suben.
+const SALIDAS_KEY = 'fitness_salidas_v1', SALIDAS_PERMISO = 'fitness_salidas_permiso_v1';
+function salidasLocal() { return leerJson(SALIDAS_KEY, {}); }
+// <salidas>
+// La misma salida grabada por dos apps (se pisan en hora): queda una, la que
+// trae recorrido; si empatan, la del reloj; si no, la más larga.
+function sinRepetir(lista) {
+  const nota = (s) => (s.ruta ? 4 : 0) + (s.fuente === 'Apple Watch' ? 2 : 0) + Math.min(1, s.seg / 1e5);
+  const buenas = [];
+  [...lista].filter((s) => s.seg >= 120).sort((a, b) => nota(b) - nota(a)).forEach((s) => {
+    const pisa = (o) => Math.min(o.fin, s.fin) - Math.max(o.inicio, s.inicio) > 0.5 * Math.min(o.fin - o.inicio, s.fin - s.inicio);
+    if (!buenas.some(pisa)) buenas.push(s);
+  });
+  return buenas.sort((a, b) => a.inicio - b.inicio);
+}
+// Con varias el mismo día, cierra el plan la más parecida a lo previsto
+function laDelPlan(carreras, plan) {
+  if (!plan || !carreras.length) return null;
+  const lejos = (s) => (plan.km ? Math.abs(s.m / 1000 - plan.km) : plan.min ? Math.abs(s.seg / 60 - plan.min) : -s.m);
+  return carreras.reduce((a, b) => (lejos(b) < lejos(a) ? b : a));
+}
+// Segundos de cada kilómetro. `metros` son pares [segundo, metros acumulados];
+// se ajustan al total de Salud. El último trozo solo sale si pasa de 200 m.
+function parcialesKm(metros, total, seg) {
+  if (!metros?.length || !(total >= 200)) return [];
+  const k = total / metros.at(-1)[1], p = [[0, 0], ...metros.map(([t, m]) => [t, m * k])];
+  const cuando = (m) => {
+    const i = p.findIndex((x) => x[1] >= m - 1e-6);
+    if (i < 1) return i < 0 ? p.at(-1)[0] : 0;
+    const [t0, m0] = p[i - 1], [t1, m1] = p[i];
+    return t0 + (t1 - t0) * (m1 > m0 ? (m - m0) / (m1 - m0) : 1);
+  };
+  const out = [];
+  for (let a = 0; a < total; a += 1000) {
+    const b = Math.min(total, a + 1000), m = b - a;
+    if (m < 200) break;
+    const s = (b === total ? Math.max(seg || 0, cuando(b)) : cuando(b)) - cuando(a);
+    out.push({ km: m / 1000, ritmo: s / (m / 1000) });
+  }
+  return out;
+}
+// El recorrido en el papel: x, y y la velocidad de cada punto de 0 (lento) a 1 (rápido)
+function trazo(puntos, W, H, margen) {
+  if (!(puntos?.length > 1)) return null;
+  const c = Math.cos(puntos[0][0] * Math.PI / 180);
+  const xy = puntos.map(([la, lo]) => [lo * c * 111320, -la * 111320]);
+  const min = [0, 1].map((i) => Math.min(...xy.map((p) => p[i]))), max = [0, 1].map((i) => Math.max(...xy.map((p) => p[i])));
+  const lado = [max[0] - min[0], max[1] - min[1]];
+  const e = Math.min((W - 2 * margen) / (lado[0] || 1), (H - 2 * margen) / (lado[1] || 1));
+  const alto = Math.max(90, lado[1] * e + 2 * margen), dx = (W - lado[0] * e) / 2, dy = (alto - lado[1] * e) / 2;
+  // Velocidad en unos 30 segundos alrededor: la del GPS punto a punto tiembla mucho
+  const acu = [0];
+  for (let i = 1; i < xy.length; i++) acu.push(acu[i - 1] + Math.hypot(xy[i][0] - xy[i - 1][0], xy[i][1] - xy[i - 1][1]));
+  let a = 0, b = 0;
+  const v = puntos.map(([, , t], i) => {
+    while (a < i && t - puntos[a][2] > 15) a++;
+    while (b < puntos.length - 1 && puntos[b][2] - t < 15) b++;
+    const dt = puntos[b][2] - puntos[a][2];
+    return dt > 0 ? (acu[b] - acu[a]) / dt : 0;
+  });
+  const ord = [...v].sort((x, y) => x - y), q = (f) => ord[Math.round(f * (ord.length - 1))];
+  const lento = q(0.05), rapido = q(0.95);
+  return { alto, puntos: xy.map((p, i) => [(p[0] - min[0]) * e + dx, (p[1] - min[1]) * e + dy, rapido > lento ? Math.min(1, Math.max(0, (v[i] - lento) / (rapido - lento))) : 0.5]) };
+}
+// </salidas>
+window.appSalidas = salidasLocal;
+window.appSalidaNombre = (s) => (s.rutina && window.ROUTINES?.routines?.[s.rutina]?.name)
+  || (s.tipo === 'correr' ? (s.dentro ? 'Correr en cinta' : 'Carrera') : s.dentro ? 'Andar en cinta' : 'Paseo');
+
+// El mismo entreno de Salud da siempre el mismo id en cada cuenta: volver a
+// leerlo, también en otro móvil, no lo repite.
+async function idSalida(user, id) {
+  const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${user}/${id}`)))]
+    .map((x) => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
+}
+async function traerSalidas() {
+  const { salidas } = await window.nativoSalud.salidas({ dias: 60 });
+  const mapa = salidasLocal(), nuevas = new Set();
+  sinRepetir(salidas).forEach((s) => {
+    const date = isoDia(new Date(s.inicio)), ya = mapa[s.id];
+    if (s.tipo === 'correr' && !ya?.wid) { nuevas.add(date); mapa[s.id] = { ...s, date, falta: true }; }
+    else mapa[s.id] = { ...ya, ...s, date };
+  });
+  // De las que aún no están en la cuenta no se enseña nada: pueden repetir una hecha a mano
+  const guardar = () => localStorage.setItem(SALIDAS_KEY, JSON.stringify(Object.fromEntries(Object.entries(mapa).filter(([, s]) => !s.falta))));
+  guardar();
+  const { data: { session } } = await sb.auth.getSession();
+  // Con un entreno de ese día aún sin subir no se sabe si es la misma: se espera
+  const enCola = new Set(outbox().filter((i) => i.type === 'workout').map((i) => String(i.workout.date).slice(0, 10)));
+  const fechas = [...nuevas].filter((d) => !enCola.has(d));
+  if (session && fechas.length) {
+    const { data: hechos, error } = await sb.from('workouts').select('*').in('date', fechas);
+    if (error) throw error;
+    const { data: series, error: e2 } = hechos.length
+      ? await sb.from('workout_sets').select('*').in('workout_id', hechos.map((w) => w.id)) : { data: [] };
+    if (e2) throw e2;
+    const CORRER = ['running-outdoor', 'cardio-steady'];
+    const hace7 = isoDia(new Date(Date.now() - 7 * 864e5));
+    for (const date of fechas) {
+      const delDia = Object.values(mapa).filter((s) => s.date === date && s.tipo === 'correr');
+      // El plan solo se sabe de ahora: en semanas pasadas pudo ser otro
+      const plan = date >= hace7 ? window.appCarreraPlan?.(date) : null;
+      const buena = laDelPlan(delDia, plan);
+      for (const s of delDia) s.nuevoId = s.wid || await idSalida(session.user.id, s.id);
+      const cogidos = new Set(delDia.map((s) => s.nuevoId));
+      for (const s of delDia) {
+        const rutina = s === buena ? plan.rid : null;
+        if (s.wid) {
+          // Ya estaba, pero otra de hoy se parece más a lo previsto (o al revés)
+          if (plan && (s.rutina || null) !== rutina && (!s.rutina || s.rutina === plan.rid)) {
+            const { error: e3 } = await sb.from('workouts').update({ routine_id: rutina }).eq('id', s.wid);
+            if (e3) throw e3;
+            s.rutina = rutina;
+          }
+          continue;
+        }
+        // Apuntada a mano ese día: mandan los datos del reloj y se conservan las notas
+        const mano = hechos.find((w) => {
+          const suyas = series.filter((x) => x.workout_id === w.id);
+          const m = suyas.reduce((a, x) => a + Number(x.distance_m || 0), 0);
+          return w.date === date && !cogidos.has(w.id) && suyas.length && suyas.every((x) => CORRER.includes(x.exercise_id))
+            && (!m || Math.abs(m - s.m) <= 0.25 * s.m);
+        });
+        const antes = mano ? series.filter((x) => x.workout_id === mano.id) : [];
+        const previa = hechos.find((w) => w.id === s.nuevoId);
+        const workout = { id: mano?.id || s.nuevoId, date, routine_id: rutina || mano?.routine_id || previa?.routine_id || null,
+          duration_sec: Math.round(s.seg), notes: (mano || previa)?.notes || null };
+        await pushWorkoutNow(workout, [{ workout_id: workout.id, slot_index: 1, set_index: 1,
+          exercise_id: antes[0]?.exercise_id || (rutina && plan.ex) || (window.EXERCISES.some((e) => e.id === CORRER[0]) ? CORRER[0] : CORRER[1]),
+          distance_m: Math.round(s.m) || null, seconds: Math.round(s.seg), avg_hr: s.pulso ? Math.round(s.pulso) : null,
+          notes: antes.find((x) => x.notes)?.notes || null }]);
+        cogidos.add(workout.id);
+        s.wid = workout.id; s.rutina = workout.routine_id;
+        delete s.falta;
+        guardar();
+      }
+      delDia.forEach((s) => { delete s.nuevoId; });
+    }
+    guardar();
+    await pullHistory();
+  }
+  window.appRerender?.();
+}
+
+// La pantalla de una salida
+const salidaVeil = $('salidaVeil');
+const svgSal = (d, w = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const mmss = (s) => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return `${h ? `${h}:${String(m).padStart(2, '0')}` : m}:${String(s % 60).padStart(2, '0')}`; };
+const coma = (n, d = 1) => n.toFixed(d).replace('.', ',');
+let salidaVista = null;
+async function abrirSalida(id) {
+  const s = salidasLocal()[id];
+  if (!s) return;
+  salidaVista = id;
+  const conMapa = s.ruta && !s.dentro;
+  pintarSalida(s, null);
+  salidaVeil.classList.add('open');
+  salidaVeil.scrollTop = 0;
+  let det = {};
+  try { det = await window.nativoSalud.salida({ id }); } catch (e) { console.warn('Salida:', e?.message); }
+  if (salidaVista === id) pintarSalida(s, { ...det, recorrido: conMapa ? det.recorrido : [] });
+}
+function pintarSalida(s, det) {
+  const d = new Date(s.inicio), hoy = isoDia(new Date()), ayer = isoDia(new Date(Date.now() - 864e5));
+  const dia = s.date === hoy ? 'Hoy' : s.date === ayer ? 'Ayer' : d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'short' }).replace(/^./, (c) => c.toUpperCase());
+  const km = s.m / 1000, ritmo = s.m >= 100 ? mmss(s.seg / km) : '–', corre = s.tipo === 'correr';
+  const t = det && s.ruta && !s.dentro ? trazo(det.recorrido, 350, 260, 12) : null;
+  const mapa = t ? `<div class="sal-mapa">${dibujoRecorrido(t, corre)}</div>` : !det && s.ruta && !s.dentro ? '<div class="sal-mapa" style="height:240px"></div>' : '';
+  const tri = (l) => `<div class="sal-tri">${l.map(([b, x]) => `<div><b>${b}</b>${x}</div>`).join('')}</div>`;
+  const kmGrande = !s.dentro && s.m >= 100;
+  const partes = corre && det ? parcialesKm(det.metros, s.m, s.seg) : [];
+  const pulso = (det?.pulso || []).length > 5 ? `<div class="sal-sec">Pulso<span>Medio <b>${Math.round(s.pulso || det.pulso.reduce((a, x) => a + x[1], 0) / det.pulso.length)}</b></span></div><div class="sal-caja">${dibujoPulso(det.pulso, s.seg)}</div>` : '';
+  const pasos = !corre && !s.dentro ? Number(loadDiarias().find((x) => x.date === s.date)?.steps) : 0;
+  salidaVeil.innerHTML = `
+    <div class="sal-cab"><button type="button" class="btn-icon" data-sal-cerrar aria-label="Volver">${svgSal('<path d="M15 18l-6-6 6-6"/>', 2)}</button>
+      <span class="sal-chip">${s.fuente === 'Apple Watch' ? svgSal('<rect x="6.5" y="6.5" width="11" height="11" rx="3"/><path d="M9 6.500 9.500 3h5l.5 3.500M9 17.500l.5 3.500h5l.5-3.500"/>') : ''}${escHtml(s.fuente)}</span></div>
+    <div class="sal-dia">${dia}, ${horaDe(s.inicio)}</div><h1>${escHtml(window.appSalidaNombre(s))}</h1>${mapa}
+    <div class="sal-big${mapa && corre ? '' : ' xl'}">${kmGrande ? `${coma(km)}<small>km</small>` : `${Math.round(s.seg / 60)}<small>min</small>`}</div>
+    ${tri(kmGrande ? [[mmss(s.seg), 'Tiempo'], corre ? [ritmo, 'Ritmo'] : [s.pulso || '–', 'Pulso'], corre ? [s.pulso || '–', 'Pulso'] : [s.kcal || '–', 'Kcal']]
+      : [[s.m >= 100 ? `${coma(km)} km` : '–', 'Distancia'], [ritmo, 'Ritmo'], [s.kcal || '–', 'Kcal']])}
+    ${partes.length > 1 ? `<div class="sal-sec">Kilómetros<span>Mejor <b>${mmss(Math.min(...partes.map((p) => p.ritmo)))}</b></span></div><div class="sal-caja">${dibujoKm(partes)}</div>` : ''}
+    ${pulso}
+    ${pasos ? `<div class="sal-sec">Pasos del día<span>Objetivo <b>${miles(objPasos())}</b></span></div><div class="sal-caja" style="padding:18px 16px"><div class="sal-big" style="font-size:30px;letter-spacing:-.03em">${miles(pasos)}<small style="font-size:14px">pasos</small></div><div class="sal-barra"><i style="width:${Math.min(100, Math.round(pasos / objPasos() * 100))}%"></i></div></div>` : ''}
+    ${s.rutina && corre ? `<div class="sal-plan">${svgSal('<path d="M5 12.500l4.500 4.500L19 7.500"/>', 2.6)}${s.date === hoy ? 'Entreno de hoy, hecho' : 'Entreno del plan, hecho'}</div>` : ''}`;
+}
+// De gris (lento) a crema y a rojo (rápido); un paseo va entero en crema
+function dibujoRecorrido(t, porRitmo) {
+  const A = [122, 116, 107], M = [236, 232, 225], Z = [200, 35, 30];
+  const color = (f) => { if (!porRitmo) return '#ECE8E1'; const [a, b, k] = f < 0.5 ? [A, M, f * 2] : [M, Z, f * 2 - 1]; return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k))})`; };
+  const p = t.puntos, a = p[0], z = p.at(-1), n = (v) => v.toFixed(1);
+  // Los tramos seguidos del mismo color van juntos: muchos menos trazos
+  let trazos = '', desde = 0;
+  const paso = (f) => Math.round(f * 12) / 12;
+  for (let i = 1; i < p.length; i++) {
+    if (i < p.length - 1 && paso(p[i + 1][2]) === paso(p[desde + 1][2])) continue;
+    trazos += `<path d="M${p.slice(desde, i + 1).map((q) => `${n(q[0])} ${n(q[1])}`).join('L')}" stroke="${color(paso(p[desde + 1][2]))}"/>`;
+    desde = i;
+  }
+  return `<svg viewBox="0 0 350 ${n(t.alto)}" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Recorrido">${trazos}
+    <circle cx="${n(a[0])}" cy="${n(a[1])}" r="5" fill="#0B0B0A" stroke="#8F8B84" stroke-width="2.5"/><circle cx="${n(z[0])}" cy="${n(z[1])}" r="6.5" fill="${porRitmo ? '#C8231E' : '#ECE8E1'}" stroke="#ECE8E1" stroke-width="2.5"/></svg>`;
+}
+// Hasta ocho, en columnas; a partir de ahí, en filas. Más alta o larga = más rápido.
+function dibujoKm(l) {
+  const r = l.map((x) => x.ritmo), lento = Math.max(...r), ancho = Math.max(lento - Math.min(...r), 20);
+  const f = (v) => (lento - v) / ancho, nom = (x, i) => (x.km < 0.995 ? coma(i + x.km) : i + 1);
+  if (l.length > 8) return l.map((x, i) => `<div class="sal-km">${nom(x, i)}<i style="width:${(45 + 55 * f(x.ritmo)).toFixed(0)}%"></i><b>${mmss(x.ritmo)}</b></div>`).join('');
+  const W = 334, H = 96, g = 9, w = Math.min(70, (W - (l.length - 1) * g) / l.length);
+  return `<svg viewBox="0 0 ${W} 122">${l.map((x, i) => { const h = 34 + f(x.ritmo) * (H - 56), X = i * (w + g), t = `text-anchor="middle" x="${X + w / 2}"`;
+    return `<rect x="${X}" y="${H - h}" width="${w}" height="${h}" rx="6" fill="#C8231E"/><text ${t} y="${H - h - 8}" style="font:800 ${l.length > 6 ? 11 : 13}px var(--f-mono)" fill="#ECE8E1">${mmss(x.ritmo)}</text><text ${t} y="116" style="font:700 12px var(--f-mono)" fill="#8F8B84">${nom(x, i)}</text>`; }).join('')}</svg>`;
+}
+function dibujoPulso(l, seg) {
+  const W = 334, H = 190, v = l.map((x) => x[1]), lo = Math.min(...v) - 6, hi = Math.max(...v), fin = Math.max(seg, l.at(-1)[0]);
+  const X = (s) => s / fin * W, Y = (b) => H - 26 - (b - lo) / (hi - lo || 1) * (H - 56);
+  const linea = l.map(([s, b]) => `${X(s).toFixed(1)},${Y(b).toFixed(1)}`).join('L'), top = l.find((x) => x[1] === hi), x0 = X(l[0][0]), x1 = X(l.at(-1)[0]);
+  return `<svg viewBox="0 0 ${W} ${H}" fill="none"><defs><linearGradient id="gPul" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ECE8E1" stop-opacity=".2"/><stop offset="1" stop-color="#ECE8E1" stop-opacity="0"/></linearGradient></defs>
+    <path d="M${linea}L${x1},${H - 26}L${x0},${H - 26}Z" fill="url(#gPul)"/><path d="M${linea}" stroke="#C8231E" stroke-width="3" stroke-linejoin="round"/><circle cx="${X(top[0])}" cy="${Y(hi)}" r="6" fill="#ECE8E1"/>
+    <text x="${Math.min(W - 14, Math.max(14, X(top[0])))}" y="${Y(hi) - 13}" text-anchor="middle" style="font:800 14px var(--f-mono)" fill="#ECE8E1">${hi}</text><text x="0" y="${H - 4}" style="font:700 12px var(--f-mono)" fill="#8F8B84">0</text><text x="${W}" y="${H - 4}" text-anchor="end" style="font:700 12px var(--f-mono)" fill="#8F8B84">${Math.round(seg / 60)} min</text></svg>`;
+}
+document.addEventListener('click', (e) => {
+  const f = e.target.closest('[data-salida]');
+  if (f) abrirSalida(f.dataset.salida);
+  else if (e.target.closest('[data-sal-cerrar]')) { salidaVista = null; salidaVeil.classList.remove('open'); }
+});
+
 const SALUD_FILAS = [
   ['pasos', 'Pasos hoy', (v) => miles(v)],
   ['sueno', 'Sueño', (v) => horasTxt(v)],
@@ -12442,6 +12948,12 @@ function syncSalud() {
   return saludLeyendo;
 }
 async function leerSalud() {
+  // Conectada antes de haber carreras: iOS pregunta solo por lo que falta
+  if (!localStorage.getItem(SALIDAS_PERMISO)) {
+    await window.nativoSalud.pedir();
+    localStorage.setItem(SALIDAS_PERMISO, '1');
+  }
+  await traerSalidas().catch((e) => console.warn('No se pudieron traer las salidas:', e?.message));
   const { pasos, tramos, resumen, reloj } = await window.nativoSalud.dias({ dias: 45 });
   await window.appPesoSalud(30);
   const noches = nochesDe(tramos);
@@ -12469,6 +12981,7 @@ async function conectarSalud() {
   try {
     await window.nativoSalud.pedir();
     localStorage.setItem(SALUD_KEY, '2');
+    localStorage.setItem(SALIDAS_PERMISO, '1');
     await window.appPesoSalud(365);
   } catch (e) { saludFallo = String(e?.message || e); pintarSalud(); return; }
   await syncSalud();
@@ -12572,6 +13085,7 @@ async function boot(loggedIn) {
       hideBoot();
       return;
     }
+    if (localStorage.getItem(NUEVA_KEY) === session.user.id) { preguntarNueva(session.user); hideBoot(); return; }
     checkUserSwitch(session.user.id);
     // El velo de acceso pudo abrirlo el arranque antes de saber que había
     // sesión (p. ej. al volver del enlace de confirmación del email, que trae

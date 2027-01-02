@@ -98,6 +98,9 @@ if (Capacitor.isNativePlatform()) {
   // Dictado para el Coach (VozPlugin.swift)
   window.nativoVoz = registerPlugin('Voz');
 
+  // Entrar con Apple o Google (CuentaPlugin.swift)
+  window.nativoCuenta = registerPlugin('Cuenta');
+
   // YouTube no deja incrustar sus vídeos en una app sin dirección web propia
   window.nativoVideo = (url) => { Browser.open({ url }).catch(callar); };
 

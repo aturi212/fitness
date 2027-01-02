@@ -105,6 +105,17 @@ async function main() {
     console.log(`Activado en Apple: Salud (${b.attributes.identifier})`);
   }
 
+  // Iniciar sesión con Apple, solo en la app
+  const caps = (await apple("GET", `bundleIds/${bundle.id}/bundleIdCapabilities`)).data;
+  if (!caps.some((c) => c.attributes.capabilityType === "APPLE_ID_AUTH")) {
+    await apple("POST", "bundleIdCapabilities", {
+      type: "bundleIdCapabilities",
+      attributes: { capabilityType: "APPLE_ID_AUTH", settings: [{ key: "APPLE_ID_AUTH_APP_CONSENT", options: [{ key: "PRIMARY_APP_CONSENT" }] }] },
+      relationships: { bundleId: { data: { type: "bundleIds", id: bundle.id } } },
+    });
+    console.log("Activado en Apple: Iniciar sesión con Apple");
+  }
+
   // Certificado y perfiles
   run("openssl", ["req", "-new", "-newkey", "rsa:2048", "-nodes", "-keyout", f("llave.pem"), "-out", f("peticion.csr"), "-subj", "/CN=ONIX CI"], { stdio: "pipe" });
   cert = (await apple("POST", "certificates", {
@@ -177,7 +188,8 @@ async function main() {
     firmar(join(ext, n), permisos(ID_WIDGETS, COMUNES));
   }
   writeFileSync(join(APP, "embedded.mobileprovision"), perfilApp);
-  firmar(APP, permisos(ID, COMUNES));
+  firmar(APP, permisos(ID, `${COMUNES}
+<key>com.apple.developer.applesignin</key><array><string>Default</string></array>`));
   run("codesign", ["--verify", "--deep", "--strict", APP], { stdio: "pipe" });
   console.log("Firma correcta");
 
