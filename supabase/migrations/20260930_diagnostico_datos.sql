@@ -1,7 +1,7 @@
 -- ============================================================
 -- diagnostico_datos(): una fila por problema de datos, de TODOS los usuarios
 -- ------------------------------------------------------------
--- Lo que le pasó a Julia (y a otros) no debería volver a colarse en silencio.
+-- Lo que ya le pasó a algún usuario no debería volver a colarse en silencio.
 -- Claude la ejecuta en cada revisión:  select * from public.diagnostico_datos();
 -- Solo la puede ejecutar el service role (lee auth.users y datos de todos).
 -- «Hoy» es el día de Madrid. Las reglas son las mismas que aplican la app y

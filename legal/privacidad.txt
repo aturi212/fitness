@@ -1,0 +1,71 @@
+# Política de privacidad
+> Última actualización: {{FECHA}} · Versión 1.0
+Usamos tus datos para que puedas registrar tu entrenamiento y tu comida y para que el Coach te ayude. No los vendemos, no mostramos anuncios y no te seguimos en otras apps ni webs.
+## 1. Quién responde de tus datos
+- **Responsable:** {{TITULAR}}, NIF {{NIF}}
+- **Domicilio:** {{DOMICILIO}}
+- **Correo para privacidad y soporte:** {{CORREO}}
+## 2. Qué datos tratamos
+- **Cuenta:** correo, contraseña (guardada como código irreversible) y nombre.
+- **Perfil:** sexo, fecha de nacimiento, altura, peso, objetivos, nivel, dónde entrenas y días disponibles. La foto es opcional y privada.
+- **Entrenamiento:** rutinas, plan, sesiones, series, cargas, repeticiones, tiempos, distancias, pulsaciones que apuntes y notas.
+- **Cuerpo y descanso:** historial de peso, pasos y horas de sueño.
+- **Alimentación:** comidas, cantidades, calorías, macronutrientes, recetas y comidas habituales.
+- **Fotos de comida:** las que envías para analizar un plato o una etiqueta.
+- **Conversaciones con la IA:** lo que escribes o dictas al Coach y sus respuestas. Puede incluir lesiones, molestias o alimentos que no toleras, si los cuentas.
+- **Uso y datos técnicos:** número y tipo de consultas a la IA, interés en ampliar límites, dirección IP y registros de seguridad.
+Los datos nos los das tú, salen de Apple Salud si la conectas o se generan al usar la app. No leemos tu ubicación ni tus contactos.
+El peso, la alimentación, el sueño, las pulsaciones o las lesiones pueden revelar información sobre tu salud. Por eso tratamos todo ese conjunto como **datos de salud**, con protección reforzada.
+## 3. Apple Salud
+Conectarla es opcional y el iPhone te pide permiso dato por dato.
+- **Qué leemos:** peso, pasos, sueño, pulso y actividad, también los que mide tu Apple Watch.
+- **Qué llega a tu cuenta:** solo el peso, los pasos y las horas de sueño. El detalle de tus noches, el pulso y lo demás se quedan en tu iPhone.
+- **Qué escribimos:** los entrenos que terminas en ONIX.
+- **Qué no hacemos:** no usamos los datos de Apple Salud para publicidad, no los vendemos y no los guardamos en iCloud.
+Puedes quitar el permiso en la app Salud del iPhone.
+## 4. Para qué los usamos y con qué base legal
+- **Crear tu cuenta y prestarte el servicio:** ejecución del contrato (art. 6.1.b RGPD).
+- **Tratar tus datos de salud para guardar tu progreso y calcular tus objetivos:** tu consentimiento explícito (art. 9.2.a RGPD).
+- **Enviar datos a la IA de Anthropic para analizar comidas y personalizar planes y respuestas:** tu consentimiento explícito, separado (art. 9.2.a RGPD).
+- **Aplicar límites de uso, evitar abusos, resolver fallos y saber qué límites interesa ampliar:** interés legítimo (art. 6.1.f RGPD), sin usar para ello el contenido de tus datos de salud.
+- **Revisar tus registros y conversaciones para mejorar la app:** tu consentimiento, separado y opcional (arts. 6.1.a y 9.2.a RGPD).
+- **Atender tus solicitudes y cumplir la ley:** obligación legal (art. 6.1.c RGPD).
+Puedes retirar tu consentimiento cuando quieras en Ajustes › Mis datos y mi cuenta, sin que afecte a lo tratado antes. Sin el de salud la app no puede funcionar. Sin el de la IA puedes seguir creando rutinas y apuntando entrenos y comidas a mano. El de mejora no cambia nada si lo rechazas.
+## 5. Cómo funciona la inteligencia artificial
+El Coach, el análisis de comidas y «Cómo se hace» usan modelos de Claude, de Anthropic. **Hablas con una IA, no con una persona.**
+Solo si nos das permiso, enviamos a Anthropic lo necesario para cada función:
+- **Coach:** tu mensaje y la conversación reciente, tu perfil, tu plan y tus entrenos. Cuando hace falta, también tu historial y tus comidas.
+- **Análisis de comida:** el texto o la foto que envías y tu peso, para estimar raciones.
+- **Cómo se hace:** el nombre del ejercicio y, si la añades, tu aclaración o tu foto. La respuesta de un ejercicio se guarda sin datos tuyos y sirve para otras personas.
+No enviamos a Anthropic tu correo ni tu contraseña. La IA puede buscar en internet carreras, eventos o vídeos de ejercicios.
+Según sus condiciones comerciales, Anthropic no entrena sus modelos con este contenido y lo elimina en un máximo de 30 días. Si sus sistemas detectan un posible uso prohibido, puede conservarlo hasta 2 años, y las puntuaciones de seguridad hasta 7.
+Las propuestas de la IA son orientativas. No tomamos decisiones automatizadas que produzcan efectos legales sobre ti o te afecten de modo similar.
+## 6. Fotos y voz
+- **Fotos de comida:** se reducen de tamaño, se envían para analizarlas y no se guardan en nuestra base de datos. Sin conexión, esperan en tu móvil hasta que vuelva. Evita que salgan personas o documentos.
+- **Foto de perfil:** se guarda en un espacio privado mientras la mantengas.
+- **Dictado:** lo convierte en texto el iPhone. Si no tiene el español descargado, el audio pasa por Apple. Nosotros no recibimos ni guardamos el audio, solo el texto que envías.
+## 7. Quién más interviene
+- **Supabase:** base de datos, cuentas, foto de perfil y funciones de la app. Datos alojados en Fráncfort (UE). Puede haber acceso de soporte desde Singapur y Estados Unidos.
+- **Anthropic:** respuestas de la IA. Contrato con Anthropic Ireland; puede haber tratamiento en Estados Unidos.
+- **{{PROVEEDOR_CORREO}}:** correos para confirmar la cuenta y recuperar la contraseña.
+- **YouTube:** vídeos de ejercicios en modo de privacidad mejorada, solo si los abres. Estados Unidos.
+- **Apple:** dictado, si tu iPhone lo necesita, y Apple Salud, en tu dispositivo.
+- **GitHub, Google Fonts y esm.sh:** solo en la versión web. Reciben tu dirección IP para servir la página.
+Supabase y Anthropic tratan los datos por encargo nuestro y deben protegerlos al menos como describe esta política. Sus contratos incluyen las cláusulas contractuales tipo de la Comisión Europea para las transferencias fuera del Espacio Económico Europeo. Puedes pedirnos más información sobre estas garantías.
+También podemos comunicar datos si una ley o una autoridad competente nos obliga.
+## 8. Cuánto tiempo los guardamos
+Mientras tengas la cuenta. Puedes borrarla cuando quieras y eliminamos tus datos al momento; las copias de seguridad que los contengan desaparecen en un máximo de 30 días.
+## 9. Tus derechos
+Puedes acceder a tus datos, corregirlos, borrarlos, descargarlos, limitar su uso y oponerte a los tratamientos basados en interés legítimo.
+- **En la app:** Ajustes › Mis datos y mi cuenta, para descargarlos o borrar la cuenta.
+- **Sin la app:** en la [página para borrar la cuenta](./borrar-cuenta.html).
+- **Por correo:** en {{CORREO}}. Respondemos en un mes como máximo, ampliable en los casos que prevé la ley.
+Si crees que no hemos tratado bien tus datos, puedes reclamar ante la [Agencia Española de Protección de Datos](https://www.aepd.es).
+## 10. Seguridad
+Los datos viajan cifrados y las reglas de la base de datos limitan los registros de cada cuenta a su titular. El responsable conserva acceso de administración, que solo usa para mantener el servicio, atenderte o si has dado el permiso opcional. Si una brecha supone un riesgo alto para ti, te avisaremos.
+## 11. Edad mínima
+ONIX es para mayores de 18 años. Si sabemos que una cuenta es de alguien menor, la borraremos.
+## 12. Lo que se guarda en tu móvil
+Tu sesión, una copia de tus datos para funcionar sin conexión y lo que enseñan los widgets. Es necesario para el servicio y no se usa para publicidad. Al cerrar sesión se borra. Los vídeos de YouTube pueden guardar información propia cuando los abres.
+## 13. Cambios
+Si cambiamos algo importante, te avisaremos en la app antes de aplicarlo. Si afecta a tu consentimiento, te lo volveremos a pedir.

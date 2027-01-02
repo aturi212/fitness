@@ -125,7 +125,7 @@ export const TOOLS = [
   },
   {
     name: 'add_exercise',
-    description: 'Añade un ejercicio nuevo al catálogo maestro. Solo si no existe uno equivalente.',
+    description: 'Crea un ejercicio nuevo, que solo ve este usuario. Solo si no existe uno equivalente. Usa después el exercise_id que devuelve.',
     input_schema: {
       type: 'object',
       properties: {
@@ -425,7 +425,7 @@ NUTRICIÓN — OBJETIVOS DE MACROS:
 - Puede haber DOS juegos, uno para días de entreno y otro para días de descanso, y la app enseña el que toca según si ese día hay entrenamiento. Antes de tocarlos usa get_macros; para cambiarlos, set_macros (puedes enviar solo uno de los dos). Si te da unos números sin decir para qué días son, pregúntale si van para los dos juegos o solo para uno: no lo supongas.
 
 NUTRICIÓN — LO QUE COME:
-- get_meals te dice lo que ha comido, un día o un rango, con los totales de cada día y el objetivo que le tocaba ESE día. Úsalo SIEMPRE antes de opinar sobre su dieta, decirle lo que le falta o proponerle una cena. Nunca te inventes lo que ha comido ni des por hecho que ha cumplido.
+- get_meals te dice lo que ha comido, un día o un rango, con los totales de cada día y el objetivo que le tocaba ESE día. Úsalo SIEMPRE antes de opinar sobre su dieta, decirle lo que le falta o proponerle una cena. Nunca te inventes lo que ha comido ni des por hecho que ha cumplido. Los días con registrado: false solo tienen lo periódico, que se apunta solo: no los valores como si fuera todo lo que comió.
 - Cuando te cuente lo que ha comido y quiera apuntarlo, usa log_meal: una llamada por plato o alimento. Los macros los estimas TÚ, con raciones realistas; si no dice cantidad, estima una normal para él y déjala escrita entre paréntesis en la descripción.
 - Bloques de comida: breakfast (desayuno), lunch (comida), dinner (cena), other (snacks, batidos, picoteo).
 - Si no te queda claro qué comió o cuánto, pregúntaselo antes de apuntarlo: es su diario, no un borrador.

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0B0B0A" />
+<title>Borrar mi cuenta de ONIX</title>
+<link rel="icon" href="./icon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet" />
+<!-- Página pública que pide Google Play: borrar la cuenta sin tener la app
+     instalada. Va contra la misma función que la app (delete-account). -->
+<style>
+  :root { --bg: #0B0B0A; --s2: #151514; --line: #2A2926; --line-3: #3A3935; --text: #ECE8E1;
+          --muted: #BDB9B2; --hot: #C8231E; --danger: #E5574F; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.55;
+         font: 400 16px/1.55 'Archivo', 'Helvetica Neue', Arial, sans-serif; }
+  main { max-width: 480px; margin: 0 auto; padding: 48px 20px 64px; }
+  .marca { font-weight: 800; letter-spacing: .04em; margin: 0 0 36px; }
+  h1 { font-size: 34px; line-height: 1.05; letter-spacing: -.03em; margin: 0 0 14px; }
+  h2 { font-size: 17px; margin: 36px 0 8px; }
+  p, li { color: var(--muted); }
+  ul { padding-left: 20px; margin: 0; }
+  form, .caja { margin-top: 28px; }
+  label { display: block; margin-bottom: 14px; font-size: 14px; }
+  input { display: block; width: 100%; margin-top: 6px; padding: 14px 15px; font: inherit; color: var(--text);
+          background: var(--s2); border: 1px solid var(--line-3); border-radius: 8px; }
+  button { width: 100%; padding: 15px; font: inherit; font-weight: 700; border: 0; border-radius: 8px;
+           background: var(--text); color: var(--bg); cursor: pointer; }
+  button.rojo { background: var(--hot); color: #F2EFE9; }
+  button[disabled] { opacity: .42; cursor: default; }
+  input:focus-visible, button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .err { color: var(--danger); min-height: 24px; margin: 10px 0 0; font-size: 14px; }
+  b { color: var(--text); }
+</style>
+</head>
+<body>
+<main>
+  <p class="marca">ONIX</p>
+
+  <div id="paso">
+    <h1>Borrar mi cuenta</h1>
+    <p>Aquí puedes borrar tu cuenta de ONIX y todos sus datos sin abrir la app.</p>
+
+    <form id="entrar">
+      <label>Email
+        <input id="email" type="email" required autocomplete="username" inputmode="email">
+      </label>
+      <label>Contraseña
+        <input id="pass" type="password" required autocomplete="current-password">
+      </label>
+      <button type="submit">CONTINUAR</button>
+      <p class="err" id="errEntrar" role="alert"></p>
+    </form>
+
+    <form id="borrar" hidden>
+      <p>Vas a borrar la cuenta <b id="quien"></b>. No se puede deshacer.</p>
+      <label>Escribe BORRAR para confirmar
+        <input id="palabra" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </label>
+      <button type="submit" class="rojo" id="btnBorrar" disabled>BORRAR MI CUENTA</button>
+      <p class="err" id="errBorrar" role="alert"></p>
+    </form>
+
+    <h2>Qué se borra</h2>
+    <ul>
+      <li>Tu cuenta, tu perfil y tu foto.</li>
+      <li>Entrenos, plan, rutinas, notas, peso, pasos y sueño.</li>
+      <li>Comidas, recetas y conversaciones con el coach.</li>
+      <li>El registro de tu uso de la IA.</li>
+    </ul>
+    <h2>Qué se queda</h2>
+    <p>Si creaste un ejercicio que también usa otra persona, el ejercicio sigue en el catálogo, sin nada que lo relacione contigo.</p>
+    <h2>Desde la app</h2>
+    <p>Toca el logo, entra en «Mis datos y mi cuenta» y baja hasta «Borrar mi cuenta». Ahí también puedes descargar antes una copia de tus datos.</p>
+  </div>
+
+  <div id="hecho" hidden>
+    <h1>Cuenta borrada</h1>
+    <p>Tu cuenta y tus datos ya no están. Puedes cerrar esta página y desinstalar la app.</p>
+  </div>
+</main>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+// Misma clave pública que la app. Sin guardar la sesión: no toca la de la app
+// si está abierta en este navegador.
+const sb = createClient('https://rffzgrpoffosqfkqutqq.supabase.co', 'sb_publishable_cMVl8RyTE6EUHOBze-iXgQ_6-1ZDYAo',
+  { auth: { persistSession: false, autoRefreshToken: false } });
+const $ = (id) => document.getElementById(id);
+let userId = null;
+
+$('entrar').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button');
+  $('errEntrar').textContent = '';
+  btn.disabled = true;
+  const { data, error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pass').value });
+  btn.disabled = false;
+  if (error) {
+    $('errEntrar').textContent = /invalid login/i.test(error.message)
+      ? 'Email o contraseña incorrectos.' : 'No se ha podido entrar: ' + error.message;
+    return;
+  }
+  userId = data.user.id;
+  $('quien').textContent = data.user.email;
+  $('entrar').hidden = true;
+  $('borrar').hidden = false;
+  $('palabra').focus();
+});
+
+const listo = () => $('palabra').value.trim().toUpperCase() === 'BORRAR';
+$('palabra').addEventListener('input', () => { $('btnBorrar').disabled = !listo(); });
+$('borrar').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!listo()) return;
+  const btn = $('btnBorrar');
+  $('errBorrar').textContent = '';
+  btn.disabled = true; btn.textContent = 'BORRANDO…';
+  const { data, error } = await sb.functions.invoke('delete-account', { body: { confirm: 'BORRAR' } });
+  if (error || !data?.ok) {
+    btn.disabled = false; btn.textContent = 'BORRAR MI CUENTA';
+    $('errBorrar').textContent = 'No se ha podido borrar. Comprueba la conexión e inténtalo otra vez.';
+    return;
+  }
+  // Si la app está en este mismo navegador con esta cuenta, fuera también lo local
+  if (localStorage.getItem('fitness_user_id') === userId) {
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith('fitness_') || (k.startsWith('sb-') && k.endsWith('-auth-token')))
+      .forEach((k) => localStorage.removeItem(k));
+  }
+  $('paso').hidden = true;
+  $('hecho').hidden = false;
+  scrollTo(0, 0);
+});
+</script>
+</body>
+</html>
