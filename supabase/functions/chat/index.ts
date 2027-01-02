@@ -31,7 +31,7 @@
 // Deploy: MCP de Supabase o `supabase functions deploy chat`.
 // ============================================================
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { checkLimits, logUsage, logSearches } from '../_shared/ai_usage.ts';
+import { avisoTope, checkLimits, logUsage, logSearches } from '../_shared/ai_usage.ts';
 import { faltaPermisoIA, PERMISO_MSG } from '../_shared/permiso_ia.ts';
 import { mirarVideo, resolver, type Respuesta } from './ejercicio.ts';
 import { TOOLS_CACHEADAS, SYSTEM_BASE, GUION_PRIMERA, ronda } from './coach.ts';
@@ -977,7 +977,7 @@ async function comoSeHace(sb: any, userId: string, e: any): Promise<Respuesta | 
   }
 
   const tope = await checkLimits(userId, 'exercise');
-  if (tope) return { limit: { reason: tope.reason, feature: tope.feature } };
+  if (tope) return { limit: avisoTope(tope) };
   const { data: g } = ex ? await sb.from('exercise_guides').select('guide').eq('exercise_id', id).maybeSingle() : { data: null };
   const r = await resolver({ nombre, grupo: ex?.muscle_group, guia: g?.guide, pista, foto, evitar }, {
     key: ANTHROPIC_KEY, model: EXERCISE_MODEL,
@@ -1028,7 +1028,7 @@ Deno.serve(async (req) => {
     // lo único que entienden las versiones viejas; las nuevas lo ignoran.
     const tope = await checkLimits(user.id, 'coach');
     if (tope) {
-      const lineas = JSON.stringify({ t: 'limit', reason: tope.reason, feature: tope.feature }) + '\n'
+      const lineas = JSON.stringify({ t: 'limit', ...avisoTope(tope) }) + '\n'
         + JSON.stringify({ t: 'error', v: tope.msg }) + '\n';
       return new Response(lineas, {
         headers: { ...CORS, 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-cache' },

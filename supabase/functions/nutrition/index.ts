@@ -22,7 +22,7 @@
 // (las versiones viejas enseñan `error` tal cual).
 // ============================================================
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { checkLimits, logUsage, mealQuota, EXEMPT_USERS, type Kind } from '../_shared/ai_usage.ts';
+import { avisoTope, checkLimits, logUsage, mealQuota, EXEMPT_USERS, type Kind } from '../_shared/ai_usage.ts';
 import { faltaPermisoIA, PERMISO_MSG } from '../_shared/permiso_ia.ts';
 import { MODELOS_AB, ajustesModelo, REGISTER_TOOL_V3, analyzeSystemV3, limpiaV3 } from '../_shared/nutri_v3.ts';
 
@@ -167,7 +167,7 @@ Deno.serve(async (req) => {
 
     const body = await req.json();
 
-    // Cupo de comidas con IA de hoy, sin llamar a la IA (para el contador)
+    // Cupo de comidas con IA, sin llamar a la IA (para el contador)
     if (body.mode === 'quota') return json({ quota: await mealQuota(user.id) });
 
     // Guardar una comida analizada (app v3): es lo que gasta cupo, sin llamar a la IA
@@ -191,7 +191,7 @@ Deno.serve(async (req) => {
     const model = (typeof body.model === 'string' && MODELOS_AB.has(body.model) && EXEMPT_USERS.has(user.id)) ? body.model : MODEL;
     if (kind) {
       const tope = await checkLimits(user.id, kind);
-      if (tope) return json({ error: tope.msg, limit: { reason: tope.reason, feature: tope.feature, max: tope.limit ?? null, plan: tope.plan ?? null } });
+      if (tope) return json({ error: tope.msg, limit: avisoTope(tope) });
     }
 
     // Ficha del usuario: el prompt no lleva datos de nadie escritos a fuego

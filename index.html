@@ -3528,17 +3528,16 @@
 
 <!-- ============ TOPE DE USO DE LA IA ============
      Sale cuando el Coach o el análisis de comida devuelven que se ha llegado
-     al tope. «Quiero más» solo apunta el interés (ai_upgrade_interest). -->
+     al tope. -->
 <div class="lim-modal" id="limModal" aria-hidden="true">
   <div class="lim-back" id="limBack"></div>
   <div class="lim-box" role="dialog" aria-modal="true" aria-labelledby="limTitle">
     <div class="lim-dot" aria-hidden="true">💪</div>
-    <span class="label-sm" id="limEyebrow">LÍMITE DIARIO</span>
-    <h2 class="lim-title" id="limTitle">Has llegado al límite de hoy</h2>
-    <p class="lim-sub" id="limSub">Se renueva mañana a las 00:00</p>
+    <span class="label-sm" id="limEyebrow"></span>
+    <h2 class="lim-title" id="limTitle"></h2>
+    <p class="lim-sub" id="limSub"></p>
     <button type="button" class="btn-primary" id="limOk">ENTENDIDO</button>
     <button type="button" class="btn-ghost" id="limManual" hidden>Apuntarlo a mano</button>
-    <button type="button" class="btn-ghost" id="limMore">Quiero más</button>
   </div>
 </div>
 
@@ -8443,33 +8442,32 @@ function fileToBase64Jpeg(file, maxSide = 1100) {
 }
 
 // ---------- Tope de uso de la IA ----------
-// Las funciones avisan con { reason: 'day' | 'minute', feature }. El día se
-// cuenta en hora de Madrid, así que se renueva a las 00:00.
+// Las funciones avisan con { reason, feature, max, renueva }:
+//   plan   = se acabó lo de su plan. `renueva` dice cuándo vuelve; sin ella es
+//            la muestra gratis, que no vuelve.
+//   day    = tope técnico del día (hora de Madrid) · minute = muy seguido
+// Lo de a mano no se corta nunca.
 let limFeature = null, limComida = false;
+const fechaCorta = (iso) => new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
+function textoTope(tope) {
+  const f = tope?.feature, n = tope?.max, vuelve = tope?.renueva ? ` El ${fechaCorta(tope.renueva)} vuelves a tener ${n}.` : '';
+  if (tope?.reason === 'minute') return ['UN MOMENTO', 'Vas muy rápido', 'Espera un minuto y seguimos.'];
+  if (tope?.reason !== 'plan') return ['POR HOY', 'Hasta aquí la IA de hoy', 'Mañana seguimos. Apuntar a mano sigue igual.'];
+  if (f === 'exercise') return ['CÓMO SE HACE', 'Este ejercicio aún no tiene explicación', tope.max ? `Ya has pedido las ${n} de este mes.${vuelve}` : 'Buscarla necesita IA y no entra en la versión gratis.'];
+  if (f === 'coach' || f === 'nutritionist') return ['COACH', `Has usado tus ${n} mensajes`, `Tus rutinas se cambian a mano igual que siempre.${vuelve}`];
+  return ['COMIDAS CON IA', `Has usado tus ${n} comidas con IA`, `Apuntar sigue siendo gratis: en tu despensa o a mano.${vuelve}`];
+}
 function showAiLimit(tope) {
   const m = $('limModal');
   limFeature = tope?.feature || null;
-  const porMinuto = tope?.reason === 'minute';
-  $('limEyebrow').textContent = porMinuto ? 'UN MOMENTO' : 'LÍMITE DIARIO';
-  $('limTitle').textContent = porMinuto ? 'Vas muy rápido' : 'Has llegado al límite de hoy';
-  $('limSub').textContent = porMinuto ? 'Espera un minuto y seguimos' : 'Se renueva mañana a las 00:00';
-  $('limMore').hidden = porMinuto;
-  $('limMore').disabled = false;
-  $('limMore').textContent = 'Quiero más';
-  $('limOk').textContent = 'ENTENDIDO';
-  $('limManual').hidden = true;
-  // Comidas con IA (foto o texto): nunca se bloquea el registro. Tres salidas:
-  // despensa o a mano (gratis), pasar a Básico, o esperar a mañana.
-  limComida = !porMinuto && (limFeature === 'photo' || limFeature === 'text');
-  if (limComida) {
-    const n = tope?.max || 3;
-    $('limEyebrow').textContent = 'COMIDAS CON IA';
-    $('limTitle').textContent = `Ya has usado tus ${n} comidas con IA de hoy`;
-    $('limSub').textContent = `Apuntar sigue siendo gratis: búscalo en tu despensa o apúntalo a mano. Mañana vuelves a tener ${n}.`;
-    $('limOk').textContent = 'BUSCAR EN MI DESPENSA';
-    $('limManual').hidden = false;
-    $('limMore').textContent = (tope?.plan === 'basic') ? 'Quiero más' : 'Pasar a Básico · 8 al día';
-  }
+  const [antes, titulo, sub] = textoTope(tope);
+  $('limEyebrow').textContent = antes;
+  $('limTitle').textContent = titulo;
+  $('limSub').textContent = sub;
+  // Comidas: nunca se bloquea el registro, la ventana lleva a la despensa o a mano
+  limComida = tope?.reason !== 'minute' && ['photo', 'text', 'draft'].includes(limFeature);
+  $('limOk').textContent = limComida ? 'BUSCAR EN MI DESPENSA' : 'ENTENDIDO';
+  $('limManual').hidden = !limComida;
   m.classList.add('open');
   m.setAttribute('aria-hidden', 'false');
   void m.offsetWidth;
@@ -8499,21 +8497,6 @@ $('limManual').addEventListener('click', () => {
 });
 $('limBack').addEventListener('click', closeAiLimit);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAiLimit(); });
-$('limMore').addEventListener('click', async () => {
-  const btn = $('limMore');
-  btn.disabled = true;
-  const { error } = await sb.from('ai_upgrade_interest').insert({ feature: limFeature || 'coach' });
-  if (error) {
-    btn.disabled = false;
-    $('limSub').textContent = 'No he podido apuntarlo. Prueba otra vez.';
-    return;
-  }
-  btn.hidden = true;
-  $('limEyebrow').textContent = 'APUNTADO';
-  $('limTitle').textContent = '¡Anotado!';
-  $('limSub').textContent = 'Muy pronto podrás conseguir más créditos';
-});
-
 // ---------- Errores y red ----------
 const esErrorDeRed = (e) => !navigator.onLine || e?.name === 'FunctionsFetchError'
   || /failed to (send|fetch)|networkerror|load failed|network request failed|fetch failed/i.test(String(e?.message || e || ''));
@@ -8523,26 +8506,23 @@ const errorNormal = (e) => {
   return 'No he podido analizarlo ahora. Prueba otra vez en un momento.';
 };
 
-// ---------- Cupo de comidas con IA (Gratis 3 · Básico 8) ----------
-// Lo cuenta el servidor (foto y texto, un solo contador). Aquí solo se
-// recuerda lo último que dijo, para pintar «Te quedan N». null = sin cupo
-// (cuenta exenta o función vieja): no se pinta nada.
-const QUOTA_KEY = 'fitness_nutri_quota_v1';
-const hoyLocal = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+// ---------- Cupo de comidas con IA ----------
+// Lo cuenta el servidor según el plan. Aquí solo se recuerda lo último que
+// dijo, para pintar «Te quedan N». null = sin cupo: no se pinta nada.
+const QUOTA_KEY = 'fitness_nutri_quota_v2';
 function setCupo(q) {
   try {
     if (q === undefined) return;
-    localStorage.setItem(QUOTA_KEY, JSON.stringify(q ? { ...q, day: hoyLocal() } : null));
+    localStorage.setItem(QUOTA_KEY, JSON.stringify(q));
   } catch {}
   renderCupo();
 }
 function getCupo() {
   let q = null;
   try { q = JSON.parse(localStorage.getItem(QUOTA_KEY)); } catch {}
-  if (!q || !q.limit || q.plan === 'premium') return null;      // Premium: el tope no se anuncia
-  if (q.day !== hoyLocal()) return { ...q, used: 0, left: q.limit };   // día nuevo: vuelven a estar todas
-  return q;
+  return q?.limit ? q : null;
 }
+const cupoAgotado = (q) => `Era tu última comida con IA${q.renueva ? ` hasta el ${fechaCorta(q.renueva)}` : ''}. La despensa y a mano siguen gratis.`;
 function renderCupo() {
   const el = $('nsQuota');
   if (!el) return;
@@ -8552,8 +8532,8 @@ function renderCupo() {
   el.classList.toggle('last', q.left === 1);
   el.classList.toggle('zero', q.left === 0);
   el.innerHTML = q.left > 0
-    ? `Te ${q.left === 1 ? 'queda' : 'quedan'} <b>${q.left}</b> ${q.left === 1 ? 'comida' : 'comidas'} con IA hoy · la despensa no gasta`
-    : `<b>Hoy no quedan comidas con IA</b> · despensa y a mano siguen gratis`;
+    ? `Te ${q.left === 1 ? 'queda' : 'quedan'} <b>${q.left}</b> ${q.left === 1 ? 'comida' : 'comidas'} con IA`
+    : `<b>No quedan comidas con IA</b>${q.renueva ? ` hasta el ${fechaCorta(q.renueva)}` : ''} · a mano sigue gratis`;
 }
 async function pedirCupo() {
   if (!navigator.onLine) return;
@@ -8828,7 +8808,7 @@ async function guardarRevision() {
   } catch { /* sin red: no se cuenta */ }
   const q = getCupo();
   if (q && q.left === 0) {
-    nsStatus(`Guardado. Era tu última comida con IA de hoy: mañana vuelves a tener ${q.limit}. Lo que ya está en tu despensa sigue gratis.`);
+    nsStatus(`Guardado. ${cupoAgotado(q)}`);
     return;
   }
   if (!pickActual() && !$('nsStatus').textContent) closeNutriSheet();
@@ -9640,7 +9620,7 @@ async function nsSubmit(imageB64) {
     renderReview();
     renderSuggest();
     const q = getCupo();
-    if (q && q.left === 0) nsStatus(`Era tu última comida con IA de hoy: mañana vuelves a tener ${q.limit}. La despensa sigue gratis.`);
+    if (q && q.left === 0) nsStatus(cupoAgotado(q));
   } catch (err) {
     if (err?.limit) { nsStatus(''); showAiLimit(err.limit); return; }
     if (err?.offline) {
@@ -9989,7 +9969,7 @@ async function edRecalcular() {
         protein_g: meal.protein_g, carbs_g: meal.carbs_g, fat_g: meal.fat_g, fiber_g: meal.fiber_g, kcal: meal.kcal,
       },
     } });
-    if (data?.limit) { $('edStatus').textContent = data.error || 'Has llegado al límite de hoy.'; return false; }
+    if (data?.limit) { $('edStatus').textContent = data.error || 'Se ha acabado la IA de tu plan.'; return false; }
     if (error || data?.error) throw new Error(data?.error || error?.message || 'Error de conexión');
     const it = data?.item;
     if (!it) throw new Error('No he podido recalcularlo.');
@@ -11722,7 +11702,7 @@ async function comoResolver({ id }, dicho, extra) {
   chatSend.disabled = true;
   try {
     const c = await ((!extra && comoEnVuelo[id]) || pedirComo(id, extra));
-    if (c.limit) { chatHistory.pop(); renderChat(); showAiLimit({ ...c.limit, feature: 'coach' }); return; }
+    if (c.limit) { chatHistory.pop(); renderChat(); showAiLimit(c.limit); return; }
     chatHistory.push(comoMensaje(id, c));
     renderChat();
     chatAlFondo();
@@ -12568,7 +12548,7 @@ window.cloudCreateRoutine = async (text) => {
   const linea = typeof data === 'string'
     ? data.split('\n').map((l) => { try { return JSON.parse(l); } catch { return null; } }).find((ev) => ev?.t === 'limit')
     : null;
-  if (linea) { showAiLimit(linea); throw new Error('Has llegado al límite de hoy'); }
+  if (linea) { showAiLimit(linea); throw new Error('Se ha acabado la IA de tu plan'); }
   if (error || data?.error) throw new Error(data?.error || error?.message || 'Error de conexión');
   if (await pullProgram()) window.appRerender?.();
   return data;
