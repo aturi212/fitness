@@ -94,6 +94,8 @@ if (Capacitor.isNativePlatform()) {
 
   // Apple Salud (SaludPlugin.swift)
   window.nativoSalud = registerPlugin('Salud');
+  // Mandar la carrera de hoy al Apple Watch (RelojPlugin.swift)
+  window.nativoReloj = registerPlugin('Reloj');
 
   // Dictado para el Coach (VozPlugin.swift)
   window.nativoVoz = registerPlugin('Voz');

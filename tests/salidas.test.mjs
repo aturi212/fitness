@@ -34,3 +34,16 @@ test('el recorrido cabe en el papel y distingue lento de rápido', () => {
   assert.ok(t.puntos[20][2] < 0.2 && t.puntos[180][2] > 0.8);
   assert.equal(trazo([[1, 1, 0]], 350, 260, 12), null);
 });
+test('lo que pide el plan se convierte en pasos para el reloj', () => {
+  const { pasosCarrera: f } = new Function(`${src}; return { pasosCarrera };`)();
+  assert.deepEqual(f([{ sets: 1, repsTarget: '8 km', notes: 'Suave, a 5:20/km' }]),
+    { calentar: null, bloques: [{ veces: 1, correr: { m: 8000 }, pausa: null, ritmo: '5:20' }], soltar: null });
+  const s = f([{ sets: 1, repsTarget: '2 km', notes: 'Calentamiento muy suave' }, { sets: 6, repsTarget: '800 m', restSec: 90, notes: 'A 4:35/km, con 400 m de trote' },
+    { sets: 1, repsTarget: '10 min', notes: 'Vuelta a la calma' }]);
+  assert.deepEqual(s.calentar, { m: 2000 });
+  assert.deepEqual(s.bloques, [{ veces: 6, correr: { m: 800 }, pausa: { m: 400 }, ritmo: '4:35' }]);
+  assert.deepEqual(s.soltar, { s: 600 });
+  assert.deepEqual(f([{ sets: 1, repsTarget: '5 x 3 min a 4:10/km', restSec: 120 }]).bloques, [{ veces: 5, correr: { s: 180 }, pausa: { s: 120 }, ritmo: '4:10' }]);
+  assert.deepEqual(f([{ sets: 1, repsTarget: 'Zona 2 · 45 min' }]).bloques[0].correr, { s: 2700 });
+  assert.deepEqual(f([{ sets: 1, repsTarget: 'rodaje libre' }]).bloques[0].correr, {});
+});

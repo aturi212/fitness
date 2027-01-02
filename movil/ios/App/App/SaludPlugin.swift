@@ -14,6 +14,7 @@ class SaludPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "entreno", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "salidas", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "salida", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "vigilar", returnType: CAPPluginReturnPromise),
     ]
     private let salud = HKHealthStore()
     private let masa = HKQuantityType(.bodyMass)
@@ -150,6 +151,23 @@ class SaludPlugin: CAPPlugin, CAPBridgedPlugin {
                 }
                 call.resolve(["salidas": lista])
             } catch { call.reject(error.localizedDescription) }
+        }
+    }
+
+    /// Avisa («cambio») cuando el reloj pasa un entreno o su recorrido con ONIX abierta.
+    private var vigilando = false
+    @objc func vigilar(_ call: CAPPluginCall) {
+        call.resolve()
+        DispatchQueue.main.async {
+            guard !self.vigilando else { return }
+            self.vigilando = true
+            for tipo in [HKObjectType.workoutType(), HKSeriesType.workoutRoute()] as [HKSampleType] {
+                var primera = true // la consulta contesta una vez al arrancar, sin que haya nada nuevo
+                self.salud.execute(HKObserverQuery(sampleType: tipo, predicate: nil) { [weak self] _, listo, error in
+                    if primera { primera = false } else if error == nil { self?.notifyListeners("cambio", data: [:]) }
+                    listo()
+                })
+            }
         }
     }
 

@@ -44,6 +44,9 @@ de sus reemplazos, falla a propósito.
   (correr y andar, calle y cinta) entra solo al abrir. Una carrera se sube como un entreno con una serie (metros,
   segundos, pulso medio) y cierra el plan si ese día tocaba; un paseo se queda en el móvil y no cuenta. El recorrido y
   el pulso se leen de Salud al abrir la salida: ni se guardan ni se suben. Diseño y reglas: proyecto, `app/correr/v2`.
+- **Antes de salir** (`appAntesDeCorrer`, `pasosCarrera` en `index.html`; `RelojPlugin.swift`): un entreno solo de correr se
+  abre aquí y se manda a la app Entreno del reloj (WorkoutKit, iOS 17). Los pasos salen de `sets`, `repsTarget`, `restSec`
+  y `notes`. `vigilar`/`cambio` avisan si llega una salida con la app abierta.
 - **Entrar con Apple o Google** (`CuentaPlugin.swift`, `pintarSocial` en `index.html`): los botones solo salen si el
   proveedor está encendido en Supabase (y, para Google, con `GOOGLE_CLIENTE` puesto). Antes de encenderlos: confirmación
   de correo activada, «manual linking» activado, y los secrets `APPLE_TEAM_ID`, `APPLE_SIGNIN_KEY_ID` y `APPLE_SIGNIN_P8`
@@ -159,6 +162,8 @@ supabase secrets list --project-ref rffzgrpoffosqfkqutqq
 - **Sin IA se puede todo lo básico**: rutinas (`editarRutina`), comida (`comidaAMano`) e ingredientes de una receta. Es la parte gratis: no meter IA por medio.
 - **Abrir el registro**: lo decide `registro_abierto()` en la base de datos (migración `20270102`); la app pregunta y esconde el código.
 - **Textos legales y ayuda**: se escriben en `legal/*.txt`; `node legal/generar.mjs` saca las páginas con los datos de `legal/datos.json` (no existe aún: son los del titular y salen publicados).
+- **Texto en `innerHTML`**: todo lo que venga de la base de datos pasa por `escG` (script principal) o `escHtml` (módulo).
+  La `Content-Security-Policy` de la cabecera lista con quién habla la app: un servicio nuevo se añade ahí.
 - **El primer pintado corre antes que el resto del script**: lo que use tiene que ser `function`, no `const` (con `escG` se paró la app entera en las versiones 30 a 32).
 - **Invitaciones**: el código se consume al **confirmar el correo**, no al
   crear la cuenta. Un alta que no llega a confirmarse no gasta el código.

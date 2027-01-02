@@ -32,6 +32,7 @@
 		0A1C00000000000000000060 /* SaludPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A1C00000000000000000061 /* SaludPlugin.swift */; };
 		0A1C00000000000000000070 /* VozPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A1C00000000000000000071 /* VozPlugin.swift */; };
 		0A1C000000000000000000B0 /* CuentaPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A1C000000000000000000B1 /* CuentaPlugin.swift */; };
+		0A1C000000000000000000C0 /* RelojPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A1C000000000000000000C1 /* RelojPlugin.swift */; };
 		0A1C00000000000000000090 /* Inicio.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A1C00000000000000000092 /* Inicio.swift */; };
 		0A1C00000000000000000091 /* Inicio.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A1C00000000000000000092 /* Inicio.swift */; };
 		0A1C00000000000000000062 /* ComidaWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A1C00000000000000000063 /* ComidaWidget.swift */; };
@@ -88,6 +89,7 @@
 		0A1C00000000000000000061 /* SaludPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SaludPlugin.swift; sourceTree = "<group>"; };
 		0A1C00000000000000000071 /* VozPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VozPlugin.swift; sourceTree = "<group>"; };
 		0A1C000000000000000000B1 /* CuentaPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CuentaPlugin.swift; sourceTree = "<group>"; };
+		0A1C000000000000000000C1 /* RelojPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RelojPlugin.swift; sourceTree = "<group>"; };
 		0A1C00000000000000000092 /* Inicio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Inicio.swift; sourceTree = "<group>"; };
 		0A1C00000000000000000093 /* Widgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Widgets.entitlements; sourceTree = "<group>"; };
 		0A1C00000000000000000063 /* ComidaWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComidaWidget.swift; sourceTree = "<group>"; };
@@ -142,6 +144,7 @@
 				0A1C00000000000000000061 /* SaludPlugin.swift */,
 				0A1C00000000000000000071 /* VozPlugin.swift */,
 				0A1C000000000000000000B1 /* CuentaPlugin.swift */,
+				0A1C000000000000000000C1 /* RelojPlugin.swift */,
 				0A1C00000000000000000064 /* App.entitlements */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				0A1C00000000000000000081 /* silencio.wav */,
@@ -293,6 +296,7 @@
 				0A1C00000000000000000060 /* SaludPlugin.swift in Sources */,
 				0A1C00000000000000000070 /* VozPlugin.swift in Sources */,
 				0A1C000000000000000000B0 /* CuentaPlugin.swift in Sources */,
+				0A1C000000000000000000C0 /* RelojPlugin.swift in Sources */,
 				0A1C00000000000000000031 /* Entreno.swift in Sources */,
 				0A1C00000000000000000032 /* EntrenoVista.swift in Sources */,
 				0A1C00000000000000000090 /* Inicio.swift in Sources */,
