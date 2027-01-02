@@ -84,7 +84,7 @@ supabase functions deploy delete-account --no-verify-jwt --project-ref rffzgrpof
 
 Sin la CLI (desde el conector de Supabase), se despliega un `index.ts` de una línea que importa la función desde GitHub
 con el commit fijado, y así es exactamente lo del repo: `import 'https://raw.githubusercontent.com/aturi212/fitness/<sha
-completo>/supabase/functions/<nombre>/index.ts';`. Lo desplegado dice entonces de qué commit sale. `chat` está así desde
+completo>/supabase/functions/<nombre>/index.ts';`. Lo desplegado dice entonces de qué commit sale. `chat` y `nutrition` están así desde
 el 2-ene-2027 (commit 7f91c00). Para volver atrás, el mismo import con el commit anterior.
 
 Las tres van con `verify_jwt = false`: validan el JWT del usuario ellas mismas
