@@ -11,14 +11,17 @@ on:
     branches: [main, 'claude/**']
     paths: ['movil/**', 'index.html', 'data/**', '.github/workflows/iphone.yml']
   workflow_dispatch:
+    inputs:
+      mac: # si no hay Mac libres de los normales: macos-26-intel
+        default: macos-26
 permissions:
   contents: read
 jobs:
   probar:
     concurrency:
-      group: iphone-probar-${{ github.ref }}
+      group: iphone-probar-${{ github.ref }}-${{ inputs.mac || 'macos-26' }}
       cancel-in-progress: true
-    runs-on: macos-26
+    runs-on: ${{ inputs.mac || 'macos-26' }}
     timeout-minutes: 40
     defaults:
       run:
@@ -83,12 +86,13 @@ jobs:
             /tmp/diagnostico.json
 
   testflight:
+    needs: probar # lo que no abre en el simulador no llega al móvil
     # Sin cancelar: a medias dejaría el certificado temporal sin borrar en Apple.
     concurrency:
       group: iphone-testflight
       cancel-in-progress: false
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[testflight]')
-    runs-on: macos-26
+    runs-on: ${{ inputs.mac || 'macos-26' }}
     timeout-minutes: 40
     defaults:
       run:
