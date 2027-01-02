@@ -13,7 +13,7 @@ por GitHub Pages en https://aturi212.github.io/fitness/, con Supabase detrás
 - `data/` — catálogo de ejercicios.
 - `borrar-cuenta.html` — web pública para borrar la cuenta sin la app (la piden
   las tiendas).
-- `supabase/functions/` — edge functions (`chat`, `nutrition`, `delete-account`).
+- `supabase/functions/` — edge functions (`chat`, `nutrition`, `delete-account`, `suscripcion`).
 
 - `movil/` — la app de iPhone (Capacitor 8). Ver abajo.
 
@@ -147,7 +147,7 @@ supabase secrets list --project-ref rffzgrpoffosqfkqutqq
 - **Tablas nuevas con datos de usuario**: `user_id` con `on delete cascade` a
   `auth.users` (si no, el borrado de cuenta falla o deja restos) y una línea en
   `EXP_TABLAS` de `index.html` (si no, no salen en «Descargar mis datos»).
-- **Planes** (`_shared/planes.ts`, migración `20270102_planes_de_pago`): Gratis es una muestra única (10 comidas y 5 mensajes con IA); los de pago, al mes, de renovación a renovación (`plan_desde`, `plan_hasta`). Solo el servidor cambia el plan.
+- **Planes** (`_shared/planes.ts`, migración `20270102_planes_de_pago`): Gratis es una muestra única (10 comidas y 5 mensajes con IA); los de pago, al mes, de renovación a renovación (`plan_desde`, `plan_hasta`). Solo el servidor cambia el plan: `suscripcion`, con un recibo firmado por Apple (de la app o del aviso de Apple). Productos: `io.github.aturi212.fitness.light`, `.normal`, `.unlimited`. Sin desplegar; la compra en la app (StoreKit) y su pantalla se hacen después de enviar la v1, para no mandarle a Apple funciones escondidas. Firmas en `tests/suscripcion.test.mjs` (necesita `X509=`).
 - **Sin IA se puede todo lo básico**: rutinas (`editarRutina`), comida (`comidaAMano`) e ingredientes de una receta. Es la parte gratis: no meter IA por medio.
 - **Abrir el registro**: lo decide `registro_abierto()` en la base de datos (migración `20270102`); la app pregunta y esconde el código.
 - **Textos legales y ayuda**: se escriben en `legal/*.txt`; `node legal/generar.mjs` saca las páginas con los datos de `legal/datos.json` (no existe aún: son los del titular y salen publicados).
