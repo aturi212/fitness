@@ -5,14 +5,21 @@
 // ============================================================
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-// ---------- Topes (cámbialos aquí) ----------
-export const LIMITS = {
+// ---------- Topes ----------
+// Los de abajo valen mientras no haya secret AI_LIMITS. Con él se cambian sin
+// desplegar, solo los que se pongan: {"coachPerDay":5,"globalPerDay":5000,"meals":{"free":3}}
+let ajustes: Record<string, any> = {};
+try { ajustes = JSON.parse(Deno.env.get('AI_LIMITS') || '{}') ?? {}; } catch { console.error('AI_LIMITS no es JSON válido: valen los topes del código'); }
+// Un número que falte o esté mal no quita el tope: se queda el del código
+const ajustado = <T extends Record<string, number>>(base: T, con: any): T =>
+  Object.fromEntries(Object.entries(base).map(([k, v]) => [k, Number.isFinite(con?.[k]) && con[k] >= 0 ? con[k] : v])) as T;
+export const LIMITS = ajustado({
   perMinute: 15,       // peticiones de IA por usuario y minuto
   coachPerDay: 40,     // mensajes al Coach por usuario y día
   nutritionistPerDay: 20, // mensajes al nutricionista por usuario y día
   exercisePerDay: 30,  // «Cómo se hace» que haya que buscar (lo recordado no cuenta)
   globalPerDay: 500,   // llamadas a la API por día entre TODOS (cortafuegos)
-};
+}, ajustes);
 // Comidas con IA al día según el plan. Desde la app v3 cuenta lo que se
 // GUARDA ('meal'), no cada llamada: reintentos, varias fotos de una misma
 // comida y correcciones son 'draft' y no gastan (migración
@@ -21,7 +28,7 @@ export const LIMITS = {
 // como tope: es el cortafuegos técnico. Decisión de Adrián, 10-nov-2026
 // (onix-hq/negocio/OXIA_tope_plan_gratis.md). La despensa, las etiquetas,
 // lo apuntado a mano y las periódicas no llaman a la IA y no cuentan.
-export const MEALS_PER_DAY: Record<string, number> = { free: 3, basic: 8, premium: 40 };
+export const MEALS_PER_DAY: Record<string, number> = ajustado({ free: 3, basic: 8, premium: 40 }, ajustes.meals);
 export const DRAFTS_X = 5;
 // Usuarios sin topes: sus ids, separados por comas, en el secret
 // AI_EXEMPT_USERS (el repo es público). Sin el secret no hay ningún exento.

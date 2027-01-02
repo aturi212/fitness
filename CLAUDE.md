@@ -102,6 +102,7 @@ público, así que esto no es una preferencia de estilo.
 | `CHAT_EFFORT` | esfuerzo del Coach (opcional) | sin poner: `medium` en Sonnet 5.x |
 | `NUTRITION_MODEL` | modelo de análisis de comida (`nutrition`) | `claude-sonnet-5-5` (desde el 14-nov-2026, tras el A/B del registro v3) |
 | `AI_EXEMPT_USERS` | usuarios sin topes de IA (las dos funciones) | ids separados por comas; ponerlo **antes** de desplegar |
+| `AI_LIMITS` | topes de IA sin desplegar (las dos funciones) | sin poner: valen los de `_shared/ai_usage.ts`. JSON con solo lo que cambie: `{"coachPerDay":5,"meals":{"free":3}}` |
 | `AI_CONSENT_REQUIRED` | exigir el permiso de IA del usuario (las dos funciones) | sin poner; `1` solo cuando `LEGAL` esté relleno y publicado |
 
 El repo es público: ni nombres ni identificadores de usuarios en código,
@@ -146,6 +147,10 @@ supabase secrets list --project-ref rffzgrpoffosqfkqutqq
 - **Tablas nuevas con datos de usuario**: `user_id` con `on delete cascade` a
   `auth.users` (si no, el borrado de cuenta falla o deja restos) y una línea en
   `EXP_TABLAS` de `index.html` (si no, no salen en «Descargar mis datos»).
+- **Sin IA se puede todo lo básico**: rutinas (`editarRutina`), comida (`comidaAMano`) e ingredientes de una receta. Es la parte gratis: no meter IA por medio.
+- **Abrir el registro**: lo decide `registro_abierto()` en la base de datos (migración `20270102`); la app pregunta y esconde el código.
+- **Textos legales y ayuda**: se escriben en `legal/*.txt`; `node legal/generar.mjs` saca las páginas con los datos de `legal/datos.json` (no existe aún: son los del titular y salen publicados).
+- **El primer pintado corre antes que el resto del script**: lo que use tiene que ser `function`, no `const` (con `escG` se paró la app entera en las versiones 30 a 32).
 - **Invitaciones**: el código se consume al **confirmar el correo**, no al
   crear la cuenta. Un alta que no llega a confirmarse no gasta el código.
 - **Permisos** (tabla `consents`, un registro: manda la última fila de cada

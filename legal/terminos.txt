@@ -1,0 +1,62 @@
+# Términos de uso
+> Última actualización: {{FECHA}} · Versión 1.0
+Estos términos son el acuerdo entre tú y {{TITULAR}}, NIF {{NIF}}, con domicilio en {{DOMICILIO}} y correo {{CORREO}}. Los aceptas al empezar a usar tu cuenta.
+## 1. Qué es ONIX
+ONIX sirve para registrar entrenamientos y comidas y para organizar un plan, a mano o con ayuda de una inteligencia artificial.
+## 2. No es un servicio sanitario
+**ONIX no es un producto sanitario y no diagnostica, trata, cura ni previene ninguna enfermedad.** No sustituye a profesionales de la medicina, la fisioterapia, la nutrición o el entrenamiento.
+Consulta a un profesional sanitario antes de empezar o cambiar tu entrenamiento o tu alimentación si:
+- tienes una enfermedad, una lesión o tomas medicación;
+- estás embarazada, en posparto o en periodo de lactancia;
+- tienes o has tenido un trastorno de la conducta alimentaria;
+- llevas mucho tiempo sin hacer ejercicio.
+Para y pide ayuda si notas dolor en el pecho, mareo, falta de aire anormal o un dolor intenso. En una urgencia, llama al 112.
+## 3. La inteligencia artificial se puede equivocar
+El Coach, el análisis de comidas y «Cómo se hace» son sistemas de IA, no personas. Sus respuestas pueden ser incorrectas o no adecuarse a ti.
+- Las calorías y los macronutrientes son **estimaciones**, sobre todo a partir de una foto.
+- **No uses la app para comprobar alérgenos.** Lee siempre la etiqueta o pregunta a quien ha preparado la comida.
+- Comprueba por tu cuenta los datos importantes antes de actuar, también fechas y recorridos de carreras.
+- Revisa los cambios que el Coach haga en tu plan. Tú decides si los sigues.
+La puntuación de sueño es una orientación propia de ONIX, no una medida médica.
+## 4. Tu cuenta
+- Debes tener al menos 18 años.
+- Da datos verdaderos y mantén tu contraseña en secreto.
+- La cuenta es personal. Avísanos en {{CORREO}} si crees que alguien ha entrado en ella.
+## 5. Precio y límites
+Esta versión es gratuita y no incluye compras. Las funciones de IA tienen límites de uso, que verás en la app y que podemos ajustar para mantener el servicio.
+Si en el futuro hay planes de pago, te mostraremos antes el precio y las condiciones. Nunca te cobraremos sin que lo aceptes expresamente.
+## 6. Uso correcto
+No puedes:
+- usar la app para algo ilegal o para dañar a otras personas;
+- subir contenido sobre el que no tengas derechos, ni fotos de otras personas sin su permiso;
+- intentar entrar en cuentas ajenas, saltarte los límites o interferir en el servicio;
+- extraer datos de forma masiva o revender el acceso.
+## 7. Tu contenido y el nuestro
+Tus registros, fotos y mensajes son tuyos. Nos das el permiso necesario para guardarlos y procesarlos con el único fin de prestarte el servicio, mientras tengas la cuenta.
+La app, su diseño, su marca y sus textos son de {{TITULAR}} o de quienes nos los licencian. Puedes usarlos dentro de la app, pero no copiarlos ni explotarlos.
+## 8. Disponibilidad y cambios
+La app está en desarrollo. Puede fallar, cambiar o interrumpirse. Si vamos a cerrarla, te avisaremos con al menos 30 días, salvo causa urgente, para que descargues tus datos.
+## 9. Responsabilidad
+Prestamos el servicio con diligencia, pero no garantizamos resultados físicos concretos ni que la app funcione sin errores. En la medida que permita la ley, no respondemos de los daños causados por un uso contrario a estos términos o por no atender sus avisos de salud.
+Nada de lo anterior limita nuestra responsabilidad por dolo, negligencia grave o daños personales que nos sean imputables, ni los derechos que la ley te da como consumidor.
+## 10. Fin del acuerdo
+Puedes borrar tu cuenta cuando quieras. Podemos suspenderla si incumples estos términos de forma grave; te explicaremos el motivo y podrás responder, salvo que la ley o la seguridad lo impidan.
+## 11. Servicios de terceros
+La app usa servicios de otras empresas y puede mostrar vídeos de YouTube, que tienen sus propias condiciones. Si la descargas desde App Store, se aplica además el apartado 14.
+## 12. Cambios en estos términos
+Te avisaremos en la app con al menos 15 días de los cambios importantes. Si no estás de acuerdo, puedes borrar tu cuenta antes de que entren en vigor.
+## 13. Ley aplicable
+Se aplica la ley española. Si eres consumidor, puedes acudir a los tribunales de tu domicilio y conservas la protección de las normas obligatorias del país donde vives.
+## 14. Condiciones para App Store
+Se aplican si descargas la app desde App Store:
+- **Acuerdo:** es entre tú y {{TITULAR}}, no con Apple. {{TITULAR}} responde de la app y de su contenido.
+- **Licencia:** puedes usar la app, sin transferirla, en los dispositivos Apple que tengas o controles, según las normas de uso de los Términos de los servicios de contenido multimedia de Apple. También pueden usarla las cuentas asociadas por En Familia o compras por volumen.
+- **Mantenimiento y soporte:** los presta {{TITULAR}}. Apple no tiene ninguna obligación de hacerlo.
+- **Garantía:** si la app incumple una garantía aplicable, puedes avisar a Apple para que te devuelva el precio pagado, si lo hubo. En la medida que permita la ley, Apple no tiene más obligaciones de garantía.
+- **Reclamaciones:** {{TITULAR}}, y no Apple, atiende las relativas a la app, incluidas las de producto, cumplimiento legal, consumo y privacidad.
+- **Propiedad intelectual:** si un tercero alega que la app infringe sus derechos, responde {{TITULAR}}, no Apple.
+- **Restricciones legales:** declaras que no estás en un país embargado por Estados Unidos o designado por ese país como promotor del terrorismo, ni en sus listas de personas prohibidas o restringidas.
+- **Contacto:** {{TITULAR}}, {{DOMICILIO}}, {{CORREO}}.
+- **Terceros:** al usar la app debes respetar los acuerdos que tengas con otros, como el de tu operador de datos.
+- **Apple como beneficiaria:** Apple y sus filiales son terceras beneficiarias de este acuerdo y pueden exigirte su cumplimiento.
+Este apartado no reduce los derechos que te da la ley como consumidor.

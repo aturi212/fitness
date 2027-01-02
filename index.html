@@ -2068,7 +2068,7 @@
     <div class="dock-back" id="coachSheetBack"></div>
     <div class="dock-sheet" role="dialog" aria-label="Coach">
       <div class="dock-head">
-        <span class="status-chip"><i class="dot"></i>COACH</span>
+        <span class="status-chip"><i class="dot"></i>COACH · IA</span>
         <span class="dock-hint"></span>
         <button type="button" class="btn-icon" id="chatMenu" aria-label="Historial de chats">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h11M4 17h7"/></svg>
@@ -3261,13 +3261,13 @@
       </div>
     </form>
 
-    <!-- ---- Crear cuenta (requiere código de invitación) ---- -->
+    <!-- ---- Crear cuenta (pide código mientras registro_abierto() diga que no) ---- -->
     <form id="signupForm" data-mode="up" style="display:none">
       <div class="auth-head">
         <h1 class="auth-title"><span class="title-out">CREAR</span> CUENTA</h1>
-        <p class="auth-sub">ONIX está en pruebas. Necesitas un código de invitación.</p>
+        <p class="auth-sub" id="suPruebas">ONIX está en pruebas. Necesitas un código de invitación.</p>
       </div>
-      <label class="auth-field">
+      <label class="auth-field" id="suCodeCampo">
         <span class="label">Código de invitación</span>
         <input id="suCode" type="text" required autocapitalize="characters" autocomplete="off"
                spellcheck="false" placeholder="ONIX-XXXXX">
@@ -3492,7 +3492,7 @@
 <div class="auth-veil" id="permVeil" role="dialog" aria-modal="true" aria-label="Permisos">
   <div class="auth-box" data-perm="salud" hidden>
     <h1 class="auth-title"><span class="title-out">TUS DATOS,</span> CON TU PERMISO</h1>
-    <p class="perm-txt">ONIX usa datos que pueden hablar de tu salud: tu peso y medidas, tus entrenos, lo que comes, tu sueño y las lesiones o molestias que cuentes. Sirven para guardar tu progreso y calcular tus objetivos.</p>
+    <p class="perm-txt">ONIX usa datos que pueden hablar de tu salud: tu peso y medidas, tus entrenos, lo que comes, tus pasos y tu sueño (también los de Apple Salud, si la conectas) y las lesiones o molestias que cuentes. Sirven para guardar tu progreso y calcular tus objetivos.</p>
     <p class="perm-txt">Responsable: <span id="permTitular"></span>. Puedes cambiar tus permisos o borrar tu cuenta cuando quieras en Ajustes › Mis datos y mi cuenta.</p>
     <label class="perm-check"><input type="checkbox" id="permSalud"><span><b>Consiento</b> que ONIX trate mis datos de salud para prestarme el servicio. <i>(Necesario)</i></span></label>
     <label class="perm-check"><input type="checkbox" id="permTerminos"><span>Tengo <span id="permEdad"></span> años o más y acepto los Términos de uso. <i>(Necesario)</i></span></label>
@@ -10081,7 +10081,16 @@ const authMode = (mode) => {
     if (e) { e.textContent = ''; e.style.color = ''; }
   });
 };
-$('goSignup').addEventListener('click', () => authMode('up'));
+$('goSignup').addEventListener('click', () => { authMode('up'); mirarRegistro(); });
+// Lo decide el servidor, así abrir el registro no necesita otra versión de la app.
+// Si no contesta (o aún no existe la función), se pide el código como siempre.
+let registroAbierto = false;
+async function mirarRegistro() {
+  const { data } = await sb.rpc('registro_abierto');
+  registroAbierto = data === true;
+  ['suPruebas', 'suCodeCampo'].forEach((id) => { $(id).style.display = registroAbierto ? 'none' : ''; });
+  $('suCode').required = !registroAbierto;
+}
 $('goLogin').addEventListener('click', () => authMode('in'));
 $('goLoginDesdeRc').addEventListener('click', () => authMode('in'));
 $('goRecover').addEventListener('click', () => {
@@ -10242,13 +10251,15 @@ $('signupForm').addEventListener('submit', async (e) => {
   try {
     // Aviso claro antes de intentar el alta. La comprobación de verdad la hace
     // el servidor durante el registro (y deshace el alta si el código no vale).
-    const { data: ok, error: eCode } = await sb.rpc('invite_valid', { p_code: code });
-    if (eCode) { err.textContent = 'No se pudo comprobar el código: ' + eCode.message; return; }
-    if (!ok) { err.textContent = 'Ese código no es válido o ya se ha usado.'; return; }
+    if (!registroAbierto) {
+      const { data: ok, error: eCode } = await sb.rpc('invite_valid', { p_code: code });
+      if (eCode) { err.textContent = 'No se pudo comprobar el código: ' + eCode.message; return; }
+      if (!ok) { err.textContent = 'Ese código no es válido o ya se ha usado.'; return; }
+    }
 
     const { data, error } = await sb.auth.signUp({
       email, password: pass,
-      options: { data: { invite_code: code, display_name: name } },
+      options: { data: { ...(registroAbierto ? {} : { invite_code: code }), display_name: name } },
     });
     if (error) {
       err.textContent = /already registered/i.test(error.message)
@@ -11497,7 +11508,7 @@ function renderChat() {
   if (!chatHistory.length) {
     const d = document.createElement('div');
     d.className = 'chat-empty';
-    d.innerHTML = 'Pregúntame o pídeme cambios de tu semana, tus entrenos o tu programa.';
+    d.innerHTML = 'Pregúntame o pídeme cambios de tu semana, tus entrenos o tu programa.<br><small>Soy una IA y puedo equivocarme. No sustituyo a un médico.</small>';
     chatLog.appendChild(d);
     return;
   }

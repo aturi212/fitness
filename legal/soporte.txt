@@ -1,0 +1,12 @@
+# Ayuda
+Escríbenos a [{{CORREO}}](mailto:{{CORREO}}) y te contestamos por correo. Cuéntanos qué ha pasado y qué móvil tienes.
+## No puedo entrar
+En la pantalla de entrada, toca «¿Has olvidado la contraseña?» y te enviamos un enlace.
+## Quiero usar ONIX sin IA
+Puedes crear rutinas en Entreno › Mis rutinas › Nueva rutina y apuntar comida con «A mano». La IA se activa o desactiva en Ajustes › Mis datos y mi cuenta.
+## No veo mis datos de Apple Salud
+En la app Salud del iPhone, toca tu foto, entra en Apps › ONIX y activa los datos que quieras compartir.
+## Quiero mis datos o borrar mi cuenta
+En Ajustes › Mis datos y mi cuenta. Si ya no tienes la app, usa la [página para borrar la cuenta](./borrar-cuenta.html).
+## Más
+[Política de privacidad](./privacidad.html) · [Términos de uso](./terminos.html)
