@@ -39,6 +39,7 @@ const RANGO_LATIN = 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02
 const RANGO_EXT = 'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF';
 
 cambiar('Supabase', 'https://esm.sh/@supabase/supabase-js@2', './supabase.js');
+cambiar('esm.sh en la cabecera de seguridad', "'unsafe-inline' https://esm.sh;", "'unsafe-inline';");
 cambiar('la hoja de Google Fonts', /<link href="https:\/\/fonts\.googleapis\.com[^>]*>/g,
   `<style>${cara('archivo-latin', RANGO_LATIN)}\n${cara('archivo-latin-ext', RANGO_EXT)}</style>`);
 cambiar('los preconnect', /<link rel="preconnect"[^>]*>\n/g, '');

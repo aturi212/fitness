@@ -4164,7 +4164,7 @@
   function homeTitleHtml(name) {
     const words = String(name || '').trim().split(/\s+/).filter(Boolean);
     if (!words.length) return '';
-    if (words.length === 1) return `<span>${words[0]}</span>`;
+    if (words.length === 1) return `<span>${escG(words[0])}</span>`;
     // Dos líneas lo más parejas posible: así un nombre largo no deja una
     // palabra suelta abajo («Torso empuje + tirón / A»)
     let corte = 1, mejor = Infinity;
@@ -4172,7 +4172,7 @@
       const a = words.slice(0, k).join(' ').length, b = words.slice(k).join(' ').length;
       if (Math.max(a, b) < mejor) { mejor = Math.max(a, b); corte = k; }
     }
-    return `<span class="out">${words.slice(0, corte).join(' ')}</span> <span>${words.slice(corte).join(' ')}</span>`;
+    return `<span class="out">${escG(words.slice(0, corte).join(' '))}</span> <span>${escG(words.slice(corte).join(' '))}</span>`;
   }
 
   function renderHome() {
@@ -4955,8 +4955,8 @@
         const sesiones = getWeeklyTarget();
         const corto = cur.name.replace(/^Bloque\s*\d+\s*—\s*/i, '').split(/\s*[+·]\s*/)[0].trim();
         ticker.innerHTML = [
-          `<b>${corto.toUpperCase()}</b>`,
-          `SEM ${wIn} DE ${cur.weeks}`,
+          `<b>${escG(corto.toUpperCase())}</b>`,
+          `SEM ${wIn} DE ${Number(cur.weeks) || 0}`,
           `${sesiones} SESIONES`,
         ].join('<i>/</i>');
       } else {
@@ -5313,7 +5313,7 @@
   const WEIGHT_KEY = 'fitness_bodyweight_v1';
   function loadWeights() { try { return JSON.parse(localStorage.getItem(WEIGHT_KEY) || '[]'); } catch { return []; } }
   const MESES = ['', 'ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-  const fmtD = (iso) => { const p = (iso || '').split('-'); return p.length === 3 ? `${+p[2]} ${MESES[+p[1]]}` : iso; };
+  const fmtD = (iso) => { const p = String(iso || '').split('-'); return p.length === 3 ? `${parseInt(p[2], 10) || ''} ${MESES[+p[1]] || ''}` : ''; };
   const localIso = (d = new Date()) =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
@@ -6156,9 +6156,9 @@
     const ex = getExercise(item.exerciseId);
     const nombre = (() => {
       const w = ex.name.trim().split(/\s+/);
-      if (w.length === 1) return `<span>${w[0]}</span>`;
+      if (w.length === 1) return `<span>${escG(w[0])}</span>`;
       const last = w.pop();
-      return `<span class="out">${w.join(' ')}</span> <span>${last}</span>`;
+      return `<span class="out">${escG(w.join(' '))}</span> <span>${escG(last)}</span>`;
     })();
     // La nota del entrenador sin el marcador de superserie, que ya se ve arriba
     // Se quita la frase del marcador entera («SUPERSERIE A1 con hanging-leg-raise.»),
@@ -6170,7 +6170,7 @@
       <div class="exercise-card ${item.swapped ? 'swapped' : ''}" data-slot="${slotIdx}" data-log="${tipo}">
         <!-- Nombre y, al lado, cambiar de ejercicio (solo el icono) -->
         <div class="tk-namerow">
-          <h2 class="tk-exname ${ex.name.length > 20 ? 'len-l' : (ex.name.length > 13 ? 'len-m' : '')}">${escG(nombre)}</h2>
+          <h2 class="tk-exname ${ex.name.length > 20 ? 'len-l' : (ex.name.length > 13 ? 'len-m' : '')}">${nombre}</h2>
           <button type="button" class="tk-swap" onclick="openSwap(${slotIdx})" aria-label="Cambiar de ejercicio">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4M3 8l4-4 4 4M17 8v12M21 16l-4 4-4-4"/></svg>
           </button>
@@ -6211,7 +6211,7 @@
 
   // La zona de apuntar, distinta para cada tipo
   function tablaDeSeries(item, tipo) {
-    const check = (rest) => `<button onclick="toggleSet(this, ${rest})" aria-label="Marcar serie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>`;
+    const check = (rest) => `<button onclick="toggleSet(this, ${Number(rest) || 0})" aria-label="Marcar serie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>`;
 
     if (tipo === 'cardio') {
       const prev = getLastSet(item.exerciseId, 0);
@@ -7370,9 +7370,11 @@
   function comoBoton(exId) {
     const ex = getExercise(exId);
     if (ex.logType === 'cardio') return '';
-    return `<button type="button" class="como-btn" onclick="comoSeHace('${escG(exId)}')">
+    return `<button type="button" class="como-btn" data-como="${escG(exId)}">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Cómo se hace</button>`;
   }
+
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-como]'); if (b) comoSeHace(b.dataset.como); });
 
   window.addEventListener('message', (e) => {
     if (!/^https:\/\/(www\.)?youtube(-nocookie)?\.com$/.test(e.origin)) return;
