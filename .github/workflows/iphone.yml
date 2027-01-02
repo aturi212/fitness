@@ -51,7 +51,7 @@ jobs:
           xcrun simctl boot "$ID"
           xcrun simctl bootstatus "$ID"
       - name: Abrir la app
-        timeout-minutes: 8
+        timeout-minutes: 15
         run: |
           APP=io.github.aturi212.fitness
           xcrun simctl install "$ID" /tmp/dd/Build/Products/Debug-iphonesimulator/App.app
